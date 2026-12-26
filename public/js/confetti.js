@@ -68,7 +68,9 @@ function playPopSound() {
   }
 }
 
-// ---------- visuals: canvas particle explosion ----------
+// ---------- visuals: confetti rain from above the window, falling to the ground ----------
+// User spec (2026-12-26): rain reaches above the window, falls past the bottom (ground),
+// lasts ~15 s total, realistic (sway, flutter, varied sizes).
 function spawnConfetti() {
   const canvas = document.createElement("canvas");
   canvas.className = "confetti-canvas";
@@ -78,56 +80,62 @@ function spawnConfetti() {
   const g = canvas.getContext("2d");
 
   const parts = [];
-  const burst = (x, y, n, spread) => {
+  const spawn = (n, fromTop) => {
     for (let i = 0; i < n; i++) {
-      const angle = -Math.PI / 2 + (Math.random() - 0.5) * spread;
-      const speed = 6 + Math.random() * 9;
       parts.push({
-        x, y,
-        vx: Math.cos(angle) * speed * (0.6 + Math.random() * 0.8),
-        vy: Math.sin(angle) * speed,
-        w: 5 + Math.random() * 6,
-        h: 8 + Math.random() * 8,
+        x: Math.random() * canvas.width,
+        y: fromTop
+          ? -20 - Math.random() * canvas.height * 0.6 // start above the visible window
+          : -20 - Math.random() * 80,
+        vy: 1.2 + Math.random() * 2.4,
+        swayAmp: 0.4 + Math.random() * 1.4,
+        swayFreq: 0.008 + Math.random() * 0.02,
+        swayPhase: Math.random() * Math.PI * 2,
+        w: 4 + Math.random() * 6,
+        h: 7 + Math.random() * 9,
         rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.3,
+        vr: (Math.random() - 0.5) * 0.22,
+        tilt: Math.random() * Math.PI,
+        vt: 0.05 + Math.random() * 0.1, // flutter (paper twist)
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
-        life: 1,
-        decay: 0.0012 + Math.random() * 0.002, // slower fall = longer celebration
+        gone: false,
       });
     }
   };
 
-  // Two side cannons + one centre pop (like the reference video's explosion)
-  burst(canvas.width * 0.15, canvas.height * 0.95, 90, 1.1);
-  burst(canvas.width * 0.85, canvas.height * 0.95, 90, 1.1);
-  burst(canvas.width * 0.5, canvas.height * 0.35, 120, Math.PI * 2);
+  spawn(260, true);          // main rain, filling from above the window
+  const secondWave = setTimeout(() => spawn(160, true), 2500); // late wave keeps it alive
 
   const start = performance.now();
+  const DURATION = 15000; // user spec: 15 s total
   function frame(now) {
     const elapsed = now - start;
     g.clearRect(0, 0, canvas.width, canvas.height);
     let alive = 0;
     for (const p of parts) {
-      if (p.life <= 0) continue;
-      alive++;
-      p.vy += 0.18; // gravity
-      p.vx *= 0.985; // drag
-      p.vy *= 0.99;
-      p.x += p.vx;
+      if (p.gone) continue;
+      p.vy += 0.045;                       // gravity, capped by drag below
+      p.vy = Math.min(p.vy, 4.5);          // terminal velocity (paper, not stone)
+      p.x += Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
       p.y += p.vy;
       p.rot += p.vr;
-      p.life -= p.decay;
+      p.tilt += p.vt;
+      if (p.y > canvas.height + 40) { p.gone = true; continue; } // fell to the ground
+      alive++;
+      const squash = 0.4 + 0.6 * Math.abs(Math.sin(p.tilt));     // flutter twist
       g.save();
-      g.globalAlpha = Math.max(0, Math.min(1, p.life * 1.4));
+      g.globalAlpha = 0.95;
       g.translate(p.x, p.y);
       g.rotate(p.rot);
+      g.scale(1, squash);
       g.fillStyle = p.color;
       g.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
       g.restore();
     }
-    if (alive > 0 && elapsed < 12000) {
+    if ((alive > 0 || elapsed < 4000) && elapsed < DURATION) {
       requestAnimationFrame(frame);
     } else {
+      clearTimeout(secondWave);
       canvas.remove();
     }
   }

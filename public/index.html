@@ -44,6 +44,7 @@
         <label><input type="checkbox" id="chkUnreleased" /> <span data-i18n="includeUnreleased">Include Unreleased Ships &amp; Ground Vehicles</span></label>
         <label><input type="checkbox" id="chkMfrSearch" /> <span data-i18n="mfrSearch">Manufacturer search (easier)</span></label>
         <label><input type="checkbox" id="chkHints" /> <span data-i18n="hintsLabel">Hints (easier)</span></label>
+        <label><input type="checkbox" id="chkSpecial" /> <span data-i18n="specialLabel">Special editions (harder)</span></label>
         <p id="filterError" class="error hidden" data-i18n="filterError">Select at least Ships or Ground Vehicles.</p>
         <p id="poolCount" class="pool-count"></p>
       </div>
@@ -66,9 +67,9 @@
       <div class="guess-bar">
         <input id="guessSearch" class="search" type="text" data-i18n-placeholder="search" placeholder="Enter ship name..." autocomplete="off" />
         <div id="guessSuggestions" class="suggestions hidden"></div>
+        <button id="btnGuess" data-i18n="guessButton">Guess</button>
         <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
         <span id="hintText" class="hint-text" aria-live="polite"></span>
-        <button id="btnGuess" data-i18n="guessButton">Guess</button>
       </div>
       <p id="guessMsg" class="error hidden"></p>
       <div class="board-wrap">
@@ -90,7 +91,10 @@
 
         <div class="stats-boxes">
           <div class="stat"><span class="stat-label" data-i18n="statsPlayed">Total Played</span><span class="stat-value" id="statPlayed">0</span></div>
-          <div class="stat"><span class="stat-label" data-i18n="statsAvg">Average Score</span><span class="stat-value" id="statAvg">0</span></div>
+          <button class="stat stat-click" id="statAvgBtn" title="Open statistics">
+            <span class="stat-label" data-i18n="statsAvg">Average Score</span>
+            <span class="stat-value" id="statAvg">0</span>
+          </button>
           <div class="stat"><span class="stat-label" data-i18n="statsGuesses">Guesses</span><span class="stat-value" id="statGuesses">0</span></div>
           <div class="stat"><span class="stat-label" data-i18n="statsUnique">Unique Guesses</span><span class="stat-value" id="statUnique">0</span></div>
         </div>
@@ -101,7 +105,14 @@
           <p id="shareLink" class="share-link"></p>
           <div class="btn-row center">
             <button id="btnCopy" data-i18n="copy">Copy</button>
-            <button id="btnPost" class="secondary" data-i18n="post">Post</button>
+            <span class="post-wrap">
+              <button id="btnPost" class="secondary" data-i18n="post">Post</button>
+              <span id="postMenu" class="post-menu hidden">
+                <button data-net="facebook">Facebook</button>
+                <button data-net="instagram">Instagram</button>
+                <button data-net="x">X</button>
+              </span>
+            </span>
           </div>
         </div>
 
@@ -115,6 +126,19 @@
       </div>
     </section>
   </main>
+
+  <!-- Statistics modal (opened by clicking Average Score) -->
+  <div id="statsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <button id="btnStatsClose" class="modal-close" aria-label="Close">✕</button>
+      <h3 data-i18n="statsTitle">Your statistics</h3>
+      <p id="statsSummary" class="subtitle"></p>
+      <table class="stats-table">
+        <thead><tr id="statsHead"></tr></thead>
+        <tbody id="statsBody"></tbody>
+      </table>
+    </div>
+  </div>
 
   <footer class="footer">
     <span data-i18n="credit">Data &amp; images: api.star-citizen.wiki / starcitizen.tools — fan project, non-commercial.</span>

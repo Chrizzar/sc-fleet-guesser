@@ -14,7 +14,7 @@ export const BANDS = {
 
 /** Build the playable pool from the dataset + content filter. */
 export function buildPool(entries, filter) {
-  const { ships = false, vehicles = false, includeUnreleased = false } = filter ?? {};
+  const { ships = false, vehicles = false, includeUnreleased = false, special = false } = filter ?? {};
   if (!ships && !vehicles) throw new Error("At least one of ships/vehicles must be selected");
   // Whitelist: only known types enter the pool (peer-review fix: unknown types must not leak).
   return entries.filter((e) => {
@@ -22,6 +22,8 @@ export function buildPool(entries, filter) {
     if (e.type === "vehicle" && !vehicles) return false;
     if (e.type !== "ship" && e.type !== "vehicle") return false;
     if (e.unreleased && !includeUnreleased) return false;
+    // Special editions (Wikelo/Teach's/event builds) are opt-in harder mode (user 2026-12-26).
+    if (e.special && !special) return false;
     return true;
   });
 }
@@ -90,7 +92,10 @@ export function compareGuess(guess, target) {
 
   // Numerics
   result.length = numericFeedback(guess.lengthM ?? null, target.lengthM ?? null, BANDS.length);
-  result.cost = numericFeedback(guess.costUSD ?? null, target.costUSD ?? null, BANDS.cost);
+  // Value: pledge price first, else in-game aUEC price (special editions) for comparison.
+  const gCost = guess.costUSD ?? guess.uexPrice ?? null;
+  const tCost = target.costUSD ?? target.uexPrice ?? null;
+  result.cost = numericFeedback(gCost, tCost, BANDS.cost);
   // Cargo: 0 is a real value (no cargo), not missing data — the cell must be coloured
   // (user feedback 2026-12-26: black/empty cargo cell looked broken). Only true nulls stay neutral.
   result.cargo = numericFeedback(guess.cargoSCU ?? null, target.cargoSCU ?? null, BANDS.cargo);
@@ -120,8 +125,12 @@ export function compareGuess(guess, target) {
 export function displayValue(entry, col) {
   switch (col) {
     case "length": return entry.lengthM != null ? `${entry.lengthM}m` : "—";
-    // No pledge price on record (user rule 2026-12-26): two-line cell, feedback stays neutral.
-    case "cost": return entry.costUSD != null ? `$${entry.costUSD}` : "Pledge Not Available\n0";
+    // Pledge price, else in-game aUEC price in parentheses (user rule 2026-12-26),
+    // else two-line "Pledge Not Available / 0".
+    case "cost":
+      if (entry.costUSD != null) return `$${entry.costUSD}`;
+      if (entry.uexPrice != null) return `(${entry.uexPrice.toLocaleString("en-US")} aUEC)`;
+      return "Pledge Not Available\n0";
     case "cargo": return entry.cargoSCU != null ? `${entry.cargoSCU} SCU` : "—";
     case "crew": {
       const c = entry.crewMax ?? entry.crewMin;

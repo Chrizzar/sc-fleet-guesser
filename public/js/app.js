@@ -10,7 +10,7 @@ const $ = (id) => document.getElementById(id);
 const state = {
   dataset: [],
   pool: [],
-  filter: { ships: true, vehicles: true, includeUnreleased: false, mfrSearch: false, hints: false },
+  filter: { ships: true, vehicles: true, includeUnreleased: false, mfrSearch: false, hints: false, special: false },
   target: null,
   guesses: [], // [{entry, fb}] chronological
   hints: [], // [{key, arg}] computed per game
@@ -40,6 +40,7 @@ function saveStats(s) {
 // ---------- i18n ----------
 function applyLang() {
   document.documentElement.lang = getLang();
+  document.title = `${t("title")} — Star Citizen`;
   document.querySelectorAll("[data-i18n]").forEach((el) => {
     el.textContent = t(el.dataset.i18n);
   });
@@ -72,6 +73,7 @@ function currentFilter() {
     includeUnreleased: $("chkUnreleased").checked,
     mfrSearch: $("chkMfrSearch")?.checked ?? false,
     hints: $("chkHints")?.checked ?? false,
+    special: $("chkSpecial")?.checked ?? false,
   };
 }
 
@@ -87,7 +89,7 @@ function updatePoolCount() {
   }
 }
 
-for (const id of ["chkShips", "chkVehicles", "chkUnreleased", "chkMfrSearch", "chkHints"]) {
+for (const id of ["chkShips", "chkVehicles", "chkUnreleased", "chkMfrSearch", "chkHints", "chkSpecial"]) {
   $(id)?.addEventListener("change", updatePoolCount);
 }
 
@@ -149,9 +151,9 @@ function cell(cls, valHtml, arrow) {
   const td = document.createElement("td");
   if (cls) td.classList.add(cls);
   if (arrow) {
+    // Thick stardle-style arrows drawn as SVG backgrounds (user feedback 2026-12-26)
     const a = document.createElement("span");
-    a.className = "arrow";
-    a.textContent = arrow === "up" ? "↑" : "↓";
+    a.className = `arrow ${arrow === "up" ? "arrow-up" : "arrow-down"}`;
     td.appendChild(a);
   }
   const v = document.createElement("span");
@@ -173,7 +175,8 @@ function guessRow(g, animate = false) {
   const stagger = (td) => {
     if (!animate) return td;
     td.classList.add("tile");
-    td.style.animationDelay = `${colIdx++ * 80}ms`; // left→right fade-in (user feedback 2026-12-26)
+    // 2.5 s total reveal: 8 tiles x 0.312 s (user feedback 2026-12-26)
+    td.style.animationDelay = `${colIdx++ * 312}ms`;
     return td;
   };
 
@@ -353,11 +356,14 @@ let lastShareText = "";
 function showResults() {
   const n = state.guesses.length;
 
-  // Update persistent stats
+  // Update persistent stats (+ run history for the statistics modal)
   const stats = loadStats();
   stats.played += 1;
   stats.totalGuesses += n;
   for (const g of state.guesses) if (!stats.unique.includes(g.entry.id)) stats.unique.push(g.entry.id);
+  stats.runs = Array.isArray(stats.runs) ? stats.runs : [];
+  stats.runs.unshift({ date: new Date().toISOString(), ship: state.target.name, guesses: n, hints: state.hintIdx });
+  stats.runs = stats.runs.slice(0, 100);
   saveStats(stats);
 
   // Header: manufacturer on top, model below, both centred (user feedback 2026-12-26)
@@ -417,9 +423,78 @@ $("btnCopy").addEventListener("click", async () => {
   }
 });
 
-$("btnPost").addEventListener("click", () => {
-  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(lastShareText)}`, "_blank", "noopener");
+// ---------- statistics modal (Average Score is clickable) ----------
+function renderStatsModal() {
+  const s = loadStats();
+  const runs = s.runs ?? [];
+  const best = runs.length ? Math.min(...runs.map((r) => r.guesses)) : 0;
+  $("statsSummary").textContent = t("statsSummary")(s.played, Math.round(s.totalGuesses / Math.max(1, s.played)), best);
+  const head = $("statsHead");
+  head.innerHTML = "";
+  for (const key of ["statsColDate", "statsColShip", "statsColGuesses", "statsColHints"]) {
+    const th = document.createElement("th");
+    th.textContent = t(key);
+    head.appendChild(th);
+  }
+  const body = $("statsBody");
+  body.innerHTML = "";
+  const locale = getLang() === "da" ? "da-DK" : "en-GB";
+  for (const r of runs) {
+    const tr = document.createElement("tr");
+    const date = new Date(r.date);
+    const cells = [
+      isNaN(date) ? "—" : date.toLocaleDateString(locale, { day: "2-digit", month: "2-digit", year: "numeric" }),
+      r.ship,
+      String(r.guesses),
+      String(r.hints ?? 0),
+    ];
+    for (const c of cells) {
+      const td = document.createElement("td");
+      td.textContent = c;
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+}
+
+$("statAvgBtn").addEventListener("click", () => {
+  renderStatsModal();
+  $("statsModal").classList.remove("hidden");
 });
+$("btnStatsClose").addEventListener("click", () => $("statsModal").classList.add("hidden"));
+$("statsModal").addEventListener("click", (e) => {
+  if (e.target === $("statsModal")) $("statsModal").classList.add("hidden");
+});
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") $("statsModal").classList.add("hidden");
+});
+
+// ---------- post dropdown (Facebook / Instagram / X) ----------
+$("btnPost").addEventListener("click", (e) => {
+  e.stopPropagation();
+  $("postMenu").classList.toggle("hidden");
+});
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".post-wrap")) $("postMenu").classList.add("hidden");
+});
+for (const btn of document.querySelectorAll("#postMenu button")) {
+  btn.addEventListener("click", async () => {
+    const net = btn.dataset.net;
+    $("postMenu").classList.add("hidden");
+    if (net === "x") {
+      window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(lastShareText)}`, "_blank", "noopener");
+    } else if (net === "facebook") {
+      window.open(
+        `https://www.facebook.com/sharer/sharer.php?u=${encodeURIComponent(location.href)}&quote=${encodeURIComponent(lastShareText)}`,
+        "_blank", "noopener"
+      );
+    } else if (net === "instagram") {
+      // Instagram has no web share URL: copy the result and open the app/site to paste.
+      try { await navigator.clipboard.writeText(lastShareText); } catch { /* ignore */ }
+      window.open("https://www.instagram.com/", "_blank", "noopener");
+    }
+  });
+}
 
 $("btnPlayAgain").addEventListener("click", () => {
   // Anti-repeat: avoid redrawing the just-solved target (matters in small pools).
@@ -444,6 +519,7 @@ async function boot() {
       `<p class="error">Failed to load data/ships.json — run <code>npm run fetch-data</code> first. (${err})</p>`;
     return;
   }
+  document.title = `${t("title")} — Star Citizen`;
   applyLang();
   show("screen-mode");
 }

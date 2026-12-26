@@ -85,3 +85,7 @@ Pre-game checkbox "Hints (easier)". When on, a bulb button sits beside the Guess
 ## 10. Pledge availability & results header
 
 Ships without a pledge price show "Pledge Not Available" over "0" in the Value column (feedback stays neutral). The results header shows the manufacturer above the model name, both centred. A confetti celebration (canvas overlay + synthesized WebAudio pop, no external assets) plays on the winning screen.
+
+## 11. Special editions and aUEC values (WR-004)
+
+Default pool contains only standard editions (pledgeable or buyable for aUEC). The optional "Special editions (harder)" checkbox adds Wikelo, Teach's Ship Shop and event builds. Ships without a pledge price show their in-game aUEC price in parentheses, e.g. "(33,339,600 aUEC)"; feedback compares on that number. Brand name is StarGuess.

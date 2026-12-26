@@ -3,23 +3,24 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, computeHints, COLUMNS } from "../public/js/logic.js";
 
-const pick = (o, k, dflt) => (k in o ? o[k] : dflt); // preserve explicit nulls
+// Defaults first, then overrides (spread preserves explicit nulls and extra keys like special/uexPrice)
 const mk = (o) => ({
-  id: o.id ?? o.name,
+  id: o.name,
   name: o.name,
-  type: pick(o, "type", "ship"),
-  manufacturer: pick(o, "manufacturer", "Test Mfg"),
+  type: "ship",
+  manufacturer: "Test Mfg",
   manufacturerCode: "TEST",
-  roles: pick(o, "roles", ["Fighter"]),
-  lengthM: pick(o, "lengthM", 20),
-  costUSD: pick(o, "costUSD", 100),
-  cargoSCU: pick(o, "cargoSCU", 8),
-  crewMin: pick(o, "crewMin", 1),
-  crewMax: pick(o, "crewMax", 1),
-  unreleased: pick(o, "unreleased", false),
-  releaseYear: pick(o, "releaseYear", 2020),
+  roles: ["Fighter"],
+  lengthM: 20,
+  costUSD: 100,
+  cargoSCU: 8,
+  crewMin: 1,
+  crewMax: 1,
+  unreleased: false,
+  releaseYear: 2020,
   image: null,
   logo: null,
+  ...o,
 });
 
 test("buildPool: requires at least one type", () => {
@@ -196,6 +197,27 @@ test("displayValue: pledge-not-available two-line cell", () => {
   assert.equal(displayValue(s, "cost"), "Pledge Not Available\n0");
   const t2 = mk({ name: "T", costUSD: 90 });
   assert.equal(displayValue(t2, "cost"), "$90");
+});
+
+test("buildPool: special editions excluded unless opted in", () => {
+  const entries = [
+    mk({ name: "Standard" }),
+    mk({ name: "Wikelo Build", special: true }),
+  ];
+  assert.deepEqual(buildPool(entries, { ships: true }).map((e) => e.name), ["Standard"]);
+  assert.equal(buildPool(entries, { ships: true, special: true }).length, 2);
+});
+
+test("displayValue: aUEC price in parentheses for non-pledge ships", () => {
+  const s = mk({ name: "S", costUSD: null, uexPrice: 33339600 });
+  assert.equal(displayValue(s, "cost"), "(33,339,600 aUEC)");
+});
+
+test("compareGuess: cost compares via uexPrice when no pledge price", () => {
+  const a = mk({ name: "A", costUSD: null, uexPrice: 100 });
+  const b = mk({ name: "B", costUSD: null, uexPrice: 200 });
+  assert.equal(compareGuess(a, b).cost.state, "red");
+  assert.equal(compareGuess(a, b).cost.dir, "up");
 });
 
 test("roleColor is deterministic", () => {

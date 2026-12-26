@@ -46,3 +46,15 @@ PROJ-008g,PROJ-008,Task,2026-12-26,Slower tile animation,Done,AI Project Lead,Lo
 PROJ-008h,PROJ-008,Task,2026-12-26,Results header manufacturer over model centred,Done,AI Project Lead,Low,45,Verified in browser,
 PROJ-008i,PROJ-008,Task,2026-12-26,Confetti celebration + synthesized pop sound,Done,AI Project Lead,Medium,120,Canvas + rAF verified via DOM/title markers; headless screenshots miss particles; user to confirm visually,WebAudio synth avoids asset licensing; DEC-016
 PROJ-008j,PROJ-008,Task,2026-12-26,Hints optional feature (bulb + 3 weak clues),Done,AI Project Lead,High,120,Bulb lights on hover/click; clue right of button; verified in browser,RULES section 9
+PROJ-009,,Epic,2026-12-26,WR-004 feedback batch,In Progress,AI Project Lead,High,720,User feedback of 2026-12-26; UI done; data half delegated,DELEGATED AI-LED; DEC-017
+PROJ-009a,PROJ-009,Task,2026-12-26,Hint bulb right of Guess button,Done,AI Project Lead,Low,30,Order: search -> Guess -> bulb -> hint text,Verified in browser
+PROJ-009b,PROJ-009,Task,2026-12-26,Rename brand to StarGuess (retire STARDLE),Done,AI Project Lead,Low,45,Title/h1/results/share text EN+DA,Verified
+PROJ-009c,PROJ-009,Task,2026-12-26,Special editions opt-in harder mode,Done,AI Project Lead,Medium,90,Checkbox excludes/includes Wikelo/Teach event builds,UI done; special flag pending data agent
+PROJ-009d,PROJ-009,Task,2026-12-26,aUEC value display for non-pledge ships,Done,AI Project Lead,Medium,60,Value cell shows aUEC in parentheses; feedback compares via uexPrice,Verified on fixture
+PROJ-009e,PROJ-009,Task,2026-12-26,Thick stardle-style SVG arrows,Done,AI Project Lead,Medium,60,SVG background arrows 82% cell,Verified
+PROJ-009f,PROJ-009,Task,2026-12-26,Thicker text stroke,Done,AI Project Lead,Low,30,text-stroke 0.6px plus shadow,Verified
+PROJ-009g,PROJ-009,Task,2026-12-26,2.5s reveal (0.312s per tile),Done,AI Project Lead,Low,30,312ms stagger + 0.3s tiles,Verified
+PROJ-009h,PROJ-009,Task,2026-12-26,Confetti rain 15s above-window to ground,Done,AI Project Lead,Medium,120,Rain with sway and flutter; loop completion proven via DOM; headless capture misses canvas layer - user to confirm,DEC-017
+PROJ-009i,PROJ-009,Task,2026-12-26,Clickable Average Score opens statistics modal,Done,AI Project Lead,Medium,90,Run history (date/ship/guesses/hints) plus summary; close via X/backdrop/Escape,Verified
+PROJ-009j,PROJ-009,Task,2026-12-26,Post dropdown Facebook/Instagram/X,Done,AI Project Lead,Medium,60,Instagram copies text and opens site (no web share API),Verified
+PROJ-009k,PROJ-009,Task,2026-12-26,Data: faithful roles special flag aUEC prices length/year gaps,In Progress,Data sub-agent,Critical,240,validate-data ok; residual gaps backlogged,Delegated 2026-12-26
