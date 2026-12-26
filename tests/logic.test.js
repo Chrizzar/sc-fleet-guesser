@@ -1,7 +1,7 @@
 // logic.test.js — unit tests for guess feedback rules (docs/RULES.md §4)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, COLUMNS } from "../public/js/logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, computeHints, COLUMNS } from "../public/js/logic.js";
 
 const pick = (o, k, dflt) => (k in o ? o[k] : dflt); // preserve explicit nulls
 const mk = (o) => ({
@@ -179,6 +179,23 @@ test("cargo: 0 is a real value, cell gets colour (not neutral)", () => {
   assert.equal(compareGuess(zero, full).cargo.dir, "up");
   const nullCargo = mk({ name: "N", cargoSCU: null });
   assert.equal(compareGuess(nullCargo, full).cargo.state, "neutral");
+});
+
+test("computeHints: at most 3, valid keys, weak hints only", () => {
+  const target = mk({ name: "Carrack", manufacturer: "Anvil Aerospace", roles: ["Expedition"], lengthM: 126, releaseYear: 2014 });
+  const hints = computeHints(target);
+  assert.ok(hints.length <= 3);
+  const valid = new Set(["hintType", "hintMfrFirst", "hintLength", "hintRole", "hintEra"]);
+  for (const h of hints) assert.ok(valid.has(h.key), h.key);
+  // never contains the exact name or exact numbers
+  for (const h of hints) assert.ok(!String(h.arg).includes("Carrack"));
+});
+
+test("displayValue: pledge-not-available two-line cell", () => {
+  const s = mk({ name: "S", costUSD: null });
+  assert.equal(displayValue(s, "cost"), "Pledge Not Available\n0");
+  const t2 = mk({ name: "T", costUSD: 90 });
+  assert.equal(displayValue(t2, "cost"), "$90");
 });
 
 test("roleColor is deterministic", () => {

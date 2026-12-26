@@ -14,6 +14,29 @@ export const STRINGS = {
     groundVehicles: "Ground Vehicles",
     includeUnreleased: "Include Unreleased Ships & Ground Vehicles",
     mfrSearch: "Manufacturer search (easier)",
+    hintsLabel: "Hints (easier)",
+    hint: "Hint",
+    hintDone: "No more hints.",
+    hintType: (v) => (v === "vehicle" ? "It's a ground vehicle." : "It's a ship."),
+    hintMfrFirst: (c) => `Manufacturer starts with "${c}".`,
+    hintLength: (b) =>
+      ({ short: "It's compact (under 30 m).", medium: "Medium-sized (30–80 m).", long: "It's a big one (over 80 m)." })[b] ?? "",
+    hintRole: (c) =>
+      ({
+        combat: "Used for combat.",
+        cargo: "Used for hauling or cargo.",
+        industry: "Used for mining or salvage.",
+        exploration: "Used for exploration or science.",
+        racing: "Built for racing.",
+        medical: "Used for medical work.",
+      })[c] ?? "A specialist craft.",
+    hintEra: (e) =>
+      ({
+        early: "Released before 2020.",
+        recent: "Released 2020 or later.",
+        future: "Released very recently.",
+        unreleased: "Not released yet (unreleased).",
+      })[e] ?? "",
     filterError: "Select at least Ships or Ground Vehicles.",
     startGame: "Start game",
     search: "Enter ship name...",
@@ -63,6 +86,29 @@ export const STRINGS = {
     groundVehicles: "Køretøjer",
     includeUnreleased: "Inkluder upublicerede skibe og køretøjer",
     mfrSearch: "Producent-søgning (nemmere)",
+    hintsLabel: "Hints (nemmere)",
+    hint: "Hint",
+    hintDone: "Flere hints ikke.",
+    hintType: (v) => (v === "vehicle" ? "Det er et køretøj." : "Det er et skib."),
+    hintMfrFirst: (c) => `Producenten starter med "${c}".`,
+    hintLength: (b) =>
+      ({ short: "Den er kompakt (under 30 m).", medium: "Mellemstor (30–80 m).", long: "Den er stor (over 80 m)." })[b] ?? "",
+    hintRole: (c) =>
+      ({
+        combat: "Bruges til kamp.",
+        cargo: "Bruges til fragter eller last.",
+        industry: "Bruges til minedrift eller bjergning.",
+        exploration: "Bruges til udforskning eller videnskab.",
+        racing: "Bygget til racering.",
+        medical: "Bruges til medicinsk arbejde.",
+      })[c] ?? "Et specialfartøj.",
+    hintEra: (e) =>
+      ({
+        early: "Udgivet før 2020.",
+        recent: "Udgivet 2020 eller senere.",
+        future: "Udgivet meget for nylig.",
+        unreleased: "Endnu ikke udgivet (upubliceret).",
+      })[e] ?? "",
     filterError: "Vælg mindst Skibe eller Køretøjer.",
     startGame: "Start spil",
     search: "Indtast skibsnavn...",
@@ -91,7 +137,7 @@ export const STRINGS = {
       roles: "Rolle(r)",
       length: "Længde",
       cost: "Værdi",
-      cargo: "Frakt",
+      cargo: "Last",
       crew: "Besætning",
       year: "Udgivelsesår",
     },

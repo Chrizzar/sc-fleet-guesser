@@ -1,17 +1,20 @@
 // app.js — single-player flow: mode → filter → guess → stats/share results.
 // SP has NO ship pick: the system hides a random target (user requirement 2026-12-26).
 // (Multiplayer, PROJ-002, will add per-player picks — each player's pick becomes another player's target.)
-import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, COLUMNS } from "./logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, computeHints, COLUMNS } from "./logic.js";
 import { STRINGS, setLang, getLang, t } from "./i18n.js";
+import { playCelebration } from "./confetti.js";
 
 const $ = (id) => document.getElementById(id);
 
 const state = {
   dataset: [],
   pool: [],
-  filter: { ships: true, vehicles: true, includeUnreleased: false, mfrSearch: false },
+  filter: { ships: true, vehicles: true, includeUnreleased: false, mfrSearch: false, hints: false },
   target: null,
   guesses: [], // [{entry, fb}] chronological
+  hints: [], // [{key, arg}] computed per game
+  hintIdx: 0,
 };
 
 // ---------- persistent stats (per browser, localStorage) ----------
@@ -43,6 +46,9 @@ function applyLang() {
   document.querySelectorAll("[data-i18n-placeholder]").forEach((el) => {
     el.placeholder = t(el.dataset.i18nPlaceholder);
   });
+  document.querySelectorAll("[data-i18n-title]").forEach((el) => {
+    el.title = t(el.dataset.i18nTitle);
+  });
   renderHead();
   updatePoolCount();
 }
@@ -65,6 +71,7 @@ function currentFilter() {
     vehicles: $("chkVehicles").checked,
     includeUnreleased: $("chkUnreleased").checked,
     mfrSearch: $("chkMfrSearch")?.checked ?? false,
+    hints: $("chkHints")?.checked ?? false,
   };
 }
 
@@ -80,7 +87,7 @@ function updatePoolCount() {
   }
 }
 
-for (const id of ["chkShips", "chkVehicles", "chkUnreleased", "chkMfrSearch"]) {
+for (const id of ["chkShips", "chkVehicles", "chkUnreleased", "chkMfrSearch", "chkHints"]) {
   $(id)?.addEventListener("change", updatePoolCount);
 }
 
@@ -109,6 +116,12 @@ function startGame(f, exclude = null) {
   pendingGuess = null; // peer-review fix: stale suggestion must not leak into a new game
   $("guessSuggestions").innerHTML = "";
   activeSuggestion = -1;
+  // Hints (optional, easier mode): up to 3 weak clues per game
+  state.hints = state.filter.hints ? computeHints(state.target) : [];
+  state.hintIdx = 0;
+  $("hintText").textContent = "";
+  $("btnHint").classList.toggle("hidden", !state.filter.hints);
+  $("btnHint").classList.remove("lit");
   $("gamePoolCount").textContent = String(state.pool.length);
   $("gameGuessCount").textContent = "0";
   $("guessSearch").value = "";
@@ -143,7 +156,8 @@ function cell(cls, valHtml, arrow) {
   }
   const v = document.createElement("span");
   v.className = "val";
-  v.innerHTML = valHtml;
+  // Support two-line cells (e.g. "Pledge Not Available / 0")
+  v.innerHTML = String(valHtml).replace(/\n/g, "<br/>");
   td.appendChild(v);
   return td;
 }
@@ -159,7 +173,7 @@ function guessRow(g, animate = false) {
   const stagger = (td) => {
     if (!animate) return td;
     td.classList.add("tile");
-    td.style.animationDelay = `${colIdx++ * 55}ms`; // left→right fade-in (user feedback 2026-12-26)
+    td.style.animationDelay = `${colIdx++ * 80}ms`; // left→right fade-in (user feedback 2026-12-26)
     return td;
   };
 
@@ -286,6 +300,17 @@ $("guessSearch").addEventListener("keydown", (e) => {
 });
 $("btnGuess").addEventListener("click", submitGuess);
 
+// ---------- hints (bulb button; lights up on hover/click, clue shown to the right) ----------
+$("btnHint").addEventListener("click", () => {
+  if (state.hintIdx >= state.hints.length) {
+    $("hintText").textContent = t("hintDone");
+    return;
+  }
+  const h = state.hints[state.hintIdx++];
+  $("hintText").textContent = t(h.key)(h.arg);
+  $("btnHint").classList.add("lit");
+});
+
 function submitGuess() {
   const name = $("guessSearch").value.trim().toLowerCase();
   const entry =
@@ -335,8 +360,9 @@ function showResults() {
   for (const g of state.guesses) if (!stats.unique.includes(g.entry.id)) stats.unique.push(g.entry.id);
   saveStats(stats);
 
-  // Header
-  $("resultsShipName").textContent = state.target.name;
+  // Header: manufacturer on top, model below, both centred (user feedback 2026-12-26)
+  $("resultsMfr").textContent = state.target.manufacturer;
+  $("resultsModel").textContent = state.target.name;
   $("resultsSubtitle").textContent = t("solvedIn")(n);
 
   // Stat boxes
@@ -368,6 +394,11 @@ function showResults() {
   lastShareText = buildShareText({ headline, grid: shareGrid, url: location.href });
 
   show("screen-results");
+  try {
+    playCelebration(); // confetti burst + synthesized pop (user feature 2026-12-26)
+  } catch {
+    /* celebration must never break the results screen */
+  }
 }
 
 $("btnCopy").addEventListener("click", async () => {

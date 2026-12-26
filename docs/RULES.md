@@ -78,3 +78,10 @@ After solving:
 - Fields: `id, name, type(ship|vehicle), manufacturer, manufacturerCode, roles[], lengthM, costUSD, cargoSCU, crewMin, crewMax, unreleased, releaseYear, image, logo`.
 - Powersuits excluded (DEC-009).
 - Known gaps at v0.1: 18 released entries without a derived release year, 42 without images, 54 without cost — rendered as "—"/placeholder, tracked for follow-up.
+## 9. Hints (optional, easier mode)
+
+Pre-game checkbox "Hints (easier)". When on, a bulb button sits beside the Guess button; it lights on hover/click and reveals one short clue to its right. Up to 3 clues per game, shuffled, deliberately weak: ship/vehicle type, manufacturer initial, length band, role category, release era. Never reveals the name or exact numbers.
+
+## 10. Pledge availability & results header
+
+Ships without a pledge price show "Pledge Not Available" over "0" in the Value column (feedback stays neutral). The results header shows the manufacturer above the model name, both centred. A confetti celebration (canvas overlay + synthesized WebAudio pop, no external assets) plays on the winning screen.

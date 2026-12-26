@@ -43,6 +43,7 @@
         <label><input type="checkbox" id="chkVehicles" checked /> <span data-i18n="groundVehicles">Ground Vehicles</span></label>
         <label><input type="checkbox" id="chkUnreleased" /> <span data-i18n="includeUnreleased">Include Unreleased Ships &amp; Ground Vehicles</span></label>
         <label><input type="checkbox" id="chkMfrSearch" /> <span data-i18n="mfrSearch">Manufacturer search (easier)</span></label>
+        <label><input type="checkbox" id="chkHints" /> <span data-i18n="hintsLabel">Hints (easier)</span></label>
         <p id="filterError" class="error hidden" data-i18n="filterError">Select at least Ships or Ground Vehicles.</p>
         <p id="poolCount" class="pool-count"></p>
       </div>
@@ -65,6 +66,8 @@
       <div class="guess-bar">
         <input id="guessSearch" class="search" type="text" data-i18n-placeholder="search" placeholder="Enter ship name..." autocomplete="off" />
         <div id="guessSuggestions" class="suggestions hidden"></div>
+        <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
+        <span id="hintText" class="hint-text" aria-live="polite"></span>
         <button id="btnGuess" data-i18n="guessButton">Guess</button>
       </div>
       <p id="guessMsg" class="error hidden"></p>
@@ -79,7 +82,10 @@
     <!-- SCREEN: results (stardle-style stats + share card) -->
     <section id="screen-results" class="screen hidden">
       <div class="results-panel">
-        <h2 id="resultsShipName" class="results-ship-name"></h2>
+        <h2 id="resultsShipName" class="results-ship-name">
+          <span id="resultsMfr" class="results-mfr"></span>
+          <span id="resultsModel" class="results-model"></span>
+        </h2>
         <p id="resultsSubtitle" class="subtitle"></p>
 
         <div class="stats-boxes">

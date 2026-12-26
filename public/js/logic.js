@@ -120,7 +120,8 @@ export function compareGuess(guess, target) {
 export function displayValue(entry, col) {
   switch (col) {
     case "length": return entry.lengthM != null ? `${entry.lengthM}m` : "—";
-    case "cost": return entry.costUSD != null ? `$${entry.costUSD}` : "—";
+    // No pledge price on record (user rule 2026-12-26): two-line cell, feedback stays neutral.
+    case "cost": return entry.costUSD != null ? `$${entry.costUSD}` : "Pledge Not Available\n0";
     case "cargo": return entry.cargoSCU != null ? `${entry.cargoSCU} SCU` : "—";
     case "crew": {
       const c = entry.crewMax ?? entry.crewMin;
@@ -141,6 +142,48 @@ export function buildShareGrid(guesses) {
 export function buildShareText({ headline, grid, url }) {
   const rows = grid.map((r) => r.join("")).join("\n");
   return [headline, rows, url ?? ""].filter(Boolean).join("\n");
+}
+
+// ---------- optional hints (user feature 2026-12-26) ----------
+// Deliberately weak: type, manufacturer initial, length band, role category, release era.
+// Capped at 3 per game, shuffled — "a little help", never a giveaway.
+function roleCategory(roles) {
+  const s = (roles ?? []).join(" ").toLowerCase();
+  if (/combat|fighter|bomber|gunship|interceptor|gun ship|anti-|anti-air|anti-vehicle/.test(s)) return "combat";
+  if (/freight|cargo|transport|hauling|refueling|fuel/.test(s)) return "cargo";
+  if (/mining|salvage/.test(s)) return "industry";
+  if (/exploration|science|pathfinder|expedition/.test(s)) return "exploration";
+  if (/racing|competition/.test(s)) return "racing";
+  if (/medical/.test(s)) return "medical";
+  return null;
+}
+
+/** Returns up to 3 localized-ready hint descriptors {key, arg} for the target. */
+export function computeHints(target, rng = Math.random) {
+  const hints = [{ key: "hintType", arg: target.type }];
+  const first = String(target.manufacturer ?? "").trim().charAt(0).toUpperCase();
+  if (first) hints.push({ key: "hintMfrFirst", arg: first });
+  if (target.lengthM != null) {
+    hints.push({
+      key: "hintLength",
+      arg: target.lengthM < 30 ? "short" : target.lengthM < 80 ? "medium" : "long",
+    });
+  }
+  const cat = roleCategory(target.roles);
+  if (cat) hints.push({ key: "hintRole", arg: cat });
+  if (target.unreleased) {
+    hints.push({ key: "hintEra", arg: "unreleased" });
+  } else if (target.releaseYear != null) {
+    hints.push({
+      key: "hintEra",
+      arg: target.releaseYear < 2020 ? "early" : target.releaseYear < 2027 ? "recent" : "future",
+    });
+  }
+  for (let i = hints.length - 1; i > 0; i--) {
+    const j = Math.floor(rng() * (i + 1));
+    [hints[i], hints[j]] = [hints[j], hints[i]];
+  }
+  return hints.slice(0, 3);
 }
 
 /** Deterministic colour for a role chip (hash → hue). */

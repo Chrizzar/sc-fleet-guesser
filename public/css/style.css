@@ -213,11 +213,22 @@ table.board td {
   text-align: center;
   vertical-align: middle;
   border-radius: 6px;
-  padding: 10px 8px;
+  padding: 16px 10px; /* taller rows: bigger images (user feedback 2026-12-26) */
   min-width: 84px;
   font-weight: 700;
   background: var(--panel);
   overflow: hidden;
+}
+
+/* Bigger column text (Role(s)/Length/Value/Cargo/Crew/Release Year) */
+table.board td .val { font-size: 1.05rem; }
+
+/* White text with a thin black stroke for readability (user feedback 2026-12-26) */
+table.board td .val, table.board td .role-plain {
+  text-shadow:
+    -1px -1px 0 #000, 1px -1px 0 #000,
+    -1px 1px 0 #000, 1px 1px 0 #000,
+    0 0 4px rgba(0, 0, 0, 0.9);
 }
 table.board td.green { background: var(--green); }
 table.board td.orange { background: var(--orange); }
@@ -229,8 +240,8 @@ td .arrow {
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 2.6rem;
-  color: rgba(0, 0, 0, 0.45);
+  font-size: 3.4rem; /* bigger arrows (user feedback 2026-12-26) */
+  color: rgba(0, 0, 0, 0.5);
   pointer-events: none;
 }
 td .val { position: relative; z-index: 1; }
@@ -277,26 +288,28 @@ table.board td.orange .role-plain { color: #201503; text-shadow: none; }
   z-index: 1;
   color: #fff;
   font-weight: 700;
-  font-size: 0.82rem;
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.5);
+  font-size: 1rem;
 }
 
-/* Ship column: coloured hue around the border (green/orange/red) */
+/* Ship column: coloured hue around the border; image zoomed to fill the box;
+   column only as wide as the longest ship name + padding */
 table.board td.ship-cell {
   border: 3px solid transparent;
-  /* Full ship visible (letterboxed), clipped to the cell (user feedback 2026-12-26) */
-  background-size: contain;
+  background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
+  min-width: 0;
+  width: 1%;
 }
+table.board td.ship-cell .val { white-space: nowrap; }
 table.board td.ship-cell.green { border-color: var(--green); }
 table.board td.ship-cell.orange { border-color: var(--orange); }
 table.board td.ship-cell.red { border-color: var(--red); }
 
-/* Tiles fade in left→right when a new guess row is added */
-table.board td.tile { animation: tileIn 0.22s ease-out backwards; }
+/* Tiles fade in left→right when a new guess row is added (slower for suspense) */
+table.board td.tile { animation: tileIn 0.5s ease-out backwards; }
 @keyframes tileIn {
-  from { opacity: 0; transform: translateY(6px) scale(0.95); }
+  from { opacity: 0; transform: translateY(8px) scale(0.92); }
   to { opacity: 1; transform: none; }
 }
 
@@ -305,6 +318,48 @@ table.board td.tile { animation: tileIn 0.22s ease-out backwards; }
   color: var(--muted);
   font-size: 0.75rem;
   border-top: 1px solid var(--cell-border);
+}
+
+/* Hint bulb button + hint text (user feature 2026-12-26) */
+.bulb {
+  background: var(--panel2);
+  border: 2px solid var(--cell-border);
+  border-radius: 50%;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  font-size: 1.2rem;
+  line-height: 1;
+  filter: grayscale(1) opacity(0.55);
+  transition: filter 0.15s, box-shadow 0.15s;
+  flex: 0 0 auto;
+}
+.bulb:hover, .bulb.lit {
+  filter: none;
+  box-shadow: 0 0 12px rgba(255, 214, 90, 0.8);
+  border-color: #ffd65a;
+}
+.hint-text {
+  color: #ffd65a;
+  font-weight: 600;
+  font-size: 0.9rem;
+  align-self: center;
+  max-width: 320px;
+}
+
+/* Results header: manufacturer over model, centred */
+.results-ship-name { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+.results-mfr { font-size: 1rem; color: var(--muted); font-weight: 600; letter-spacing: 0.5px; }
+.results-model { font-size: 1.6rem; }
+
+/* Confetti celebration overlay */
+.confetti-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none;
+  z-index: 1000;
 }
 
 /* Results — stardle-style stats + share card */

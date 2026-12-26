@@ -35,3 +35,14 @@ PROJ-007e,PROJ-007,Task,2026-12-26,Accessibility: aria roles for suggestions/boa
 PROJ-006l,PROJ-006,Task,2026-12-26,Remaining unsourceable data gaps (3 images / 6 costs / 11 release years),Proposed,Data sub-agent,Low,60,Documented in data/fetch-report.json; needs manual sourcing or acceptance,Truly unsourceable from Wiki API; see fetch-report lists
 PROJ-006k,PROJ-006,Task,2026-12-26,QA sub-agent review of WR-002 changes,Done,QA sub-agent,High,90,Findings fixed (H1/M2/M3/L5) and verified; 23/23 tests,See DEC-015
 PROJ-006m,PROJ-006,Task,2026-12-26,Cargo 0 vs unknown on sparse wiki records (e.g. Prospector),Proposed,Data sub-agent,Low,60,Decide: treat wiki 0 as unknown or keep coloured,QA L4; data-source limitation
+PROJ-008,,Epic,2026-12-26,Polish batch + hints (WR-003),Done,AI Project Lead,High,600,User feedback list of 2026-12-26 + hints feature implemented and verified,DELEGATED AI-LED continued; DEC-016
+PROJ-008a,PROJ-008,Task,2026-12-26,Taller rows, bigger ship/mfr images, ship col width = longest name,Done,AI Project Lead,Medium,60,Verified in browser,
+PROJ-008b,PROJ-008,Task,2026-12-26,Bigger text in numeric/role/year columns,Done,AI Project Lead,Low,30,Verified,
+PROJ-008c,PROJ-008,Task,2026-12-26,Bigger arrows,Done,AI Project Lead,Low,30,Verified,
+PROJ-008d,PROJ-008,Task,2026-12-26,White text with thin black stroke,Done,AI Project Lead,Low,30,Verified,
+PROJ-008e,PROJ-008,Task,2026-12-26,Danish Frakt -> Last,Done,AI Project Lead,Low,15,Verified by table check,
+PROJ-008f,PROJ-008,Task,2026-12-26,Pledge Not Available / 0 value cell,Done,AI Project Lead,Low,45,Two-line cell verified on null-cost fixture,
+PROJ-008g,PROJ-008,Task,2026-12-26,Slower tile animation,Done,AI Project Lead,Low,30,0.5s + 80ms stagger,
+PROJ-008h,PROJ-008,Task,2026-12-26,Results header manufacturer over model centred,Done,AI Project Lead,Low,45,Verified in browser,
+PROJ-008i,PROJ-008,Task,2026-12-26,Confetti celebration + synthesized pop sound,Done,AI Project Lead,Medium,120,Canvas + rAF verified via DOM/title markers; headless screenshots miss particles; user to confirm visually,WebAudio synth avoids asset licensing; DEC-016
+PROJ-008j,PROJ-008,Task,2026-12-26,Hints optional feature (bulb + 3 weak clues),Done,AI Project Lead,High,120,Bulb lights on hover/click; clue right of button; verified in browser,RULES section 9
