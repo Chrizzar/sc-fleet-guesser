@@ -16,11 +16,18 @@ const state = {
 
 // ---------- persistent stats (per browser, localStorage) ----------
 const STATS_KEY = "scsg-stats";
+function defaultStats() {
+  return { played: 0, totalGuesses: 0, unique: [] };
+}
 function loadStats() {
   try {
-    return JSON.parse(localStorage.getItem(STATS_KEY)) ?? { played: 0, totalGuesses: 0, unique: [] };
+    const s = JSON.parse(localStorage.getItem(STATS_KEY));
+    // Validate shape (peer-review fix: corrupt data must not crash the results screen).
+    if (!s || typeof s.played !== "number" || typeof s.totalGuesses !== "number" || !Array.isArray(s.unique))
+      return defaultStats();
+    return s;
   } catch {
-    return { played: 0, totalGuesses: 0, unique: [] };
+    return defaultStats();
   }
 }
 function saveStats(s) {
@@ -88,14 +95,22 @@ $("btnFilterNext").addEventListener("click", () => {
 $("btnFilterBack").addEventListener("click", () => show("screen-mode"));
 
 // ---------- game start (system picks the hidden target) ----------
-function startGame(f) {
+// exclude: optional {id} to avoid redrawing the same target (anti-repeat on Play Again, small pools).
+function startGame(f, exclude = null) {
   state.filter = f;
   state.pool = buildPool(state.dataset, f);
-  state.target = pickTarget(state.pool, null);
+  try {
+    state.target = pickTarget(state.pool, exclude);
+  } catch {
+    state.target = pickTarget(state.pool, null); // pool of 1: no alternative
+  }
   state.guesses = [];
+  pendingGuess = null; // peer-review fix: stale suggestion must not leak into a new game
   $("gamePoolCount").textContent = String(state.pool.length);
   $("gameGuessCount").textContent = "0";
   $("guessSearch").value = "";
+  $("guessSearch").disabled = false;
+  $("btnGuess").disabled = false;
   $("guessMsg").classList.add("hidden");
   renderHead();
   renderBoard();
@@ -138,8 +153,9 @@ function guessRow(g) {
   const { entry, fb } = g;
   const tr = document.createElement("tr");
 
-  // Ship cell (image bg + name)
-  const bg = entry.image ? `background-image:url('/${entry.image}')` : "background:var(--panel2)";
+  // Ship cell (image bg + name). Sanitise path for inline CSS (peer-review fix).
+  const safeImg = entry.image && /^[\w\-./]+$/.test(entry.image) ? `/${entry.image}` : null;
+  const bg = safeImg ? `background-image:url('${safeImg}')` : "background:var(--panel2)";
   const shipTd = document.createElement("td");
   shipTd.className = `ship-cell ${fb.ship.state}`;
   shipTd.style.cssText = bg;
@@ -215,8 +231,29 @@ function renderSuggestions() {
   box.classList.remove("hidden");
 }
 
-$("guessSearch").addEventListener("input", () => { pendingGuess = null; renderSuggestions(); });
-$("guessSearch").addEventListener("keydown", (e) => { if (e.key === "Enter") submitGuess(); });
+// Keyboard navigation over suggestions (peer-review fix: was mouse-only).
+let activeSuggestion = -1;
+
+function moveSuggestion(delta) {
+  const items = [...$("guessSuggestions").children];
+  if (!items.length) return;
+  activeSuggestion = (activeSuggestion + delta + items.length) % items.length;
+  items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestion));
+}
+
+function acceptActiveSuggestion() {
+  const items = [...$("guessSuggestions").children];
+  if (activeSuggestion >= 0 && items[activeSuggestion]) items[activeSuggestion].dispatchEvent(new MouseEvent("mousedown"));
+}
+
+$("guessSearch").addEventListener("input", () => { pendingGuess = null; activeSuggestion = -1; renderSuggestions(); });
+$("guessSearch").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") {
+    if (activeSuggestion >= 0) { acceptActiveSuggestion(); submitGuess(); }
+    else submitGuess();
+  } else if (e.key === "ArrowDown") { e.preventDefault(); moveSuggestion(1); }
+  else if (e.key === "ArrowUp") { e.preventDefault(); moveSuggestion(-1); }
+});
 $("btnGuess").addEventListener("click", submitGuess);
 
 function submitGuess() {
@@ -244,6 +281,9 @@ function submitGuess() {
   renderBoard();
 
   if (fb.won) {
+    // Lock input during the results delay so no extra guesses inflate stats/grid (peer-review fix).
+    $("guessSearch").disabled = true;
+    $("btnGuess").disabled = true;
     setTimeout(showResults, 900);
   }
 }
@@ -272,29 +312,26 @@ function showResults() {
   $("statUnique").textContent = String(stats.unique.length);
 
   // Share card: headline, coloured grid (visual), link
-  $("shareHeadline").textContent = t("shareHeadline")(state.target.name, n);
+  const headline = t("shareHeadline")(state.target.name, n);
+  $("shareHeadline").textContent = headline;
   const grid = $("shareGrid");
   grid.innerHTML = "";
-  const clsMap = { green: "sg", orange: "so", red: "sr" };
-  for (const row of buildShareGrid(state.guesses)) {
+  const emojiToClass = { "🟩": "sg", "🟧": "so", "🟥": "sr", "⬜": "sn" };
+  const shareGrid = buildShareGrid(state.guesses);
+  for (const row of shareGrid) {
     const rowEl = document.createElement("div");
     rowEl.className = "share-row";
     for (const emoji of row) {
       const cellEl = document.createElement("span");
-      cellEl.className = clsMap[emoji === "🟩" ? "green" : emoji === "🟧" ? "orange" : "red"];
+      cellEl.className = emojiToClass[emoji] ?? "sr";
       rowEl.appendChild(cellEl);
     }
     grid.appendChild(rowEl);
   }
   $("shareLink").textContent = location.href;
 
-  // Clipboard text (emoji grid version)
-  lastShareText = buildShareText({
-    name: state.target.name,
-    guessCount: n,
-    grid: buildShareGrid(state.guesses),
-    url: location.href,
-  });
+  // Clipboard text (emoji grid version, localized headline)
+  lastShareText = buildShareText({ headline, grid: shareGrid, url: location.href });
 
   show("screen-results");
 }
@@ -320,7 +357,8 @@ $("btnPost").addEventListener("click", () => {
 });
 
 $("btnPlayAgain").addEventListener("click", () => {
-  startGame(state.filter);
+  // Anti-repeat: avoid redrawing the just-solved target (matters in small pools).
+  startGame(state.filter, state.target ? { id: state.target.id } : null);
 });
 
 $("btnChangeSettings").addEventListener("click", () => show("screen-filter"));

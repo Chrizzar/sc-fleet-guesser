@@ -316,6 +316,7 @@ td.role-cell .chip {
 .share-row .sg { background: var(--green); }
 .share-row .so { background: var(--orange); }
 .share-row .sr { background: var(--red); }
+.share-row .sn { background: #3a4358; }
 .share-link { color: var(--accent); font-size: 0.8rem; margin: 0; word-break: break-all; }
 .btn-row.center { justify-content: center; margin-top: 0; }
 

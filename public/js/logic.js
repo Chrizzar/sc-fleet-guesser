@@ -16,9 +16,11 @@ export const BANDS = {
 export function buildPool(entries, filter) {
   const { ships = false, vehicles = false, includeUnreleased = false } = filter ?? {};
   if (!ships && !vehicles) throw new Error("At least one of ships/vehicles must be selected");
+  // Whitelist: only known types enter the pool (peer-review fix: unknown types must not leak).
   return entries.filter((e) => {
     if (e.type === "ship" && !ships) return false;
     if (e.type === "vehicle" && !vehicles) return false;
+    if (e.type !== "ship" && e.type !== "vehicle") return false;
     if (e.unreleased && !includeUnreleased) return false;
     return true;
   });
@@ -32,9 +34,10 @@ export function pickTarget(pool, ownPick, rng = Math.random) {
 }
 
 function numericFeedback(guessVal, targetVal, band) {
-  // returns { state: 'green'|'orange'|'red', dir: 'up'|'down'|null }
+  // returns { state: 'green'|'orange'|'red'|'neutral', dir: 'up'|'down'|null }
+  // neutral = not comparable (missing data): rendered "—" with no colour/arrow (RULES §4).
   if (guessVal === null || guessVal === undefined || targetVal === null || targetVal === undefined)
-    return { state: "red", dir: null };
+    return { state: "neutral", dir: null };
   if (guessVal === targetVal) return { state: "green", dir: null };
   const dir = targetVal > guessVal ? "up" : "down";
   const diff = Math.abs(targetVal - guessVal);
@@ -74,7 +77,7 @@ export function compareGuess(guess, target) {
   const gYear = guess.unreleased ? "Unreleased" : guess.releaseYear;
   const tYear = target.unreleased ? "Unreleased" : target.releaseYear;
   if (gYear === null || tYear === null || gYear === undefined || tYear === undefined) {
-    result.year = { state: "red", dir: null, value: gYear ?? null };
+    result.year = { state: "neutral", dir: null, value: gYear ?? null };
   } else if (gYear === tYear) {
     result.year = { state: "green", dir: null, value: gYear };
   } else if (gYear === "Unreleased" || tYear === "Unreleased") {
@@ -104,17 +107,15 @@ export function displayValue(entry, col) {
 }
 
 /** Share-card grid: one emoji per guess row × column (stardle-style). */
-const EMOJI = { green: "🟩", orange: "🟧", red: "🟥" };
+const EMOJI = { green: "🟩", orange: "🟧", red: "🟥", neutral: "⬜" };
 export function buildShareGrid(guesses) {
   return guesses.map((g) => COLUMNS.map((c) => EMOJI[g.fb[c]?.state] ?? "🟥"));
 }
 
-/** Clipboard/X share text: headline line, emoji grid, link. */
-export function buildShareText({ name, guessCount, grid, url }) {
+/** Clipboard/X share text: localized headline line, emoji grid, link. */
+export function buildShareText({ headline, grid, url }) {
   const rows = grid.map((r) => r.join("")).join("\n");
-  return [`I found the ${name} in ${guessCount} guess${guessCount === 1 ? "" : "es"}!`, rows, url ?? ""]
-    .filter(Boolean)
-    .join("\n");
+  return [headline, rows, url ?? ""].filter(Boolean).join("\n");
 }
 
 /** Deterministic colour for a role chip (hash → hue). */

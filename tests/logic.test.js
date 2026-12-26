@@ -109,11 +109,11 @@ test("compareGuess: Unreleased year handling", () => {
   assert.ok(fb2.won);
 });
 
-test("compareGuess: nulls are red without arrow", () => {
+test("compareGuess: nulls are neutral (no colour, no arrow)", () => {
   const a = mk({ name: "A", costUSD: null });
   const b = mk({ name: "B", costUSD: 100 });
   const fb = compareGuess(a, b);
-  assert.equal(fb.cost.state, "red");
+  assert.equal(fb.cost.state, "neutral");
   assert.equal(fb.cost.dir, null);
 });
 
@@ -137,14 +137,19 @@ test("buildShareGrid: one emoji per guess per column", () => {
   assert.ok(grid[0].every((c) => c === "🟩"));
 });
 
-test("buildShareText: headline, grid rows, url", () => {
-  const grid = [["🟩", "🟥"], ["🟧", "🟥"]];
-  const text = buildShareText({ name: "Carrack", guessCount: 2, grid, url: "http://x.test" });
+test("buildShareText: localized headline, grid rows, url", () => {
+  const grid = [["🟩", "🟥"], ["🟧", "⬜"]];
+  const text = buildShareText({ headline: "Jeg fandt Carrack på 2 gæt!", grid, url: "http://x.test" });
   const lines = text.split("\n");
-  assert.equal(lines[0], "I found the Carrack in 2 guesses!");
+  assert.equal(lines[0], "Jeg fandt Carrack på 2 gæt!");
   assert.equal(lines[1], "🟩🟥");
-  assert.equal(lines[2], "🟧🟥");
+  assert.equal(lines[2], "🟧⬜");
   assert.equal(lines[3], "http://x.test");
+});
+
+test("buildPool: unknown types are excluded from every pool", () => {
+  const entries = [mk({ name: "A", type: "ship" }), mk({ name: "P", type: "powersuit" })];
+  assert.deepEqual(buildPool(entries, { ships: true, vehicles: true }).map((e) => e.name), ["A"]);
 });
 
 test("roleColor is deterministic", () => {
