@@ -1,0 +1,134 @@
+// logic.test.js — unit tests for guess feedback rules (docs/RULES.md §4)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { buildPool, pickTarget, compareGuess, displayValue, roleColor } from "../public/js/logic.js";
+
+const pick = (o, k, dflt) => (k in o ? o[k] : dflt); // preserve explicit nulls
+const mk = (o) => ({
+  id: o.id ?? o.name,
+  name: o.name,
+  type: pick(o, "type", "ship"),
+  manufacturer: pick(o, "manufacturer", "Test Mfg"),
+  manufacturerCode: "TEST",
+  roles: pick(o, "roles", ["Fighter"]),
+  lengthM: pick(o, "lengthM", 20),
+  costUSD: pick(o, "costUSD", 100),
+  cargoSCU: pick(o, "cargoSCU", 8),
+  crewMin: pick(o, "crewMin", 1),
+  crewMax: pick(o, "crewMax", 1),
+  unreleased: pick(o, "unreleased", false),
+  releaseYear: pick(o, "releaseYear", 2020),
+  image: null,
+  logo: null,
+});
+
+test("buildPool: requires at least one type", () => {
+  assert.throws(() => buildPool([], { ships: false, vehicles: false }));
+});
+
+test("buildPool: filters by type and unreleased", () => {
+  const entries = [
+    mk({ name: "A", type: "ship" }),
+    mk({ name: "B", type: "ship", unreleased: true }),
+    mk({ name: "C", type: "vehicle" }),
+  ];
+  assert.deepEqual(buildPool(entries, { ships: true }).map((e) => e.name), ["A"]);
+  assert.deepEqual(buildPool(entries, { vehicles: true }).map((e) => e.name), ["C"]);
+  assert.equal(buildPool(entries, { ships: true, includeUnreleased: true }).length, 2);
+  assert.equal(buildPool(entries, { ships: true, vehicles: true, includeUnreleased: true }).length, 3);
+});
+
+test("pickTarget excludes own pick", () => {
+  const pool = [mk({ name: "A" }), mk({ name: "B" })];
+  for (let i = 0; i < 50; i++) {
+    assert.notEqual(pickTarget(pool, pool[0]).id, "A");
+  }
+});
+
+test("compareGuess: exact match wins, all green", () => {
+  const s = mk({ name: "X" });
+  const fb = compareGuess(s, s);
+  assert.ok(fb.won);
+  for (const col of ["ship", "manufacturer", "roles", "length", "cost", "cargo", "crew", "year"]) {
+    assert.equal(fb[col].state, "green", col);
+  }
+});
+
+test("compareGuess: manufacturer mismatch is red without arrow", () => {
+  const a = mk({ name: "A", manufacturer: "M1" });
+  const b = mk({ name: "B", manufacturer: "M2" });
+  const fb = compareGuess(a, b);
+  assert.equal(fb.manufacturer.state, "red");
+  assert.equal(fb.manufacturer.dir, null);
+});
+
+test("compareGuess: role intersection is green", () => {
+  const a = mk({ name: "A", roles: ["Fighter", "Racing"] });
+  const b = mk({ name: "B", roles: ["Racing"] });
+  assert.equal(compareGuess(a, b).roles.state, "green");
+  const c = mk({ name: "C", roles: ["Mining"] });
+  assert.equal(compareGuess(a, c).roles.state, "red");
+});
+
+test("compareGuess: numeric arrows point toward target", () => {
+  const guess = mk({ name: "A", lengthM: 20, costUSD: 100, cargoSCU: 8, crewMax: 1 });
+  const higher = mk({ name: "B", lengthM: 40, costUSD: 300, cargoSCU: 20, crewMax: 5, releaseYear: 2024 });
+  const fb = compareGuess(guess, higher);
+  assert.equal(fb.length.dir, "up");
+  assert.equal(fb.cost.dir, "up");
+  assert.equal(fb.cargo.dir, "up");
+  assert.equal(fb.crew.dir, "up");
+  const lower = mk({ name: "C", lengthM: 10, costUSD: 50, cargoSCU: 2, crewMax: 1, releaseYear: 2018 });
+  const fb2 = compareGuess(guess, lower);
+  assert.equal(fb2.length.dir, "down");
+});
+
+test("compareGuess: orange bands", () => {
+  const target = mk({ name: "T", lengthM: 100, costUSD: 200, cargoSCU: 100, crewMax: 4, releaseYear: 2020 });
+  // length ±15%: 110 close, 130 not
+  assert.equal(compareGuess(mk({ name: "A", lengthM: 110 }), target).length.state, "orange");
+  assert.equal(compareGuess(mk({ name: "B", lengthM: 130 }), target).length.state, "red");
+  // cost ±20%: 230 close
+  assert.equal(compareGuess(mk({ name: "C", costUSD: 230 }), target).cost.state, "orange");
+  // crew ±1
+  assert.equal(compareGuess(mk({ name: "D", crewMax: 5 }), target).crew.state, "orange");
+  // year ±1
+  assert.equal(compareGuess(mk({ name: "E", releaseYear: 2021 }), target).year.state, "orange");
+  assert.equal(compareGuess(mk({ name: "F", releaseYear: 2023 }), target).year.state, "red");
+});
+
+test("compareGuess: Unreleased year handling", () => {
+  const unreleased = mk({ name: "U", unreleased: true, releaseYear: null });
+  const released = mk({ name: "R", releaseYear: 2020 });
+  const fb1 = compareGuess(unreleased, released);
+  assert.equal(fb1.year.state, "red");
+  assert.equal(fb1.year.dir, null); // not comparable
+  assert.equal(fb1.year.value, "Unreleased");
+  const fb2 = compareGuess(mk({ id: "U", name: "U", unreleased: true, releaseYear: null }), unreleased);
+  assert.equal(fb2.year.state, "green");
+  assert.ok(fb2.won);
+});
+
+test("compareGuess: nulls are red without arrow", () => {
+  const a = mk({ name: "A", costUSD: null });
+  const b = mk({ name: "B", costUSD: 100 });
+  const fb = compareGuess(a, b);
+  assert.equal(fb.cost.state, "red");
+  assert.equal(fb.cost.dir, null);
+});
+
+test("displayValue formatting", () => {
+  const s = mk({ name: "S", lengthM: 30, costUSD: 90, cargoSCU: 64, crewMax: 2, releaseYear: 2022 });
+  assert.equal(displayValue(s, "length"), "30m");
+  assert.equal(displayValue(s, "cost"), "$90");
+  assert.equal(displayValue(s, "cargo"), "64 SCU");
+  assert.equal(displayValue(s, "crew"), "2");
+  assert.equal(displayValue(s, "year"), "2022");
+  assert.equal(displayValue(mk({ name: "U", unreleased: true, releaseYear: null }), "year"), "Unreleased");
+  assert.equal(displayValue(mk({ name: "N", lengthM: null }), "length"), "—");
+});
+
+test("roleColor is deterministic", () => {
+  assert.equal(roleColor("Mining"), roleColor("Mining"));
+  assert.match(roleColor("Mining"), /^hsl\(\d+, 55%, 38%\)$/);
+});

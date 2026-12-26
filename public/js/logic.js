@@ -1,0 +1,110 @@
+// logic.js — pure game logic for the ship guesser (no DOM).
+// ES module; also imported by tests/logic.test.js via node.
+
+export const COLUMNS = ["ship", "manufacturer", "roles", "length", "cost", "cargo", "crew", "year"];
+
+// Tunable "close" bands (docs/RULES.md §4). rel = fraction of target value; abs = absolute units.
+export const BANDS = {
+  length: { rel: 0.15 }, // ±15%
+  cost: { rel: 0.2 },    // ±20%
+  cargo: { rel: 0.25 },  // ±25%
+  crew: { abs: 1 },      // ±1
+  year: { abs: 1 },      // ±1 year
+};
+
+/** Build the playable pool from the dataset + content filter. */
+export function buildPool(entries, filter) {
+  const { ships = false, vehicles = false, includeUnreleased = false } = filter ?? {};
+  if (!ships && !vehicles) throw new Error("At least one of ships/vehicles must be selected");
+  return entries.filter((e) => {
+    if (e.type === "ship" && !ships) return false;
+    if (e.type === "vehicle" && !vehicles) return false;
+    if (e.unreleased && !includeUnreleased) return false;
+    return true;
+  });
+}
+
+/** Pick a random target from the pool, excluding the player's own pick. */
+export function pickTarget(pool, ownPick, rng = Math.random) {
+  const candidates = pool.filter((e) => e.id !== ownPick?.id);
+  if (candidates.length === 0) throw new Error("Pool too small to assign a target");
+  return candidates[Math.floor(rng() * candidates.length)];
+}
+
+function numericFeedback(guessVal, targetVal, band) {
+  // returns { state: 'green'|'orange'|'red', dir: 'up'|'down'|null }
+  if (guessVal === null || guessVal === undefined || targetVal === null || targetVal === undefined)
+    return { state: "red", dir: null };
+  if (guessVal === targetVal) return { state: "green", dir: null };
+  const dir = targetVal > guessVal ? "up" : "down";
+  const diff = Math.abs(targetVal - guessVal);
+  const close = band.abs !== undefined ? diff <= band.abs : diff <= Math.abs(targetVal) * band.rel;
+  return { state: close ? "orange" : "red", dir };
+}
+
+/** Compare a guess against the target; returns per-column feedback per RULES.md §4. */
+export function compareGuess(guess, target) {
+  const result = {};
+
+  // Ship (identity)
+  result.ship = { state: guess.id === target.id ? "green" : "red", dir: null };
+
+  // Manufacturer
+  result.manufacturer = {
+    state: guess.manufacturer === target.manufacturer ? "green" : "red",
+    dir: null,
+  };
+
+  // Roles (any intersection)
+  const gRoles = guess.roles ?? [];
+  const tRoles = target.roles ?? [];
+  const intersect = gRoles.some((r) => tRoles.includes(r));
+  result.roles = { state: intersect ? "green" : "red", dir: null };
+
+  // Numerics
+  result.length = numericFeedback(guess.lengthM ?? null, target.lengthM ?? null, BANDS.length);
+  result.cost = numericFeedback(guess.costUSD ?? null, target.costUSD ?? null, BANDS.cost);
+  result.cargo = numericFeedback(guess.cargoSCU ?? null, target.cargoSCU ?? null, BANDS.cargo);
+  const gCrew = guess.crewMax ?? guess.crewMin ?? null;
+  const tCrew = target.crewMax ?? target.crewMin ?? null;
+  result.crew = numericFeedback(gCrew, tCrew, BANDS.crew);
+
+  // Release year (special "Unreleased" handling)
+  const gYear = guess.unreleased ? "Unreleased" : guess.releaseYear;
+  const tYear = target.unreleased ? "Unreleased" : target.releaseYear;
+  if (gYear === null || tYear === null || gYear === undefined || tYear === undefined) {
+    result.year = { state: "red", dir: null, value: gYear ?? null };
+  } else if (gYear === tYear) {
+    result.year = { state: "green", dir: null, value: gYear };
+  } else if (gYear === "Unreleased" || tYear === "Unreleased") {
+    result.year = { state: "red", dir: null, value: gYear }; // not comparable
+  } else {
+    const fb = numericFeedback(gYear, tYear, BANDS.year);
+    result.year = { ...fb, value: gYear };
+  }
+
+  result.won = guess.id === target.id;
+  return result;
+}
+
+/** Display value helpers (UI-facing, but pure). */
+export function displayValue(entry, col) {
+  switch (col) {
+    case "length": return entry.lengthM != null ? `${entry.lengthM}m` : "—";
+    case "cost": return entry.costUSD != null ? `$${entry.costUSD}` : "—";
+    case "cargo": return entry.cargoSCU ? `${entry.cargoSCU} SCU` : "—";
+    case "crew": {
+      const c = entry.crewMax ?? entry.crewMin;
+      return c != null ? String(c) : "—";
+    }
+    case "year": return entry.unreleased ? "Unreleased" : (entry.releaseYear != null ? String(entry.releaseYear) : "—");
+    default: return null;
+  }
+}
+
+/** Deterministic colour for a role chip (hash → hue). */
+export function roleColor(role) {
+  let h = 0;
+  for (const ch of String(role)) h = (h * 31 + ch.charCodeAt(0)) % 360;
+  return `hsl(${h}, 55%, 38%)`;
+}

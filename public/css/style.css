@@ -1,0 +1,286 @@
+/* Star Citizen Ship Guesser — dark space theme, reference-image styling */
+:root {
+  --bg: #05070d;
+  --panel: #0d1220;
+  --panel2: #121a2e;
+  --text: #e8ecf4;
+  --muted: #aab3c5;
+  --accent: #4fa3e3;
+  --green: #1f9d55;
+  --orange: #d99a1b;
+  --red: #b3262e;
+  --cell-border: #232c44;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: "Segoe UI", system-ui, sans-serif;
+  background: radial-gradient(1200px 600px at 70% -10%, #101b36 0%, var(--bg) 60%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.hidden { display: none !important; }
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 20px;
+  border-bottom: 1px solid var(--cell-border);
+  background: rgba(5, 7, 13, 0.8);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; }
+.brand-mark {
+  background: var(--accent);
+  color: #04121f;
+  font-weight: 800;
+  border-radius: 6px;
+  padding: 2px 8px;
+}
+.brand h1 { font-size: 1.1rem; margin: 0; }
+
+.lang-select {
+  background: var(--panel2);
+  color: var(--text);
+  border: 1px solid var(--cell-border);
+  border-radius: 6px;
+  padding: 6px 10px;
+}
+
+main { flex: 1; width: min(1200px, 96vw); margin: 0 auto; padding: 24px 8px; }
+
+.screen h2 { margin-top: 0; }
+.subtitle { color: var(--muted); }
+
+/* Mode cards */
+.mode-cards { display: flex; gap: 16px; flex-wrap: wrap; }
+.mode-card {
+  flex: 1 1 260px;
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 12px;
+  padding: 22px;
+  color: var(--text);
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  font-size: 1rem;
+  transition: border-color 0.15s, transform 0.15s;
+}
+.mode-card:hover:not(.disabled) { border-color: var(--accent); transform: translateY(-2px); }
+.mode-card.disabled { opacity: 0.55; cursor: not-allowed; }
+.mode-title { font-weight: 700; font-size: 1.15rem; }
+.mode-desc { color: var(--muted); font-size: 0.9rem; }
+
+/* Filter box */
+.filter-box {
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 12px;
+  padding: 20px;
+  max-width: 560px;
+}
+.filter-box label { display: flex; gap: 10px; align-items: center; padding: 8px 0; }
+.filter-box input[type="checkbox"] { width: 18px; height: 18px; accent-color: var(--accent); }
+.pool-count { color: var(--muted); font-size: 0.9rem; }
+.error { color: #ff7b7b; }
+
+/* Buttons */
+button {
+  background: var(--accent);
+  border: none;
+  color: #04121f;
+  font-weight: 700;
+  padding: 10px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.95rem;
+}
+button:disabled { opacity: 0.45; cursor: not-allowed; }
+button.secondary { background: var(--panel2); color: var(--text); border: 1px solid var(--cell-border); }
+.btn-row { display: flex; gap: 12px; margin-top: 18px; }
+
+/* Search + suggestions */
+.search {
+  width: 100%;
+  max-width: 480px;
+  background: var(--panel2);
+  border: 1px solid var(--cell-border);
+  color: var(--text);
+  border-radius: 999px;
+  padding: 10px 18px;
+  font-size: 0.95rem;
+}
+.suggestions {
+  max-width: 480px;
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 10px;
+  max-height: 240px;
+  overflow-y: auto;
+  margin-top: 4px;
+}
+.suggestions div { padding: 8px 14px; cursor: pointer; }
+.suggestions div:hover, .suggestions div.active { background: var(--panel2); }
+
+/* Ship picker list */
+.pick-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(170px, 1fr));
+  gap: 10px;
+  max-height: 46vh;
+  overflow-y: auto;
+  margin-top: 14px;
+  padding: 4px;
+}
+.pick-card {
+  position: relative;
+  border: 2px solid var(--cell-border);
+  border-radius: 10px;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--panel);
+  aspect-ratio: 16 / 9;
+  display: flex;
+  align-items: flex-end;
+}
+.pick-card img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.85;
+}
+.pick-card .no-img {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--muted);
+  font-size: 2rem;
+  background: linear-gradient(135deg, #16203a, #0a0f1d);
+}
+.pick-card span.name {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.85));
+  padding: 18px 8px 6px;
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+.pick-card.selected { border-color: var(--green); }
+
+/* Game */
+.game-head {
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--muted);
+}
+.game-head strong { color: var(--text); }
+.guess-bar { position: relative; display: flex; gap: 10px; align-items: flex-start; }
+.guess-bar .search { flex: 1; }
+.guess-bar .suggestions { position: absolute; top: 46px; left: 0; z-index: 5; }
+
+.board-wrap { overflow-x: auto; margin-top: 16px; }
+table.board { border-collapse: separate; border-spacing: 4px; width: 100%; }
+table.board th {
+  font-size: 0.85rem;
+  padding: 8px;
+  border-bottom: 2px solid var(--text);
+  white-space: nowrap;
+}
+table.board td {
+  position: relative;
+  text-align: center;
+  vertical-align: middle;
+  border-radius: 6px;
+  padding: 10px 8px;
+  min-width: 84px;
+  font-weight: 700;
+  background: var(--panel);
+  overflow: hidden;
+}
+table.board td.green { background: var(--green); }
+table.board td.orange { background: var(--orange); }
+table.board td.red { background: var(--red); }
+
+td .arrow {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 2.6rem;
+  color: rgba(0, 0, 0, 0.45);
+  pointer-events: none;
+}
+td .val { position: relative; z-index: 1; }
+
+td.ship-cell {
+  min-width: 150px;
+  text-align: left;
+  background-size: cover;
+  background-position: center;
+}
+td.ship-cell .shade {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(0,0,0,0.25), rgba(0,0,0,0.65));
+}
+td.ship-cell .val {
+  position: relative;
+  z-index: 1;
+  text-shadow: 0 1px 3px #000;
+  font-weight: 800;
+}
+td.mfr-cell img { height: 34px; max-width: 90%; object-fit: contain; position: relative; z-index: 1; }
+td.mfr-cell .badge {
+  position: relative;
+  z-index: 1;
+  font-size: 0.8rem;
+  font-weight: 800;
+  letter-spacing: 0.5px;
+}
+td.role-cell .chip {
+  position: relative;
+  z-index: 1;
+  display: inline-block;
+  border-radius: 4px;
+  padding: 4px 8px;
+  font-size: 0.8rem;
+}
+
+.footer {
+  padding: 12px 20px;
+  color: var(--muted);
+  font-size: 0.75rem;
+  border-top: 1px solid var(--cell-border);
+}
+
+/* Results */
+.result-ship {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 12px;
+  padding: 14px;
+  max-width: 420px;
+}
+.result-ship img { width: 140px; border-radius: 8px; }

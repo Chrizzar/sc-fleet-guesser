@@ -1,0 +1,6325 @@
+{
+ "generated": "2026-12-26T14:44:22.893Z",
+ "source": "api.star-citizen.wiki",
+ "count": 273,
+ "entries": [
+  {
+   "id": "orig-100i",
+   "name": "100i",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Starter / Pathfinder",
+    "Starter",
+    "Pathfinder"
+   ],
+   "lengthM": 19,
+   "costUSD": 50,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/orig-100i.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/100i"
+   }
+  },
+  {
+   "id": "orig-125a",
+   "name": "125a",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 19,
+   "costUSD": 60,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/orig-125a.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/125a"
+   }
+  },
+  {
+   "id": "orig-135c",
+   "name": "135c",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 19,
+   "costUSD": 65,
+   "cargoSCU": 6,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/orig-135c.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/135c"
+   }
+  },
+  {
+   "id": "orig-300i",
+   "name": "300i",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Luxury Touring"
+   ],
+   "lengthM": 27,
+   "costUSD": 60,
+   "cargoSCU": 8,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/orig-300i.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/300i"
+   }
+  },
+  {
+   "id": "orig-315p",
+   "name": "315p",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 27,
+   "costUSD": 65,
+   "cargoSCU": 12,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/orig-315p.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/315p"
+   }
+  },
+  {
+   "id": "orig-325a",
+   "name": "325a",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Interceptor"
+   ],
+   "lengthM": 27.5,
+   "costUSD": 70,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/orig-325a.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/325a"
+   }
+  },
+  {
+   "id": "orig-350r",
+   "name": "350r",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 27,
+   "costUSD": 125,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/orig-350r.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/350r"
+   }
+  },
+  {
+   "id": "orig-400i",
+   "name": "400i",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 56,
+   "costUSD": 250,
+   "cargoSCU": 42,
+   "crewMin": 3,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/orig-400i.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/400i"
+   }
+  },
+  {
+   "id": "orig-600i",
+   "name": "600i",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 91.5,
+   "costUSD": 475,
+   "cargoSCU": 44,
+   "crewMin": 5,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/orig-600i.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/600i_Explorer"
+   }
+  },
+  {
+   "id": "orig-600i-executive-edition",
+   "name": "600i Executive Edition",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 91.5,
+   "costUSD": null,
+   "cargoSCU": 44,
+   "crewMin": 5,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/orig-600i-executive-edition.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/600i_Executive_Edition"
+   }
+  },
+  {
+   "id": "orig-600i-touring",
+   "name": "600i Touring",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Luxury Touring"
+   ],
+   "lengthM": 91.5,
+   "costUSD": 435,
+   "cargoSCU": 20,
+   "crewMin": 5,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/orig-600i-touring.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/600i_Touring"
+   }
+  },
+  {
+   "id": "orig-85x",
+   "name": "85X Limited",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Touring"
+   ],
+   "lengthM": 14,
+   "costUSD": 50,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/orig-85x.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/85X"
+   }
+  },
+  {
+   "id": "orig-890jump",
+   "name": "890 Jump",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Luxury Touring"
+   ],
+   "lengthM": 210,
+   "costUSD": 950,
+   "cargoSCU": 388,
+   "crewMin": 8,
+   "crewMax": 8,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/orig-890jump.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/890_Jump"
+   }
+  },
+  {
+   "id": "crus-spirit-a1",
+   "name": "A1 Spirit",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Bomber"
+   ],
+   "lengthM": 47.5,
+   "costUSD": 200,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/crus-spirit-a1.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/A1_Spirit"
+   }
+  },
+  {
+   "id": "crus-starlifter-a2",
+   "name": "A2 Hercules Starlifter",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Heavy Bomber"
+   ],
+   "lengthM": 94,
+   "costUSD": 750,
+   "cargoSCU": 216,
+   "crewMin": 8,
+   "crewMax": 8,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/crus-starlifter-a2.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/A2_Hercules_Starlifter"
+   }
+  },
+  {
+   "id": "crus-starlifter-a2-collector-military",
+   "name": "A2 Hercules Starlifter Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Heavy Bomber"
+   ],
+   "lengthM": 94,
+   "costUSD": null,
+   "cargoSCU": 216,
+   "crewMin": 8,
+   "crewMax": 8,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-apollo-medivac",
+   "name": "Apollo Medivac",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 73,
+   "costUSD": 290,
+   "cargoSCU": 32,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Apollo_Medivac"
+   }
+  },
+  {
+   "id": "rsi-apollo-triage",
+   "name": "Apollo Triage",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 73,
+   "costUSD": 260,
+   "cargoSCU": 32,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/rsi-apollo-triage.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Apollo_Triage"
+   }
+  },
+  {
+   "id": "rsi-apollo-triage-collector-stealth",
+   "name": "Apollo Triage Wikelo Sneak Special",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 73,
+   "costUSD": null,
+   "cargoSCU": 32,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "crus-starfighter-inferno",
+   "name": "Ares Star Fighter Inferno",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": 250,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/crus-starfighter-inferno.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ares_Star_Fighter_Inferno"
+   }
+  },
+  {
+   "id": "crus-starfighter-inferno-collector-military",
+   "name": "Ares Star Fighter Inferno Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/crus-starfighter-inferno-collector-military.png",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "crus-starfighter-ion",
+   "name": "Ares Star Fighter Ion",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": 250,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/crus-starfighter-ion.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ares_Star_Fighter_Ion"
+   }
+  },
+  {
+   "id": "crus-starfighter-ion-collector-stealth",
+   "name": "Ares Star Fighter Ion Wikelo Sneak Special",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "anvl-arrow",
+   "name": "Arrow",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 17.25,
+   "costUSD": 75,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/anvl-arrow.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Arrow"
+   }
+  },
+  {
+   "id": "anvl-asgard",
+   "name": "Asgard",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Dropship"
+   ],
+   "lengthM": 48,
+   "costUSD": 350,
+   "cargoSCU": 180,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/anvl-asgard.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Asgard"
+   }
+  },
+  {
+   "id": "anvl-asgard-collector-military",
+   "name": "Asgard Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Dropship"
+   ],
+   "lengthM": 48,
+   "costUSD": null,
+   "cargoSCU": 180,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-aurora-gs-cl",
+   "name": "Aurora Mk I CL",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 19,
+   "costUSD": 45,
+   "cargoSCU": 6,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/rsi-aurora-gs-cl.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_I_CL"
+   }
+  },
+  {
+   "id": "rsi-aurora-gs-es",
+   "name": "Aurora Mk I ES",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Starter / Pathfinder",
+    "Starter",
+    "Pathfinder"
+   ],
+   "lengthM": 19,
+   "costUSD": 20,
+   "cargoSCU": 3,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/rsi-aurora-gs-es.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_I_ES"
+   }
+  },
+  {
+   "id": "rsi-aurora-gs-ln",
+   "name": "Aurora Mk I LN",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 19,
+   "costUSD": 40,
+   "cargoSCU": 3,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/rsi-aurora-gs-ln.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_I_LN"
+   }
+  },
+  {
+   "id": "rsi-aurora-gs-lx",
+   "name": "Aurora Mk I LX",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 19,
+   "costUSD": 35,
+   "cargoSCU": 3,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/rsi-aurora-gs-lx.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_I_LX"
+   }
+  },
+  {
+   "id": "rsi-aurora-gs-mr",
+   "name": "Aurora Mk I MR",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 19,
+   "costUSD": 30,
+   "cargoSCU": 3,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/rsi-aurora-gs-mr.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_I_MR"
+   }
+  },
+  {
+   "id": "rsi-aurora-gs-se",
+   "name": "Aurora Mk I SE",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 19,
+   "costUSD": 60,
+   "cargoSCU": 6,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/rsi-aurora-gs-se.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_I_SE"
+   }
+  },
+  {
+   "id": "rsi-aurora-mk2",
+   "name": "Aurora Mk II",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Starter / Light Fighter",
+    "Light Fighter",
+    "Starter"
+   ],
+   "lengthM": 27.7,
+   "costUSD": 45,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/rsi-aurora-mk2.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Aurora_Mk_II"
+   }
+  },
+  {
+   "id": "aegs-avenger-stalker",
+   "name": "Avenger Stalker",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Interceptor"
+   ],
+   "lengthM": 20,
+   "costUSD": 60,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-avenger-stalker.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Avenger_Stalker"
+   }
+  },
+  {
+   "id": "aegs-avenger-titan",
+   "name": "Avenger Titan",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 20,
+   "costUSD": 60,
+   "cargoSCU": 8,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-avenger-titan.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Avenger_Titan"
+   }
+  },
+  {
+   "id": "aegs-avenger-titan-renegade",
+   "name": "Avenger Titan Renegade",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 20,
+   "costUSD": 75,
+   "cargoSCU": 8,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/aegs-avenger-titan-renegade.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Avenger_Titan_Renegade"
+   }
+  },
+  {
+   "id": "aegs-avenger-warlock",
+   "name": "Avenger Warlock",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Interdiction"
+   ],
+   "lengthM": 20,
+   "costUSD": 85,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-avenger-warlock.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Avenger_Warlock"
+   }
+  },
+  {
+   "id": "glsn-basher",
+   "name": "Basher",
+   "type": "ship",
+   "manufacturer": "Grey's Market",
+   "manufacturerCode": "GLSN",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 13.7,
+   "costUSD": 110,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/glsn-basher.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Basher"
+   }
+  },
+  {
+   "id": "vncl-blade",
+   "name": "Blade",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 20.5,
+   "costUSD": 275,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/vncl-blade.png",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Blade_(replica)"
+   }
+  },
+  {
+   "id": "drak-buccaneer",
+   "name": "Buccaneer",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 16.75,
+   "costUSD": 110,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/drak-buccaneer.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Buccaneer"
+   }
+  },
+  {
+   "id": "crus-spirit-c1",
+   "name": "C1 Spirit",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 47.5,
+   "costUSD": 125,
+   "cargoSCU": 64,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/crus-spirit-c1.png",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/C1_Spirit"
+   }
+  },
+  {
+   "id": "crus-spirit-c1-civilian",
+   "name": "C1 Spirit Wikelo Special",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 47.5,
+   "costUSD": null,
+   "cargoSCU": 64,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "crus-starlifter-c2",
+   "name": "C2 Hercules Starlifter",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 94,
+   "costUSD": 400,
+   "cargoSCU": 696,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/crus-starlifter-c2.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/C2_Hercules_Starlifter"
+   }
+  },
+  {
+   "id": "anvl-c8-pisces",
+   "name": "C8 Pisces",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 16,
+   "costUSD": null,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/anvl-c8-pisces.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/C8_Pisces"
+   }
+  },
+  {
+   "id": "anvl-c8r-pisces",
+   "name": "C8R Pisces Rescue",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 16,
+   "costUSD": 65,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/anvl-c8r-pisces.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/C8R_Pisces_Rescue"
+   }
+  },
+  {
+   "id": "anvl-c8x-pisces-expedition",
+   "name": "C8X Pisces Expedition",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 16,
+   "costUSD": 45,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/anvl-c8x-pisces-expedition.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/C8X_Pisces_Expedition"
+   }
+  },
+  {
+   "id": "anvl-carrack",
+   "name": "Carrack",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 126,
+   "costUSD": 600,
+   "cargoSCU": 456,
+   "crewMin": 6,
+   "crewMax": 12,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/anvl-carrack.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Carrack"
+   }
+  },
+  {
+   "id": "anvl-carrack-expedition",
+   "name": "Carrack Expedition",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 126,
+   "costUSD": 625,
+   "cargoSCU": 456,
+   "crewMin": 6,
+   "crewMax": 12,
+   "unreleased": false,
+   "releaseYear": 2020,
+   "image": "images/ships/anvl-carrack-expedition.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Carrack_Expedition"
+   }
+  },
+  {
+   "id": "drak-caterpillar",
+   "name": "Caterpillar",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 111.5,
+   "costUSD": 330,
+   "cargoSCU": 576,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/drak-caterpillar.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Caterpillar"
+   }
+  },
+  {
+   "id": "drak-caterpillar-pirate",
+   "name": "Caterpillar Pirate",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Medium Freight",
+    "Heavy Freight"
+   ],
+   "lengthM": 111.5,
+   "costUSD": 330,
+   "cargoSCU": 576,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/drak-caterpillar-pirate.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-clipper",
+   "name": "Clipper",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Generalist"
+   ],
+   "lengthM": 26.5,
+   "costUSD": 150,
+   "cargoSCU": 12,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/drak-clipper.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Clipper"
+   }
+  },
+  {
+   "id": "drak-clipper-collector-military",
+   "name": "Clipper Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Generalist"
+   ],
+   "lengthM": 26.5,
+   "costUSD": null,
+   "cargoSCU": 12,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-command-module",
+   "name": "Command Module",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Transport"
+   ],
+   "lengthM": 20,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Command_module"
+   }
+  },
+  {
+   "id": "rsi-constellation-andromeda-gs",
+   "name": "Constellation Mk IV Andromeda",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Freight / Gun Ship",
+    "Medium Freight",
+    "Gunship"
+   ],
+   "lengthM": 62,
+   "costUSD": 240,
+   "cargoSCU": 96,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/rsi-constellation-andromeda-gs.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Constellation_Mk_IV_Andromeda"
+   }
+  },
+  {
+   "id": "rsi-constellation-aquila-gs",
+   "name": "Constellation Mk IV Aquila",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 62,
+   "costUSD": 315,
+   "cargoSCU": 96,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/rsi-constellation-aquila-gs.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Constellation_Mk_IV_Aquila"
+   }
+  },
+  {
+   "id": "rsi-constellation-phoenix-gs",
+   "name": "Constellation Mk IV Phoenix",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Luxury Touring"
+   ],
+   "lengthM": 62,
+   "costUSD": 350,
+   "cargoSCU": 80,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/rsi-constellation-phoenix-gs.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-constellation-taurus-gs",
+   "name": "Constellation Mk IV Taurus",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 69,
+   "costUSD": 200,
+   "cargoSCU": 174,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/rsi-constellation-taurus-gs.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-constellation-taurus-gs-military",
+   "name": "Constellation Mk IV Taurus Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 69,
+   "costUSD": null,
+   "cargoSCU": 174,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-constellation-mk5-centaurus",
+   "name": "Constellation Mk V Centaurus",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Freight / Gun Ship",
+    "Medium Freight",
+    "Gunship"
+   ],
+   "lengthM": 82.5,
+   "costUSD": 300,
+   "cargoSCU": 240,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/rsi-constellation-mk5-centaurus.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Constellation_Mk_V_Centaurus"
+   }
+  },
+  {
+   "id": "drak-corsair",
+   "name": "Corsair",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 53,
+   "costUSD": 250,
+   "cargoSCU": 72,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/drak-corsair.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Corsair"
+   }
+  },
+  {
+   "id": "drak-corsair-exec-stealthindustrial",
+   "name": "Corsair PYAM Exec",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 53,
+   "costUSD": null,
+   "cargoSCU": 72,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "argo-csv-cargo",
+   "name": "CSV-SM",
+   "type": "vehicle",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 45,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/argo-csv-cargo.png",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/CSV-SM"
+   }
+  },
+  {
+   "id": "drak-cutlass-black",
+   "name": "Cutlass Black",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Light Freight / Medium Fighter",
+    "Light Freight",
+    "Medium Fighter"
+   ],
+   "lengthM": 37.5,
+   "costUSD": 110,
+   "cargoSCU": 46,
+   "crewMin": 3,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/drak-cutlass-black.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutlass_Black"
+   }
+  },
+  {
+   "id": "drak-cutlass-black-exec-stealth",
+   "name": "Cutlass Black PYAM Exec",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Light Freight / Medium Fighter"
+   ],
+   "lengthM": 37.5,
+   "costUSD": null,
+   "cargoSCU": 46,
+   "crewMin": 3,
+   "crewMax": 3,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-cutlass-blue",
+   "name": "Cutlass Blue",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Interdiction"
+   ],
+   "lengthM": 37.5,
+   "costUSD": 175,
+   "cargoSCU": 12,
+   "crewMin": 3,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/drak-cutlass-blue.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutlass_Blue"
+   }
+  },
+  {
+   "id": "drak-cutlass-red",
+   "name": "Cutlass Red",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 37.5,
+   "costUSD": 135,
+   "cargoSCU": 12,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/drak-cutlass-red.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutlass_Red"
+   }
+  },
+  {
+   "id": "drak-cutlass-steel",
+   "name": "Cutlass Steel",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Dropship"
+   ],
+   "lengthM": 37.5,
+   "costUSD": 235,
+   "cargoSCU": 0,
+   "crewMin": 3,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/drak-cutlass-steel.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutlass_Steel"
+   }
+  },
+  {
+   "id": "drak-cutter",
+   "name": "Cutter",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Starter / Pathfinder",
+    "Starter",
+    "Pathfinder"
+   ],
+   "lengthM": 20,
+   "costUSD": 45,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/drak-cutter.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutter"
+   }
+  },
+  {
+   "id": "drak-cutter-rambler",
+   "name": "Cutter Rambler",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 20,
+   "costUSD": 50,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/drak-cutter-rambler.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutter_Rambler"
+   }
+  },
+  {
+   "id": "drak-cutter-scout",
+   "name": "Cutter Scout",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 20,
+   "costUSD": 50,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/drak-cutter-scout.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cutter_Scout"
+   }
+  },
+  {
+   "id": "tmbl-cyclone",
+   "name": "Cyclone",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 55,
+   "cargoSCU": 1,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/tmbl-cyclone.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cyclone"
+   }
+  },
+  {
+   "id": "tmbl-cyclone-aa",
+   "name": "Cyclone AA",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Anti-Air"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 80,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/tmbl-cyclone-aa.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cyclone_AA"
+   }
+  },
+  {
+   "id": "tmbl-cyclone-mt",
+   "name": "Cyclone MT",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Anti-Air"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 75,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/tmbl-cyclone-mt.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cyclone_MT"
+   }
+  },
+  {
+   "id": "tmbl-cyclone-rc",
+   "name": "Cyclone RC",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 65,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/tmbl-cyclone-rc.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cyclone_RC"
+   }
+  },
+  {
+   "id": "tmbl-cyclone-rn",
+   "name": "Cyclone RN",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 65,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/tmbl-cyclone-rn.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cyclone_RN"
+   }
+  },
+  {
+   "id": "tmbl-cyclone-tr",
+   "name": "Cyclone TR",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Anti-Vehicle"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 65,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/tmbl-cyclone-tr.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Cyclone_TR"
+   }
+  },
+  {
+   "id": "banu-defender",
+   "name": "Defender",
+   "type": "ship",
+   "manufacturer": "Banu Souli",
+   "manufacturerCode": "BANU",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 220,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/banu-defender.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Defender"
+   }
+  },
+  {
+   "id": "drak-dragonfly",
+   "name": "Dragonfly",
+   "type": "vehicle",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 7,
+   "costUSD": 40,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/drak-dragonfly.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-dragonfly-pink",
+   "name": "Dragonfly Star Kitten",
+   "type": "vehicle",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 7,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/drak-dragonfly-pink.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-dragonfly-yellow",
+   "name": "Dragonfly Yellowjacket",
+   "type": "vehicle",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 7,
+   "costUSD": 40,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/drak-dragonfly-yellow.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "aegs-eclipse",
+   "name": "Eclipse",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Stealth Bomber"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 300,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/aegs-eclipse.png",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Eclipse"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7-mk2-collector-mod",
+   "name": "F7 Hornet Mk Wikelo",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 24,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7_Hornet_Mk_Wikelo"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7a-mk1",
+   "name": "F7A Hornet Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 28.25,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-hornet-f7a-mk1.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7A_Hornet_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7a-mk2",
+   "name": "F7A Hornet Mk II",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 22.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-hornet-f7a-mk2.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7A_Hornet_Mk_II"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7c",
+   "name": "F7C Hornet Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 28.25,
+   "costUSD": 125,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/anvl-hornet-f7c.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C_Hornet_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7c-mk2",
+   "name": "F7C Hornet Mk II",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 22.5,
+   "costUSD": 175,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-hornet-f7c-mk2.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C_Hornet_Mk_II"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7c-wildfire",
+   "name": "F7C Hornet Wildfire Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 28.25,
+   "costUSD": 175,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/anvl-hornet-f7c-wildfire.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C_Hornet_Wildfire_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cm-heartseeker",
+   "name": "F7C-M Hornet Heartseeker Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 28.25,
+   "costUSD": 200,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/anvl-hornet-f7cm-heartseeker.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-M_Super_Hornet_Heartseeker_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cm",
+   "name": "F7C-M Super Hornet Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 28.25,
+   "costUSD": 180,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/anvl-hornet-f7cm.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-M_Super_Hornet_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cm-mk2",
+   "name": "F7C-M Super Hornet Mk II",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 24,
+   "costUSD": 240,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/anvl-hornet-f7cm-mk2.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-M_Super_Hornet_Mk_II"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cr",
+   "name": "F7C-R Hornet Tracker Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 28.25,
+   "costUSD": 150,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/anvl-hornet-f7cr.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-R_Hornet_Tracker_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cr-mk2",
+   "name": "F7C-R Hornet Tracker Mk II",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 22.5,
+   "costUSD": 185,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-hornet-f7cr-mk2.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-R_Hornet_Tracker_Mk_II"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cs",
+   "name": "F7C-S Hornet Ghost Mk I",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 28.25,
+   "costUSD": 140,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/anvl-hornet-f7cs.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-S_Hornet_Ghost_Mk_I"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7cs-mk2",
+   "name": "F7C-S Hornet Ghost Mk II",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 22.5,
+   "costUSD": 185,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-hornet-f7cs-mk2.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F7C-S_Hornet_Ghost_Mk_II"
+   }
+  },
+  {
+   "id": "anvl-lightning-f8",
+   "name": "F8A Lightning",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/anvl-lightning-f8.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F8A_Lightning"
+   }
+  },
+  {
+   "id": "anvl-lightning-f8c-exec",
+   "name": "F8C Lightning Executive Edition",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-lightning-f8c-exec.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/F8C_Lightning_Executive_Edition"
+   }
+  },
+  {
+   "id": "anvl-lightning-f8c-exec-military",
+   "name": "F8C Lightning PYAM Exec",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "anvl-lightning-f8c-collector-stealth",
+   "name": "F8C Lightning Wikelo Sneak Special",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "anvl-lightning-f8c-collector-military",
+   "name": "F8C Lightning Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/anvl-lightning-f8c-collector-military.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-fury",
+   "name": "Fury",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Snub Fighter"
+   ],
+   "lengthM": 7,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/misc-fury.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Fury"
+   }
+  },
+  {
+   "id": "misc-fury-lx",
+   "name": "Fury LX",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 7,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/misc-fury-lx.jpg",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Fury_LX"
+   }
+  },
+  {
+   "id": "misc-fury-miru",
+   "name": "Fury MX",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Snub Fighter"
+   ],
+   "lengthM": 7,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/misc-fury-miru.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Fury_MX"
+   }
+  },
+  {
+   "id": "rsi-galaxy-temp-medical",
+   "name": "Galaxy",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Modular"
+   ],
+   "lengthM": 110,
+   "costUSD": 400,
+   "cargoSCU": 68,
+   "crewMin": 6,
+   "crewMax": 6,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/rsi-galaxy-temp-medical.webp",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "anvl-gladiator",
+   "name": "Gladiator",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Bomber"
+   ],
+   "lengthM": 22.75,
+   "costUSD": 165,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/anvl-gladiator.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Gladiator"
+   }
+  },
+  {
+   "id": "aegs-gladius",
+   "name": "Gladius",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21,
+   "costUSD": 90,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/aegs-gladius.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Gladius"
+   }
+  },
+  {
+   "id": "aegs-gladius-pir",
+   "name": "Gladius Pirate",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21,
+   "costUSD": 110,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/aegs-gladius-pir.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Gladius_Pirate"
+   }
+  },
+  {
+   "id": "aegs-gladius-valiant",
+   "name": "Gladius Valiant",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21,
+   "costUSD": 110,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/aegs-gladius-valiant.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Gladius_Valiant"
+   }
+  },
+  {
+   "id": "vncl-glaive",
+   "name": "Glaive",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 33,
+   "costUSD": 350,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/vncl-glaive.jpg",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Glaive_(replica)"
+   }
+  },
+  {
+   "id": "drak-golem",
+   "name": "Golem",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Starter / Light Mining",
+    "Starter",
+    "Light Mining"
+   ],
+   "lengthM": 15.5,
+   "costUSD": 60,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/drak-golem.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Golem"
+   }
+  },
+  {
+   "id": "drak-golem-btala",
+   "name": "Golem Alliance",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Starter / Light Mining"
+   ],
+   "lengthM": 15.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/drak-golem-btala.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-golem-ox",
+   "name": "Golem OX",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 15.5,
+   "costUSD": 90,
+   "cargoSCU": 64,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/drak-golem-ox.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Golem_OX"
+   }
+  },
+  {
+   "id": "drak-golem-collector-indust",
+   "name": "Golem Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Starter / Light Mining"
+   ],
+   "lengthM": 15.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "mrai-guardian",
+   "name": "Guardian",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 24.3,
+   "costUSD": 250,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/mrai-guardian.jpg",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Guardian"
+   }
+  },
+  {
+   "id": "mrai-guardian-mx",
+   "name": "Guardian MX",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": 290,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/mrai-guardian-mx.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Guardian_MX"
+   }
+  },
+  {
+   "id": "mrai-guardian-mx-collector-military",
+   "name": "Guardian MX Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 26,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "mrai-guardian-qi",
+   "name": "Guardian QI",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Interdiction"
+   ],
+   "lengthM": 24.3,
+   "costUSD": 260,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/mrai-guardian-qi.jpg",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Guardian_QI"
+   }
+  },
+  {
+   "id": "mrai-guardian-qi-collector-indust",
+   "name": "Guardian QI Wikelo Special",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Interdiction"
+   ],
+   "lengthM": 24.3,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "mrai-guardian-military",
+   "name": "Guardian Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 24.3,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "aegs-hammerhead-gs",
+   "name": "Hammerhead",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Gunship"
+   ],
+   "lengthM": 120,
+   "costUSD": 725,
+   "cargoSCU": 64,
+   "crewMin": 8,
+   "crewMax": 8,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-hammerhead-gs.png",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hammerhead"
+   }
+  },
+  {
+   "id": "anvl-hawk",
+   "name": "Hawk",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 23,
+   "costUSD": 100,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/anvl-hawk.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hawk"
+   }
+  },
+  {
+   "id": "drak-herald",
+   "name": "Herald",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Medium Data"
+   ],
+   "lengthM": 24.75,
+   "costUSD": 85,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/drak-herald.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Herald"
+   }
+  },
+  {
+   "id": "rsi-hermes",
+   "name": "Hermes",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 73,
+   "costUSD": 220,
+   "cargoSCU": 288,
+   "crewMin": 2,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/rsi-hermes.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hermes"
+   }
+  },
+  {
+   "id": "anvl-ballista",
+   "name": "HM6 Ballista",
+   "type": "vehicle",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Anti-Air"
+   ],
+   "lengthM": 17,
+   "costUSD": 140,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/anvl-ballista.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/HM6_Ballista"
+   }
+  },
+  {
+   "id": "anvl-ballista-dunestalker",
+   "name": "HM6 Ballista Dunestalker",
+   "type": "vehicle",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Anti-Air",
+    "Military"
+   ],
+   "lengthM": 17,
+   "costUSD": 140,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/anvl-ballista-dunestalker.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/HM6_Ballista_Dunestalker"
+   }
+  },
+  {
+   "id": "anvl-ballista-snowblind",
+   "name": "HM6 Ballista Snowblind",
+   "type": "vehicle",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Anti-Air",
+    "Military"
+   ],
+   "lengthM": 17,
+   "costUSD": 140,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/anvl-ballista-snowblind.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/HM6_Ballista_Snowblind"
+   }
+  },
+  {
+   "id": "anvl-centurion",
+   "name": "HM6 Centurion",
+   "type": "vehicle",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Anti-Air"
+   ],
+   "lengthM": 17,
+   "costUSD": 110,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/anvl-centurion.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/HM6_Centurion"
+   }
+  },
+  {
+   "id": "anvl-spartan",
+   "name": "HM6 Spartan",
+   "type": "vehicle",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 17,
+   "costUSD": 80,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/anvl-spartan.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/HM6_Spartan"
+   }
+  },
+  {
+   "id": "anvl-hornet-f7a-mk2-exec-military",
+   "name": "Hornet F7A Mk II PYAM Exec",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 22.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "cnou-hoverquad",
+   "name": "HoverQuad",
+   "type": "vehicle",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 5.15,
+   "costUSD": 30,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/cnou-hoverquad.jpg",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/HoverQuad"
+   }
+  },
+  {
+   "id": "anvl-hurricane",
+   "name": "Hurricane",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 24,
+   "costUSD": 210,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/anvl-hurricane.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hurricane"
+   }
+  },
+  {
+   "id": "gama-hyun",
+   "name": "Hyun",
+   "type": "ship",
+   "manufacturer": "Gatac Manufacture",
+   "manufacturerCode": "GAMA",
+   "roles": [
+    "Generalist"
+   ],
+   "lengthM": 36.8,
+   "costUSD": 220,
+   "cargoSCU": 32,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/gama-hyun.webp",
+   "logo": "logos/gatac-manufacture.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hyūn"
+   }
+  },
+  {
+   "id": "aegs-idris-m",
+   "name": "Idris-M",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Frigate"
+   ],
+   "lengthM": 243,
+   "costUSD": 1000,
+   "cargoSCU": 1326,
+   "crewMin": 28,
+   "crewMax": 21,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/aegs-idris-m.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Idris-M"
+   }
+  },
+  {
+   "id": "aegs-idris-p",
+   "name": "Idris-P",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Frigate"
+   ],
+   "lengthM": 243,
+   "costUSD": 1900,
+   "cargoSCU": 1374,
+   "crewMin": 28,
+   "crewMax": 22,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/aegs-idris-p.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Idris-P"
+   }
+  },
+  {
+   "id": "aegs-idris-p-collector-military",
+   "name": "Idris-P Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Frigate"
+   ],
+   "lengthM": 243,
+   "costUSD": null,
+   "cargoSCU": 1374,
+   "crewMin": 28,
+   "crewMax": 22,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "crus-intrepid",
+   "name": "Intrepid",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Starter / Light Freight",
+    "Light Freight",
+    "Starter"
+   ],
+   "lengthM": 23.07,
+   "costUSD": 65,
+   "cargoSCU": 8,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/crus-intrepid.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Intrepid"
+   }
+  },
+  {
+   "id": "crus-intrepid-collector-indust",
+   "name": "Intrepid Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Starter / Light Freight"
+   ],
+   "lengthM": 23.07,
+   "costUSD": null,
+   "cargoSCU": 8,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "drak-ironclad",
+   "name": "Ironclad",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Heavy Freight"
+   ],
+   "lengthM": 117,
+   "costUSD": 600,
+   "cargoSCU": 2200,
+   "crewMin": 7,
+   "crewMax": 6,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/drak-ironclad.png",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ironclad"
+   }
+  },
+  {
+   "id": "drak-ironclad-assault",
+   "name": "Ironclad Assault",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Heavy Dropship"
+   ],
+   "lengthM": 117,
+   "costUSD": 650,
+   "cargoSCU": 1440,
+   "crewMin": 7,
+   "crewMax": 8,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/drak-ironclad-assault.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ironclad_Assault"
+   }
+  },
+  {
+   "id": "aegs-javelin",
+   "name": "Javelin",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Destroyer"
+   ],
+   "lengthM": null,
+   "costUSD": 3000,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 15,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/aegs-javelin.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Javelin"
+   }
+  },
+  {
+   "id": "xian-scout",
+   "name": "Khartu-al",
+   "type": "ship",
+   "manufacturer": "Aopoa",
+   "manufacturerCode": "XNAA",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 32,
+   "costUSD": 175,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/xian-scout.jpg",
+   "logo": "logos/aopoa.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Khartu-al"
+   }
+  },
+  {
+   "id": "krig-l21-wolf",
+   "name": "L-21 Wolf",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 100,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/krig-l21-wolf.png",
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/L-21_Wolf"
+   }
+  },
+  {
+   "id": "krig-l21-wolf-collector-stealth",
+   "name": "L-21 Wolf Wikelo Sneak Special",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "krig-l21-wolf-collector-military",
+   "name": "L-21 Wolf Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "krig-l22-alphawolf",
+   "name": "L-22 Alpha Wolf",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 120,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/krig-l22-alphawolf.jpg",
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/L-22_Alpha_Wolf"
+   }
+  },
+  {
+   "id": "krig-l22-alphawolf-collector-military",
+   "name": "L-22 Alpha Wolf Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "anvl-liberator",
+   "name": "Liberator",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Light Carrier"
+   ],
+   "lengthM": 119,
+   "costUSD": 600,
+   "cargoSCU": 400,
+   "crewMin": 2,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/anvl-liberator.webp",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Liberator"
+   }
+  },
+  {
+   "id": "rsi-lynx",
+   "name": "Lynx",
+   "type": "vehicle",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Luxury Touring"
+   ],
+   "lengthM": 7.75,
+   "costUSD": 60,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/rsi-lynx.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Lynx"
+   }
+  },
+  {
+   "id": "crus-starlifter-m2",
+   "name": "M2 Hercules Starlifter",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 94,
+   "costUSD": 520,
+   "cargoSCU": 522,
+   "crewMin": 3,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/crus-starlifter-m2.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/M2_Hercules_Starlifter"
+   }
+  },
+  {
+   "id": "orig-m50",
+   "name": "M50 Interceptor",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 11.5,
+   "costUSD": 100,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/orig-m50.jpg",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/M50"
+   }
+  },
+  {
+   "id": "orig-m80",
+   "name": "M80",
+   "type": "ship",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 11.5,
+   "costUSD": 300,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/orig-m80.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/M80"
+   }
+  },
+  {
+   "id": "rsi-mantis",
+   "name": "Mantis",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Interdiction"
+   ],
+   "lengthM": 30,
+   "costUSD": 150,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/rsi-mantis.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mantis"
+   }
+  },
+  {
+   "id": "drak-marauder",
+   "name": "Marauder",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 20,
+   "costUSD": 150,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/drak-marauder.webp",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Marauder"
+   }
+  },
+  {
+   "id": "vncl-mauler",
+   "name": "Mauler Destroyer",
+   "type": "ship",
+   "manufacturer": "Vanduul Clans",
+   "manufacturerCode": "VNCL",
+   "roles": [
+    "Destroyer"
+   ],
+   "lengthM": 425,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 19,
+   "crewMax": 19,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": "images/ships/vncl-mauler.webp",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mauler"
+   }
+  },
+  {
+   "id": "grin-mdc",
+   "name": "MDC",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Anti-Air"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 50,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/grin-mdc.jpg",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MDC"
+   }
+  },
+  {
+   "id": "crus-star-runner",
+   "name": "Mercury Star Runner",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 55,
+   "costUSD": 260,
+   "cargoSCU": 114,
+   "crewMin": 3,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/crus-star-runner.jpg",
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mercury_Star_Runner"
+   }
+  },
+  {
+   "id": "rsi-meteor",
+   "name": "Meteor",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": 260,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/rsi-meteor.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Meteor"
+   }
+  },
+  {
+   "id": "rsi-meteor-collector-military",
+   "name": "Meteor PYAM Exec",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-meteor-collector-stealth",
+   "name": "Meteor Wikelo Sneak Special",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 30,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-fortune",
+   "name": "MISC Fortune",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Salvage"
+   ],
+   "lengthM": 26.5,
+   "costUSD": 175,
+   "cargoSCU": 16,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/misc-fortune.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Fortune"
+   }
+  },
+  {
+   "id": "misc-fortune-collector-industrial",
+   "name": "MISC Fortune Wikelo Special",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Salvage"
+   ],
+   "lengthM": 26.5,
+   "costUSD": null,
+   "cargoSCU": 16,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-freelancer",
+   "name": "MISC Freelancer",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 38,
+   "costUSD": 110,
+   "cargoSCU": 66,
+   "crewMin": 4,
+   "crewMax": 9,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/misc-freelancer.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Freelancer"
+   }
+  },
+  {
+   "id": "misc-freelancer-dur",
+   "name": "MISC Freelancer DUR",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 38,
+   "costUSD": 135,
+   "cargoSCU": 36,
+   "crewMin": 4,
+   "crewMax": 9,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/misc-freelancer-dur.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Freelancer_DUR"
+   }
+  },
+  {
+   "id": "misc-freelancer-max",
+   "name": "MISC Freelancer MAX",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 38,
+   "costUSD": 150,
+   "cargoSCU": 120,
+   "crewMin": 4,
+   "crewMax": 9,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/misc-freelancer-max.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Freelancer_MAX"
+   }
+  },
+  {
+   "id": "misc-freelancer-mis",
+   "name": "MISC Freelancer MIS",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Gunship"
+   ],
+   "lengthM": 38,
+   "costUSD": 175,
+   "cargoSCU": 36,
+   "crewMin": 4,
+   "crewMax": 9,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/misc-freelancer-mis.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Freelancer_MIS"
+   }
+  },
+  {
+   "id": "misc-hull-a",
+   "name": "MISC Hull A",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 30,
+   "costUSD": 100,
+   "cargoSCU": 64,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-hull-a.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hull_A"
+   }
+  },
+  {
+   "id": "misc-hull-b",
+   "name": "MISC Hull B",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 71,
+   "costUSD": 280,
+   "cargoSCU": 512,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-hull-b.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hull_B"
+   }
+  },
+  {
+   "id": "misc-hull-c",
+   "name": "MISC Hull C",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Heavy Freight"
+   ],
+   "lengthM": 91.17,
+   "costUSD": 500,
+   "cargoSCU": 4608,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-hull-c.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Hull_C"
+   }
+  },
+  {
+   "id": "misc-prospector",
+   "name": "MISC Prospector",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Mining"
+   ],
+   "lengthM": 26.5,
+   "costUSD": 175,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/misc-prospector.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Prospector"
+   }
+  },
+  {
+   "id": "misc-prospector-btala",
+   "name": "MISC Prospector Alliance",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Mining"
+   ],
+   "lengthM": 26.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-prospector-collector-indust",
+   "name": "MISC Prospector Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Mining"
+   ],
+   "lengthM": 26.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-reliant",
+   "name": "MISC Reliant Kore",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Starter / Light Freight",
+    "Starter",
+    "Light Freight"
+   ],
+   "lengthM": 28.5,
+   "costUSD": 65,
+   "cargoSCU": 6,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-reliant.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Reliant_Kore"
+   }
+  },
+  {
+   "id": "misc-reliant-mako",
+   "name": "MISC Reliant Mako",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Reporting"
+   ],
+   "lengthM": 28.5,
+   "costUSD": 95,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-reliant-mako.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Reliant_Mako"
+   }
+  },
+  {
+   "id": "misc-reliant-sen",
+   "name": "MISC Reliant Sen",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Science"
+   ],
+   "lengthM": 28.5,
+   "costUSD": 85,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-reliant-sen.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Reliant_Sen"
+   }
+  },
+  {
+   "id": "misc-reliant-tana",
+   "name": "MISC Reliant Tana",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 28.5,
+   "costUSD": 75,
+   "cargoSCU": 1,
+   "crewMin": 2,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-reliant-tana.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Reliant_Tana"
+   }
+  },
+  {
+   "id": "misc-starfarer",
+   "name": "MISC Starfarer",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Heavy Refueling"
+   ],
+   "lengthM": 102,
+   "costUSD": 300,
+   "cargoSCU": 291,
+   "crewMin": 8,
+   "crewMax": 7,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/misc-starfarer.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Starfarer"
+   }
+  },
+  {
+   "id": "misc-starfarer-gemini",
+   "name": "MISC Starfarer Gemini",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Heavy Refueling"
+   ],
+   "lengthM": 102,
+   "costUSD": 340,
+   "cargoSCU": 291,
+   "crewMin": 2,
+   "crewMax": 7,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/misc-starfarer-gemini.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Starfarer_Gemini"
+   }
+  },
+  {
+   "id": "misc-starlancer-max",
+   "name": "MISC Starlancer MAX",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 90,
+   "costUSD": 250,
+   "cargoSCU": 224,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/misc-starlancer-max.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Starlancer_MAX"
+   }
+  },
+  {
+   "id": "misc-starlancer-max-collector-indust",
+   "name": "MISC Starlancer MAX Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 90,
+   "costUSD": null,
+   "cargoSCU": 224,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-starlancer-tac",
+   "name": "MISC Starlancer TAC",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Gunship"
+   ],
+   "lengthM": 90,
+   "costUSD": 375,
+   "cargoSCU": 96,
+   "crewMin": 8,
+   "crewMax": 6,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/misc-starlancer-tac.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Starlancer_TAC"
+   }
+  },
+  {
+   "id": "misc-starlancer-tac-collector-military",
+   "name": "MISC Starlancer TAC Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Gunship"
+   ],
+   "lengthM": 90,
+   "costUSD": null,
+   "cargoSCU": 96,
+   "crewMin": 8,
+   "crewMax": 6,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "misc-starlite",
+   "name": "MISC Starlite",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Light Refueling"
+   ],
+   "lengthM": 32,
+   "costUSD": 60,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/misc-starlite.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Starlite"
+   }
+  },
+  {
+   "id": "argo-mole",
+   "name": "MOLE",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Medium Mining"
+   ],
+   "lengthM": 45,
+   "costUSD": 315,
+   "cargoSCU": 32,
+   "crewMin": 4,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/argo-mole.jpg",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MOLE"
+   }
+  },
+  {
+   "id": "argo-mole-btala",
+   "name": "MOLE Alliance",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Medium Mining"
+   ],
+   "lengthM": 45,
+   "costUSD": null,
+   "cargoSCU": 32,
+   "crewMin": 4,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "argo-moth",
+   "name": "MOTH",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Medium Salvage"
+   ],
+   "lengthM": null,
+   "costUSD": 315,
+   "cargoSCU": 224,
+   "crewMin": 4,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/argo-moth.jpg",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MOTH"
+   }
+  },
+  {
+   "id": "argo-mpuv",
+   "name": "MPUV Cargo",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 10.5,
+   "costUSD": 35,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/argo-mpuv.png",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MPUV_Cargo"
+   }
+  },
+  {
+   "id": "argo-mpuv-transport",
+   "name": "MPUV Personnel",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 10.5,
+   "costUSD": 40,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/argo-mpuv-transport.png",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MPUV_Personnel"
+   }
+  },
+  {
+   "id": "argo-mpuv-1t",
+   "name": "MPUV Tractor",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 10.5,
+   "costUSD": 40,
+   "cargoSCU": 16,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/argo-mpuv-1t.png",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MPUV_Tractor"
+   }
+  },
+  {
+   "id": "grin-mtc",
+   "name": "MTC",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Passenger",
+    "Pathfinder"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 50,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/grin-mtc.png",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/MTC"
+   }
+  },
+  {
+   "id": "drak-mule",
+   "name": "Mule",
+   "type": "vehicle",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 45,
+   "cargoSCU": 1,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/drak-mule.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mule"
+   }
+  },
+  {
+   "id": "cnou-mustang-alpha",
+   "name": "Mustang Alpha",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Starter / Light Freight",
+    "Starter",
+    "Light Freight"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 30,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/cnou-mustang-alpha.jpg",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mustang_Alpha"
+   }
+  },
+  {
+   "id": "cnou-mustang-beta",
+   "name": "Mustang Beta",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 40,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/cnou-mustang-beta.jpg",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mustang_Beta"
+   }
+  },
+  {
+   "id": "cnou-mustang-alpha-citizencon2018",
+   "name": "Mustang CitizenCon 2948 Edition",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Starter / Light Freight",
+    "Starter",
+    "Light Freight"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 30,
+   "cargoSCU": 4,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/cnou-mustang-alpha-citizencon2018.jpg",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mustang_Alpha_Vindicator"
+   }
+  },
+  {
+   "id": "cnou-mustang-delta",
+   "name": "Mustang Delta",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 65,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/cnou-mustang-delta.png",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mustang_Delta"
+   }
+  },
+  {
+   "id": "cnou-mustang-gamma",
+   "name": "Mustang Gamma",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/cnou-mustang-gamma.jpg",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mustang_Gamma"
+   }
+  },
+  {
+   "id": "cnou-mustang-omega",
+   "name": "Mustang Omega",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 21.5,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/cnou-mustang-omega.png",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Mustang_Omega"
+   }
+  },
+  {
+   "id": "cnou-nomad",
+   "name": "Nomad",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Starter / Light Freight",
+    "Starter",
+    "Light Freight"
+   ],
+   "lengthM": 27,
+   "costUSD": 80,
+   "cargoSCU": 24,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/cnou-nomad.jpg",
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Nomad"
+   }
+  },
+  {
+   "id": "tmbl-nova",
+   "name": "Nova",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Heavy Tank"
+   ],
+   "lengthM": 20,
+   "costUSD": 120,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/tmbl-nova.png",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Nova"
+   }
+  },
+  {
+   "id": "xian-nox",
+   "name": "Nox",
+   "type": "vehicle",
+   "manufacturer": "Aopoa",
+   "manufacturerCode": "XNAA",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 5.15,
+   "costUSD": 45,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/xian-nox.png",
+   "logo": "logos/aopoa.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "xian-nox-kue",
+   "name": "Nox Kue",
+   "type": "vehicle",
+   "manufacturer": "Aopoa",
+   "manufacturerCode": "XNAA",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 5.15,
+   "costUSD": 45,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/xian-nox-kue.png",
+   "logo": "logos/aopoa.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "xian-nox-collector-mod",
+   "name": "Nox Wikelo Special",
+   "type": "vehicle",
+   "manufacturer": "Aopoa",
+   "manufacturerCode": "XNAA",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 5.15,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/aopoa.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "krig-p52-merlin",
+   "name": "P-52 Merlin",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Snub Fighter"
+   ],
+   "lengthM": 12,
+   "costUSD": 25,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/krig-p52-merlin.jpg",
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/P-52_Merlin"
+   }
+  },
+  {
+   "id": "krig-p72-archimedes",
+   "name": "P-72 Archimedes",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 12,
+   "costUSD": 35,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/krig-p72-archimedes.png",
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/P-72_Archimedes"
+   }
+  },
+  {
+   "id": "krig-p72-archimedes-emerald",
+   "name": "P-72 Archimedes Emerald",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 12,
+   "costUSD": 40,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2020,
+   "image": "images/ships/krig-p72-archimedes-emerald.png",
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/P-72_Archimedes_Emerald"
+   }
+  },
+  {
+   "id": "anvl-paladin",
+   "name": "Paladin",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Gunship"
+   ],
+   "lengthM": 53.5,
+   "costUSD": 350,
+   "cargoSCU": 4,
+   "crewMin": 4,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-paladin.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Paladin"
+   }
+  },
+  {
+   "id": "rsi-perseus",
+   "name": "Perseus",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Heavy Gunship"
+   ],
+   "lengthM": 100,
+   "costUSD": 800,
+   "cargoSCU": 96,
+   "crewMin": 6,
+   "crewMax": 6,
+   "unreleased": false,
+   "releaseYear": 2020,
+   "image": "images/ships/rsi-perseus.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Perseus"
+   }
+  },
+  {
+   "id": "drak-pitbull",
+   "name": "Pitbull",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Snub Fighter"
+   ],
+   "lengthM": 6,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/drak-pitbull.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Pitbull"
+   }
+  },
+  {
+   "id": "rsi-polaris",
+   "name": "Polaris",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Corvette"
+   ],
+   "lengthM": 181,
+   "costUSD": 975,
+   "cargoSCU": 576,
+   "crewMin": 12,
+   "crewMax": 12,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/rsi-polaris.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Polaris"
+   }
+  },
+  {
+   "id": "espr-prowler",
+   "name": "Prowler",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Dropship"
+   ],
+   "lengthM": 34,
+   "costUSD": 440,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/espr-prowler.jpg",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Prowler"
+   }
+  },
+  {
+   "id": "espr-prowler-utility",
+   "name": "Prowler Utility",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 34,
+   "costUSD": 300,
+   "cargoSCU": 32,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/espr-prowler-utility.png",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Prowler_Utility"
+   }
+  },
+  {
+   "id": "espr-prowler-utility-collector-indust",
+   "name": "Prowler Utility Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Light Freight"
+   ],
+   "lengthM": 34,
+   "costUSD": null,
+   "cargoSCU": 32,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "grin-ptv",
+   "name": "PTV",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 3.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2013,
+   "image": "images/ships/grin-ptv.png",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/PTV"
+   }
+  },
+  {
+   "id": "mrai-pulse",
+   "name": "Pulse",
+   "type": "vehicle",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 3.5,
+   "costUSD": 30,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/mrai-pulse.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "mrai-pulse-lx",
+   "name": "Pulse LX",
+   "type": "vehicle",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 3.5,
+   "costUSD": 30,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/mrai-pulse-lx.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "argo-raft",
+   "name": "RAFT",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 39.5,
+   "costUSD": 190,
+   "cargoSCU": 192,
+   "crewMin": 2,
+   "crewMax": 3,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/argo-raft.jpg",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/RAFT"
+   }
+  },
+  {
+   "id": "argo-raft-collector-indust",
+   "name": "RAFT Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 39.5,
+   "costUSD": null,
+   "cargoSCU": 192,
+   "crewMin": 2,
+   "crewMax": 3,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "gama-railen",
+   "name": "Railen",
+   "type": "ship",
+   "manufacturer": "Gatac Manufacture",
+   "manufacturerCode": "GAMA",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 67,
+   "costUSD": 400,
+   "cargoSCU": 640,
+   "crewMin": 4,
+   "crewMax": 6,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/gama-railen.jpg",
+   "logo": "logos/gatac-manufacture.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Railen"
+   }
+  },
+  {
+   "id": "misc-razor",
+   "name": "Razor",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 12.5,
+   "costUSD": 145,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/misc-razor.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Razor"
+   }
+  },
+  {
+   "id": "misc-razor-ex",
+   "name": "Razor EX",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 12.5,
+   "costUSD": 155,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/misc-razor-ex.jpg",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Razor_EX"
+   }
+  },
+  {
+   "id": "misc-razor-lx",
+   "name": "Razor LX",
+   "type": "ship",
+   "manufacturer": "Mirai",
+   "manufacturerCode": "MRAI",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 12.5,
+   "costUSD": 150,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/misc-razor-lx.png",
+   "logo": "logos/mirai.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Razor_LX"
+   }
+  },
+  {
+   "id": "aegs-reclaimer",
+   "name": "Reclaimer",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Salvage"
+   ],
+   "lengthM": 160,
+   "costUSD": 400,
+   "cargoSCU": 420,
+   "crewMin": 5,
+   "crewMax": 12,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/aegs-reclaimer.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Reclaimer"
+   }
+  },
+  {
+   "id": "aegs-reclaimer-showdown",
+   "name": "Reclaimer 2949 Best In Show Edition",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Salvage"
+   ],
+   "lengthM": 160,
+   "costUSD": 400,
+   "cargoSCU": 420,
+   "crewMin": 5,
+   "crewMax": 12,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/aegs-reclaimer-showdown.png",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "aegs-redeemer",
+   "name": "Redeemer",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Gunship"
+   ],
+   "lengthM": 51,
+   "costUSD": 330,
+   "cargoSCU": 2,
+   "crewMin": 4,
+   "crewMax": 13,
+   "unreleased": false,
+   "releaseYear": 2014,
+   "image": "images/ships/aegs-redeemer.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Redeemer"
+   }
+  },
+  {
+   "id": "aegs-retaliator",
+   "name": "Retaliator",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Modular",
+    "Heavy Bomber"
+   ],
+   "lengthM": 70.5,
+   "costUSD": 275,
+   "cargoSCU": 0,
+   "crewMin": 7,
+   "crewMax": 12,
+   "unreleased": false,
+   "releaseYear": 2012,
+   "image": "images/ships/aegs-retaliator.png",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Retaliator"
+   }
+  },
+  {
+   "id": "grin-roc",
+   "name": "ROC",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Light Mining"
+   ],
+   "lengthM": 6,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2020,
+   "image": "images/ships/grin-roc.jpg",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/ROC"
+   }
+  },
+  {
+   "id": "grin-roc-ds",
+   "name": "ROC-DS",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Light Mining"
+   ],
+   "lengthM": 6.6,
+   "costUSD": 75,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/grin-roc-ds.png",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/ROC-DS"
+   }
+  },
+  {
+   "id": "krig-s65-stingray",
+   "name": "S-65 Stingray",
+   "type": "ship",
+   "manufacturer": "Kruger Intergalactic",
+   "manufacturerCode": "KRIG",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 20.447,
+   "costUSD": 175,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/krig-s65-stingray.jpg",
+   "logo": "logos/kruger-intergalactic.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/S-65_Stingray"
+   }
+  },
+  {
+   "id": "aegs-sabre",
+   "name": "Sabre",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 175,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-sabre.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Sabre"
+   }
+  },
+  {
+   "id": "aegs-sabre-comet",
+   "name": "Sabre Comet",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 185,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/aegs-sabre-comet.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Sabre_Comet"
+   }
+  },
+  {
+   "id": "aegs-sabre-firebird",
+   "name": "Sabre Firebird",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 185,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/aegs-sabre-firebird.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Sabre_Firebird"
+   }
+  },
+  {
+   "id": "aegs-sabre-firebird-collector-milt",
+   "name": "Sabre Firebird Wikelo War Special",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Stealth Fighter"
+   ],
+   "lengthM": 24.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "aegs-sabre-peregrine",
+   "name": "Sabre Peregrine",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 185,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/aegs-sabre-peregrine.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Sabre_Peregrine"
+   }
+  },
+  {
+   "id": "aegs-sabre-peregrine-collector-competition",
+   "name": "Sabre Peregrine Wikelo Speedy Special",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 24.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "aegs-sabre-raven",
+   "name": "Sabre Raven",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Interdiction"
+   ],
+   "lengthM": 24.5,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/aegs-sabre-raven.png",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Sabre_Raven"
+   }
+  },
+  {
+   "id": "aegs-sabre-raven-ex",
+   "name": "Sabre Raven EX",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 24.5,
+   "costUSD": 185,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/aegs-sabre-raven-ex.png",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Sabre_Raven_EX"
+   }
+  },
+  {
+   "id": "rsi-salvation",
+   "name": "Salvation",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Starter / Light Salvage",
+    "Light Salvage",
+    "Starter"
+   ],
+   "lengthM": 14.5,
+   "costUSD": 60,
+   "cargoSCU": 6,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/rsi-salvation.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Salvation"
+   }
+  },
+  {
+   "id": "xnaa-santokyai",
+   "name": "San'tok.yāi",
+   "type": "ship",
+   "manufacturer": "Aopoa",
+   "manufacturerCode": "XNAA",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 24,
+   "costUSD": 240,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/xnaa-santokyai.jpg",
+   "logo": "logos/aopoa.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/San'tok.yāi"
+   }
+  },
+  {
+   "id": "rsi-scorpius",
+   "name": "Scorpius",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 32,
+   "costUSD": 240,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2021,
+   "image": "images/ships/rsi-scorpius.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Scorpius"
+   }
+  },
+  {
+   "id": "rsi-scorpius-antares",
+   "name": "Scorpius Antares",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 32,
+   "costUSD": 230,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/rsi-scorpius-antares.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Scorpius_Antares"
+   }
+  },
+  {
+   "id": "rsi-scorpius-stealth",
+   "name": "Scorpius Wikelo Sneak Special",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 32,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "glsn-shiv",
+   "name": "Shiv",
+   "type": "ship",
+   "manufacturer": "Grey's Market",
+   "manufacturerCode": "GLSN",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 37.5,
+   "costUSD": 150,
+   "cargoSCU": 32,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/glsn-shiv.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Shiv"
+   }
+  },
+  {
+   "id": "rsi-skylark",
+   "name": "Skylark",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Snub Fighter"
+   ],
+   "lengthM": 7,
+   "costUSD": 45,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/rsi-skylark.webp",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Skylark"
+   }
+  },
+  {
+   "id": "argo-srv",
+   "name": "SRV",
+   "type": "ship",
+   "manufacturer": "Argo Astronautics",
+   "manufacturerCode": "ARGO",
+   "roles": [
+    "Recovery"
+   ],
+   "lengthM": 31.5,
+   "costUSD": 165,
+   "cargoSCU": 12,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/argo-srv.png",
+   "logo": "logos/argo-astronautics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/SRV"
+   }
+  },
+  {
+   "id": "vncl-stinger",
+   "name": "Stinger",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 36,
+   "costUSD": 315,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2025,
+   "image": "images/ships/vncl-stinger.png",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Stinger_(replica)"
+   }
+  },
+  {
+   "id": "tmbl-storm",
+   "name": "Storm",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Light Tank"
+   ],
+   "lengthM": 10.25,
+   "costUSD": 90,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/tmbl-storm.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Storm"
+   }
+  },
+  {
+   "id": "tmbl-storm-aa",
+   "name": "Storm AA",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Light Tank"
+   ],
+   "lengthM": 10.25,
+   "costUSD": 100,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/tmbl-storm-aa.jpg",
+   "logo": null,
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Storm_AA"
+   }
+  },
+  {
+   "id": "grin-stv",
+   "name": "STV",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 40,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2022,
+   "image": "images/ships/grin-stv.jpg",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/STV"
+   }
+  },
+  {
+   "id": "gama-syulen",
+   "name": "Syulen",
+   "type": "ship",
+   "manufacturer": "Gatac Manufacture",
+   "manufacturerCode": "GAMA",
+   "roles": [
+    "Starter / Pathfinder",
+    "Starter",
+    "Pathfinder"
+   ],
+   "lengthM": 28,
+   "costUSD": 70,
+   "cargoSCU": 6,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/gama-syulen.png",
+   "logo": "logos/gatac-manufacture.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Syulen"
+   }
+  },
+  {
+   "id": "gama-syulen-exec-military",
+   "name": "Syulen PYAM Exec",
+   "type": "ship",
+   "manufacturer": "Gatac Manufacture",
+   "manufacturerCode": "GAMA",
+   "roles": [
+    "Starter / Pathfinder"
+   ],
+   "lengthM": 28,
+   "costUSD": null,
+   "cargoSCU": 6,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/gatac-manufacture.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "espr-talon",
+   "name": "Talon",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 24,
+   "costUSD": 115,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2020,
+   "image": "images/ships/espr-talon.jpg",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Talon"
+   }
+  },
+  {
+   "id": "espr-talon-shrike",
+   "name": "Talon Shrike",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Light Fighter"
+   ],
+   "lengthM": 24,
+   "costUSD": 115,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2020,
+   "image": "images/ships/espr-talon-shrike.jpg",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Talon_Shrike"
+   }
+  },
+  {
+   "id": "anvl-terrapin",
+   "name": "Terrapin",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 20,
+   "costUSD": 220,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2016,
+   "image": "images/ships/anvl-terrapin.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Terrapin"
+   }
+  },
+  {
+   "id": "anvl-terrapin-medic",
+   "name": "Terrapin Medic",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 20,
+   "costUSD": 220,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/anvl-terrapin-medic.png",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Terrapin_Medic"
+   }
+  },
+  {
+   "id": "anvl-terrapin-medic-collector-medic",
+   "name": "Terrapin Medic Wikelo Savior Special",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 20,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "aegs-tiburon",
+   "name": "Tiburon",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Gunship"
+   ],
+   "lengthM": 121,
+   "costUSD": 775,
+   "cargoSCU": 64,
+   "crewMin": 7,
+   "crewMax": 7,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/aegs-tiburon.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Tiburon"
+   }
+  },
+  {
+   "id": "gama-tyilui",
+   "name": "Tyilui",
+   "type": "ship",
+   "manufacturer": "Gatac Manufacture",
+   "manufacturerCode": "GAMA",
+   "roles": [
+    "Snub Carrier"
+   ],
+   "lengthM": 67.25,
+   "costUSD": 425,
+   "cargoSCU": 96,
+   "crewMin": 4,
+   "crewMax": 6,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/gama-tyilui.webp",
+   "logo": "logos/gatac-manufacture.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Tyilui"
+   }
+  },
+  {
+   "id": "rsi-ursa-rover",
+   "name": "Ursa",
+   "type": "vehicle",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 50,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2017,
+   "image": "images/ships/rsi-ursa-rover.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ursa"
+   }
+  },
+  {
+   "id": "rsi-ursa-rover-emerald",
+   "name": "Ursa Fortuna",
+   "type": "vehicle",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Pathfinder"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2019,
+   "image": "images/ships/rsi-ursa-rover-emerald.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ursa_Fortuna"
+   }
+  },
+  {
+   "id": "rsi-ursa-medivac",
+   "name": "Ursa Medivac",
+   "type": "vehicle",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 8.75,
+   "costUSD": 60,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2024,
+   "image": "images/ships/rsi-ursa-medivac.jpg",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Ursa_Medivac"
+   }
+  },
+  {
+   "id": "rsi-ursa-medivac-stealth",
+   "name": "Ursa Medivac Wikelo Special",
+   "type": "vehicle",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medical"
+   ],
+   "lengthM": 8.75,
+   "costUSD": null,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "grin-utv",
+   "name": "UTV",
+   "type": "vehicle",
+   "manufacturer": "Greycat Industrial",
+   "manufacturerCode": "GRIN",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 4,
+   "costUSD": 40,
+   "cargoSCU": 1,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2026,
+   "image": "images/ships/grin-utv.webp",
+   "logo": "logos/greycat-industrial.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/UTV"
+   }
+  },
+  {
+   "id": "anvl-valkyrie",
+   "name": "Valkyrie",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Dropship"
+   ],
+   "lengthM": 48,
+   "costUSD": 375,
+   "cargoSCU": 90,
+   "crewMin": 5,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/anvl-valkyrie.jpg",
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Valkyrie"
+   }
+  },
+  {
+   "id": "vncl-scythe",
+   "name": "Vanduul Scythe",
+   "type": "ship",
+   "manufacturer": "Esperia",
+   "manufacturerCode": "ESPR",
+   "roles": [
+    "Medium Fighter"
+   ],
+   "lengthM": 33,
+   "costUSD": 300,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/vncl-scythe.jpg",
+   "logo": "logos/esperia.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Scythe_(replica)"
+   }
+  },
+  {
+   "id": "aegs-vanguard-harbinger",
+   "name": "Vanguard Harbinger",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Fighter / Bomber",
+    "Bomber",
+    "Heavy Fighter"
+   ],
+   "lengthM": 48,
+   "costUSD": 290,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 4,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-vanguard-harbinger.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Vanguard_Harbinger"
+   }
+  },
+  {
+   "id": "aegs-vanguard-hoplite",
+   "name": "Vanguard Hoplite",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Dropship"
+   ],
+   "lengthM": 48,
+   "costUSD": 240,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 2,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-vanguard-hoplite.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Vanguard_Hoplite"
+   }
+  },
+  {
+   "id": "aegs-vanguard-sentinel",
+   "name": "Vanguard Sentinel",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Fighter / Bomber",
+    "Heavy Fighter",
+    "Bomber"
+   ],
+   "lengthM": 48,
+   "costUSD": 275,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-vanguard-sentinel.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Vanguard_Sentinel"
+   }
+  },
+  {
+   "id": "aegs-vanguard",
+   "name": "Vanguard Warden",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Heavy Fighter"
+   ],
+   "lengthM": 48,
+   "costUSD": 260,
+   "cargoSCU": 0,
+   "crewMin": 2,
+   "crewMax": 5,
+   "unreleased": false,
+   "releaseYear": 2015,
+   "image": "images/ships/aegs-vanguard.jpg",
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Vanguard_Warden"
+   }
+  },
+  {
+   "id": "drak-vulture",
+   "name": "Vulture",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Light Salvage"
+   ],
+   "lengthM": 34,
+   "costUSD": 175,
+   "cargoSCU": 12,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": 2018,
+   "image": "images/ships/drak-vulture.jpg",
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Vulture"
+   }
+  },
+  {
+   "id": "orig-x1",
+   "name": "X1",
+   "type": "vehicle",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 5.19,
+   "costUSD": 45,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/orig-x1.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "orig-x1-force",
+   "name": "X1 Force",
+   "type": "vehicle",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Passenger"
+   ],
+   "lengthM": 5.19,
+   "costUSD": 55,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/orig-x1-force.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "orig-x1-velocity",
+   "name": "X1 Velocity",
+   "type": "vehicle",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Racing"
+   ],
+   "lengthM": 5.19,
+   "costUSD": 50,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/orig-x1-velocity.png",
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-zeus-cl-collector-indust",
+   "name": "Zeus Mk II CL",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Medium Freight"
+   ],
+   "lengthM": 46,
+   "costUSD": 175,
+   "cargoSCU": 128,
+   "crewMin": 3,
+   "crewMax": 9,
+   "unreleased": false,
+   "releaseYear": null,
+   "image": "images/ships/rsi-zeus-cl-collector-indust.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  },
+  {
+   "id": "rsi-zeus-es",
+   "name": "Zeus Mk II ES",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 46,
+   "costUSD": 175,
+   "cargoSCU": 32,
+   "crewMin": 3,
+   "crewMax": 9,
+   "unreleased": false,
+   "releaseYear": 2023,
+   "image": "images/ships/rsi-zeus-es.png",
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": "https://starcitizen.tools/Zeus_Mk_II_ES"
+   }
+  },
+  {
+   "id": "rsi-zeus-es-collector-indust",
+   "name": "Zeus Mk II ES Wikelo Work Special",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Expedition"
+   ],
+   "lengthM": 46,
+   "costUSD": null,
+   "cargoSCU": 32,
+   "crewMin": 3,
+   "crewMax": 9,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "api.star-citizen.wiki",
+    "page": null
+   }
+  }
+ ]
+}
