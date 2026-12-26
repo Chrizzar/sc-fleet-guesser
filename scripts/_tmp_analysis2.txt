@@ -1,0 +1,191 @@
+﻿curated_data sample keys: [
+  'source',
+  'page_url',
+  'synced_at',
+  'trailer_url',
+  'original_pledge_price',
+  'original_warbond_price',
+  'added_in_version',
+  'concept_date',
+  'sale_date',
+  'retire_date',
+  'pledge_availability',
+  'brochure_url',
+  'presentation_urls',
+  'whitleys_guide_url',
+  'galactapedia_url',
+  'qa_urls'
+]
+{
+ "source": "starcitizen.tools",
+ "page_url": "https://starcitizen.tools/Avenger_Stalker",
+ "synced_at": "2026-11-16T00:00:45.000000Z",
+ "trailer_url": "https://www.youtube.com/watch?v=2FcJykFmMc0",
+ "original_pledge_price": 60,
+ "original_warbond_price": null,
+ "added_in_version": "Alpha 2.0.0",
+ "concept_date": "2015-11-19",
+ "sale_date": null,
+ "retire_date": null,
+ "pledge_availability": "Always available",
+ "brochure_url": null,
+ "presentation_urls": [
+  "https://robertsspaceindustries.com/comm-link/transmission/13100-Introducing-The-Avenger"
+ ],
+ "whitleys_guide_url": null,
+ "galactapedia_url": "https://robertsspaceindustries.com/galactapedia/article/0qnN6jyoa5-stalker",
+ "qa_urls": []
+}
+
+uex_prices present on 302 records
+uex sample: {"purchase":[],"rental":[]}
+skus sample: {"source":"pledge_store","cig_id":199,"title":"Avenger Stalker","url":"https://robertsspaceindustries.com/pledge/Standalone-Ships/Avenger-Stalker","price":60,"discounted_price":null,"is_warbond":false,"is_package":false,"available":true,"imported_at":"2026-12-25T00:00:43.000000Z"}
+warbond_price non-null count: 8
+
+=== fallback availability for msrp-missing winners ===
+{"name":"Idris-P Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Sabre Firebird Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Sabre Peregrine Wikelo Speedy Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Sabre Raven","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Asgard Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"C8 Pisces","opp":null,"uex":{"purchase":[{"price_buy":745290,"price_sell":null,"price_rent":null,"terminal_id":148,"terminal_code":"ASTRO","terminal_name":"Astro Armada","starmap_location":{"uuid":"c6535844-c615-494e-9dc1-c2d0c6e7190a","name":"Area18","slug":"area18","type_name":"LandingZone","parent_name":"ArcCorp","star_system_name":"Stanton","link":"https://api.star-citizen.wiki/api/locations/c6535844-c615-494e-9dc1-c2d0c6e7190a","web_url":"https://api.star-citizen.wiki/locations/c6535844-c615-494e-9dc1-c2d0c6e7190a"},"date_updated":"2026-12-19T07:49:12+00:00","game_version":"4.10.3-LIVE.13165946","uex_link":"https://uexcorp.space/vehicles/home/list/in_game_sell/?id_terminal=148"}],"rental":[{"price_buy":null,"price_sell":null,"price_rent":18632,"terminal_id":150,"terminal_code":"TRORI","terminal_name":"Traveler Orison","starmap_location":{"uuid":"567f92d7-d34c-42fa-b57b-f1939d4c5f5b","name":"Orison","slug":"orison","type_name":"LandingZone","parent_name":"Crusader","star_system_name":"Stanton","link":"https://api.star-citizen.wiki/api/locations/567f92d7-d34c-42fa-b57b-f1939d4c5f5b","web_url":"https://api.star-citizen.wiki/locations/567f92d7-d34c-42fa-b57b-f1939d4c5f5b"},"date_updated":"2026-12-22T02:43:27+00:00","game_version":"4.10.3-LIVE.13165946","uex_link":"https://uexcorp.space/vehicles/home/list/in_game_rent/?id_terminal=150"},{"price_buy":null,"price_sell":null,"price_rent":18633,"terminal_id":151,"terminal_code":"TRA18","terminal_name":"Traveler Area 18","starmap_location":{"uuid":"c6535844-c615-494e-9dc1-c2d0c6e7190a","name":"Area18","slug":"area18","type_name":"LandingZone","parent_name":"ArcCorp","star_system_name":"Stanton","link":"https://api.star-citizen.wiki/api/locations/c6535844-c615-494e-9dc1-c2d0c6e7190a","web_url":"https://api.star-citizen.wiki/locations/c6535844-c615-494e-9dc1-c2d0c6e7190a"},"date_updated":"2026-12-19T07:49:12+00:00","game_version":"4.10.3-LIVE.13165946","uex_link":"https://uexcorp.space/vehicles/home/list/in_game_rent/?id_terminal=151"}]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F7A Hornet Mk I","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F7A Hornet Mk II","opp":175,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F7 Hornet Mk Wikelo","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F8A Lightning","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":2,"skuSample":{"source":"pledge_store","cig_id":16401,"title":"F8C Lightning","url":"https://robertsspaceindustries.com/pledge/Standalone-Ships/F8C-Lightning","price":300,"discounted_price":null,"is_warbond":false,"is_package":false,"available":false,"imported_at":"2026-07-16T00:01:14.000000Z"},"wb":null}
+{"name":"F8C Lightning Executive Edition","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F8C Lightning Wikelo Sneak Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F8C Lightning Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Terrapin Medic Wikelo Savior Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Nox Wikelo Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"MOLE Alliance","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"RAFT Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Corsair PYAM Exec","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"A2 Hercules Starlifter Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Ares Star Fighter Inferno Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Ares Star Fighter Ion Wikelo Sneak Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"C1 Spirit Wikelo Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Intrepid Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Cutlass Black PYAM Exec","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Clipper Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Command Module","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Dragonfly Star Kitten","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Golem Alliance","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Golem Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Prowler Utility Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"F8C Lightning PYAM Exec","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"PTV","opp":7,"uex":{"purchase":[{"price_buy":28350,"price_sell":null,"price_rent":null,"terminal_id":791,"terminal_code":"TSSLEV","terminal_name":"Teach's Levski","starmap_location":{"uuid":"468d4102-a210-47b5-8bc3-084f791a173c","name":"Levski","slug":"levski","type_name":"Manmade","parent_name":"Nyx","star_system_name":"Nyx","link":"https://api.star-citizen.wiki/api/locations/468d4102-a210-47b5-8bc3-084f791a173c","web_url":"https://api.star-citizen.wiki/locations/468d4102-a210-47b5-8bc3-084f791a173c"},"date_updated":"2026-12-19T14:56:29+00:00","game_version":"4.10.3-LIVE.13165946","uex_link":"https://uexcorp.space/vehicles/home/list/in_game_sell/?id_terminal=791"},{"price_buy":28350,"price_sell":null,"price_rent":null,"terminal_id":148,"terminal_code":"ASTRO","terminal_name":"Astro Armada","starmap_location":{"uuid":"c6535844-c615-494e-9dc1-c2d0c6e7190a","name":"Area18","slug":"area18","type_name":"LandingZone","parent_name":"ArcCorp","star_system_name":"Stanton","link":"https://api.star-citizen.wiki/api/locations/c6535844-c615-494e-9dc1-c2d0c6e7190a","web_url":"https://api.star-citizen.wiki/locations/c6535844-c615-494e-9dc1-c2d0c6e7190a"},"date_updated":"2026-12-19T07:49:12+00:00","game_version":"4.10.3-LIVE.13165946","uex_link":"https://uexcorp.space/vehicles/home/list/in_game_sell/?id_terminal=148"}],"rental":[]},"skuCount":5,"skuSample":{"source":"pledge_store","cig_id":10898,"title":"PTV Buggy","url":"https://robertsspaceindustries.com/pledge/Standalone-Ships/PTV-Buggy","price":15,"discounted_price":null,"is_warbond":false,"is_package":false,"available":true,"imported_at":"2026-12-25T00:00:36.000000Z"},"wb":null}
+{"name":"Hornet F7A Mk II PYAM Exec","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"L-21 Wolf Wikelo Sneak Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"L-21 Wolf Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"L-22 Alpha Wolf Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Guardian MX Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Guardian QI Wikelo Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Guardian Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"MISC Fortune Wikelo Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"MISC Prospector Alliance","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"MISC Prospector Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"MISC Starlancer MAX Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"MISC Starlancer TAC Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"600i Executive Edition","opp":435,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Apollo Triage Wikelo Sneak Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Constellation Mk IV Taurus Wikelo War Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Meteor PYAM Exec","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Meteor Wikelo Sneak Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Scorpius Wikelo Sneak Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Ursa Medivac Wikelo Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Zeus Mk II ES Wikelo Work Special","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Syulen PYAM Exec","uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+{"name":"Mauler Destroyer","opp":null,"uex":{"purchase":[],"rental":[]},"skuCount":0,"skuSample":null,"wb":null}
+fixable: 54
+
+images[0] keys: [
+  'source',
+  'original_url',
+  'thumbnail_url',
+  'original_width',
+  'original_height',
+  'thumbnail_width',
+  'thumbnail_height'
+]
+images sample: {"source":"starcitizen.tools","original_url":"https://media.starcitizen.tools/3/34/Avenger_Stalker_-_In_flight_promo_shot.jpg?7is9d","thumbnail_url":"https://media.starcitizen.tools/thumb/3/34/Avenger_Stalker_-_In_flight_promo_shot.jpg/640px-Avenger_Stalker_-_In_flight_promo_shot.jpg.webp?7is9d","or
+records needing images[i>0]: 0
+
+=== release-year gaps (flight-ready winners) ===
+UNMAPPED: Avenger Stalker Alpha 2.0.0 -> also sale: null concept: 2015-11-19
+UNMAPPED: Avenger Warlock Alpha 2.0.0 -> also sale: null concept: 2015-11-19
+{"name":"Reclaimer 2949 Best In Show Edition","sale":null,"concept":null,"ver":null,"vm":null}
+UNMAPPED: Sabre Alpha 2.2.0 -> also sale: null concept: 2015-10-10
+UNMAPPED: Sabre Comet Alpha 2.5.0 -> also sale: null concept: 2016-11-23
+UNMAPPED: Vanguard Warden Alpha 2.1.0 -> also sale: 2015-03-27 concept: 2015-03-27
+{"name":"F8A Lightning","sale":null,"concept":null,"ver":null,"vm":null}
+UNMAPPED: Gladiator Alpha 1.1.1 -> also sale: null concept: 2012-11-18
+UNMAPPED: Khartu-al Alpha 2.3.0 -> also sale: 2014-06-27 concept: 2014-06-20
+{"name":"Nox","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Nox Kue","sale":null,"concept":null,"ver":null,"vm":null}
+UNMAPPED: MPUV Cargo Alpha 2.5.0 -> also sale: null concept: 2016-08-25
+UNMAPPED: MPUV Personnel Alpha 2.5.0 -> also sale: null concept: 2016-08-25
+{"name":"Caterpillar Pirate","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Dragonfly","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Dragonfly Yellowjacket","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Glaive","sale":null,"concept":null,"ver":"Patch V0.8.5","vm":null}
+UNMAPPED: P-52 Merlin Alpha 1.1.5 -> also sale: null concept: 2015-06-24
+{"name":"Pulse","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Pulse LX","sale":null,"concept":null,"ver":null,"vm":null}
+UNMAPPED: MISC Freelancer Alpha 2.1.0 -> also sale: null concept: 2012-10-18
+UNMAPPED: MISC Reliant Kore Alpha 2.5.0 -> also sale: null concept: 2015-05-22
+UNMAPPED: MISC Starfarer Alpha 2.4.0 -> also sale: null concept: 2012-10-18
+UNMAPPED: MISC Starfarer Gemini Alpha 2.4.0 -> also sale: null concept: 2015-05-09
+{"name":"X1","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"X1 Force","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"X1 Velocity","sale":null,"concept":null,"ver":null,"vm":null}
+UNMAPPED: Constellation Mk IV Andromeda Alpha 2.0.0 -> also sale: null concept: 2012-10-18
+{"name":"Constellation Mk IV Phoenix","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Constellation Mk IV Taurus","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Galaxy","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Zeus Mk II CL","sale":null,"concept":null,"ver":null,"vm":null}
+{"name":"Vanduul Scythe","sale":null,"concept":null,"ver":"Alpha 1.1.5","vm":"1.1"}
+
+=== image-less winners: shipmatrix & sibling check ===
+{"name":"Idris-P Wikelo War Special","siblingImg":[]}
+{"name":"Sabre Firebird Wikelo War Special","siblingImg":[]}
+{"name":"Sabre Peregrine Wikelo Speedy Special","siblingImg":[]}
+{"name":"Asgard Wikelo War Special","siblingImg":[]}
+{"name":"F7 Hornet Mk Wikelo","siblingImg":[]}
+{"name":"F8C Lightning Wikelo Sneak Special","siblingImg":[]}
+{"name":"Terrapin Medic Wikelo Savior Special","siblingImg":[]}
+{"name":"Nox Wikelo Special","siblingImg":[]}
+{"name":"MOLE Alliance","siblingImg":[]}
+{"name":"RAFT Wikelo Work Special","siblingImg":[]}
+{"name":"Corsair PYAM Exec","siblingImg":[]}
+{"name":"A2 Hercules Starlifter Wikelo War Special","siblingImg":[]}
+{"name":"Ares Star Fighter Ion Wikelo Sneak Special","siblingImg":[]}
+{"name":"C1 Spirit Wikelo Special","siblingImg":[]}
+{"name":"Intrepid Wikelo Work Special","siblingImg":[]}
+{"name":"Cutlass Black PYAM Exec","siblingImg":[]}
+{"name":"Clipper Wikelo War Special","siblingImg":[]}
+{"name":"Command Module","siblingImg":[]}
+{"name":"Golem Wikelo Work Special","siblingImg":[]}
+{"name":"Prowler Utility Wikelo Work Special","siblingImg":[]}
+{"name":"F8C Lightning PYAM Exec","siblingImg":[]}
+{"name":"Hornet F7A Mk II PYAM Exec","siblingImg":[]}
+{"name":"L-21 Wolf Wikelo Sneak Special","siblingImg":[]}
+{"name":"L-21 Wolf Wikelo War Special","siblingImg":[]}
+{"name":"L-22 Alpha Wolf Wikelo War Special","siblingImg":[]}
+{"name":"Guardian MX Wikelo War Special","siblingImg":[]}
+{"name":"Guardian QI Wikelo Special","siblingImg":[]}
+{"name":"Guardian Wikelo War Special","siblingImg":[]}
+{"name":"MISC Fortune Wikelo Special","siblingImg":[]}
+{"name":"MISC Prospector Alliance","siblingImg":[]}
+{"name":"MISC Prospector Wikelo Work Special","siblingImg":[]}
+{"name":"MISC Starlancer MAX Wikelo Work Special","siblingImg":[]}
+{"name":"MISC Starlancer TAC Wikelo War Special","siblingImg":[]}
+{"name":"Apollo Medivac","shipmatrix":"Apollo Medivac","siblingImg":[]}
+{"name":"Apollo Triage Wikelo Sneak Special","siblingImg":[]}
+{"name":"Constellation Mk IV Taurus Wikelo War Special","siblingImg":[]}
+{"name":"Meteor PYAM Exec","siblingImg":[]}
+{"name":"Meteor Wikelo Sneak Special","siblingImg":[]}
+{"name":"Scorpius Wikelo Sneak Special","siblingImg":[]}
+{"name":"Ursa Medivac Wikelo Special","siblingImg":[]}
+{"name":"Zeus Mk II ES Wikelo Work Special","siblingImg":[]}
+{"name":"Syulen PYAM Exec","siblingImg":[]}

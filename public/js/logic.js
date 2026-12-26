@@ -45,12 +45,25 @@ function numericFeedback(guessVal, targetVal, band) {
   return { state: close ? "orange" : "red", dir };
 }
 
+const nameTokens = (s) =>
+  String(s ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 4);
+
+/** Ship identity feedback: green = exact; orange = same family (same manufacturer + shared name
+ *  token, e.g. "Mustang Alpha" vs "Mustang Beta"); red = otherwise. (User feedback 2026-12-26.) */
+export function shipFeedback(guess, target) {
+  if (guess.id === target.id) return { state: "green", dir: null };
+  const sameMfr = guess.manufacturer === target.manufacturer && guess.manufacturer !== "Unknown";
+  const sharedToken = nameTokens(guess.name).some((t) => nameTokens(target.name).includes(t));
+  if (sameMfr && sharedToken) return { state: "orange", dir: null };
+  return { state: "red", dir: null };
+}
+
 /** Compare a guess against the target; returns per-column feedback per RULES.md §4. */
 export function compareGuess(guess, target) {
   const result = {};
 
-  // Ship (identity)
-  result.ship = { state: guess.id === target.id ? "green" : "red", dir: null };
+  // Ship (identity) — now with orange "close family" tier
+  result.ship = shipFeedback(guess, target);
 
   // Manufacturer
   result.manufacturer = {
@@ -67,8 +80,9 @@ export function compareGuess(guess, target) {
   // Numerics
   result.length = numericFeedback(guess.lengthM ?? null, target.lengthM ?? null, BANDS.length);
   result.cost = numericFeedback(guess.costUSD ?? null, target.costUSD ?? null, BANDS.cost);
-  // cargoSCU 0 renders as "—" in the UI, so it must also be feedback-neutral
-  result.cargo = numericFeedback(guess.cargoSCU || null, target.cargoSCU || null, BANDS.cargo);
+  // Cargo: 0 is a real value (no cargo), not missing data — the cell must be coloured
+  // (user feedback 2026-12-26: black/empty cargo cell looked broken). Only true nulls stay neutral.
+  result.cargo = numericFeedback(guess.cargoSCU ?? null, target.cargoSCU ?? null, BANDS.cargo);
   const gCrew = guess.crewMax ?? guess.crewMin ?? null;
   const tCrew = target.crewMax ?? target.crewMin ?? null;
   result.crew = numericFeedback(gCrew, tCrew, BANDS.crew);
@@ -96,7 +110,7 @@ export function displayValue(entry, col) {
   switch (col) {
     case "length": return entry.lengthM != null ? `${entry.lengthM}m` : "—";
     case "cost": return entry.costUSD != null ? `$${entry.costUSD}` : "—";
-    case "cargo": return entry.cargoSCU ? `${entry.cargoSCU} SCU` : "—";
+    case "cargo": return entry.cargoSCU != null ? `${entry.cargoSCU} SCU` : "—";
     case "crew": {
       const c = entry.crewMax ?? entry.crewMin;
       return c != null ? String(c) : "—";

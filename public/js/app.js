@@ -1,7 +1,7 @@
 // app.js — single-player flow: mode → filter → guess → stats/share results.
 // SP has NO ship pick: the system hides a random target (user requirement 2026-12-26).
 // (Multiplayer, PROJ-002, will add per-player picks — each player's pick becomes another player's target.)
-import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, COLUMNS } from "./logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, COLUMNS } from "./logic.js";
 import { STRINGS, setLang, getLang, t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -9,9 +9,9 @@ const $ = (id) => document.getElementById(id);
 const state = {
   dataset: [],
   pool: [],
-  filter: { ships: true, vehicles: true, includeUnreleased: false },
+  filter: { ships: true, vehicles: true, includeUnreleased: false, mfrSearch: false },
   target: null,
-  guesses: [], // [{entry, fb}]
+  guesses: [], // [{entry, fb}] chronological
 };
 
 // ---------- persistent stats (per browser, localStorage) ----------
@@ -64,6 +64,7 @@ function currentFilter() {
     ships: $("chkShips").checked,
     vehicles: $("chkVehicles").checked,
     includeUnreleased: $("chkUnreleased").checked,
+    mfrSearch: $("chkMfrSearch")?.checked ?? false,
   };
 }
 
@@ -79,8 +80,8 @@ function updatePoolCount() {
   }
 }
 
-for (const id of ["chkShips", "chkVehicles", "chkUnreleased"]) {
-  $(id).addEventListener("change", updatePoolCount);
+for (const id of ["chkShips", "chkVehicles", "chkUnreleased", "chkMfrSearch"]) {
+  $(id)?.addEventListener("change", updatePoolCount);
 }
 
 $("btnFilterNext").addEventListener("click", () => {
@@ -149,18 +150,25 @@ function escapeHtml(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
 
-function guessRow(g) {
+function guessRow(g, animate = false) {
   const { entry, fb } = g;
   const tr = document.createElement("tr");
+  let colIdx = 0;
+  const stagger = (td) => {
+    if (!animate) return td;
+    td.classList.add("tile");
+    td.style.animationDelay = `${colIdx++ * 55}ms`; // left→right fade-in (user feedback 2026-12-26)
+    return td;
+  };
 
-  // Ship cell (image bg + name). Sanitise path for inline CSS (peer-review fix).
+  // Ship cell (image bg + name + coloured border hue). Sanitise path for inline CSS.
   const safeImg = entry.image && /^[\w\-./]+$/.test(entry.image) ? `/${entry.image}` : null;
   const bg = safeImg ? `background-image:url('${safeImg}')` : "background:var(--panel2)";
   const shipTd = document.createElement("td");
   shipTd.className = `ship-cell ${fb.ship.state}`;
   shipTd.style.cssText = bg;
   shipTd.innerHTML = `<span class="shade"></span><span class="val">${escapeHtml(entry.name)}</span>`;
-  tr.appendChild(shipTd);
+  tr.appendChild(stagger(shipTd));
 
   // Manufacturer
   const mfrTd = document.createElement("td");
@@ -168,34 +176,41 @@ function guessRow(g) {
   mfrTd.innerHTML = entry.logo
     ? `<img src="/${entry.logo}" alt="${escapeHtml(entry.manufacturer)}" />`
     : `<span class="badge">${escapeHtml(entry.manufacturerCode ?? entry.manufacturer.slice(0, 4).toUpperCase())}</span>`;
-  tr.appendChild(mfrTd);
+  tr.appendChild(stagger(mfrTd));
 
-  // Roles
+  // Roles — plain white text on the feedback colour (no coloured chip; user feedback 2026-12-26)
   const roleTd = document.createElement("td");
   roleTd.className = fb.roles.state;
   const roles = (entry.roles ?? []).slice(0, 2);
   roleTd.innerHTML = roles.length
-    ? roles.map((r) => `<span class="chip" style="background:${roleColor(r)}">${escapeHtml(r)}</span>`).join(" ")
+    ? `<span class="role-plain">${escapeHtml(roles.join(" / "))}</span>`
     : "—";
-  tr.appendChild(roleTd);
+  tr.appendChild(stagger(roleTd));
 
   // Numerics
   for (const [col, key] of [["length", "length"], ["cost", "cost"], ["cargo", "cargo"], ["crew", "crew"]]) {
     const fbCol = fb[key];
-    tr.appendChild(cell(fbCol.state, escapeHtml(displayValue(entry, col)), fbCol.dir));
+    tr.appendChild(stagger(cell(fbCol.state, escapeHtml(displayValue(entry, col)), fbCol.dir)));
   }
 
   // Year
   const yFb = fb.year;
-  tr.appendChild(cell(yFb.state, escapeHtml(String(yFb.value ?? "—")), yFb.dir));
+  tr.appendChild(stagger(cell(yFb.state, escapeHtml(String(yFb.value ?? "—")), yFb.dir)));
 
   return tr;
 }
 
+// Newest guess on top (user feedback 2026-12-26). Full rebuild only on reset.
 function renderBoard() {
   const body = $("boardBody");
   body.innerHTML = "";
-  for (const g of state.guesses) body.appendChild(guessRow(g));
+  for (const g of [...state.guesses].reverse()) body.appendChild(guessRow(g, false));
+}
+
+// Append a single new row at the top with the left→right tile animation.
+function appendGuessRow(g) {
+  const body = $("boardBody");
+  body.prepend(guessRow(g, true));
 }
 
 // ---------- guessing ----------
@@ -204,8 +219,15 @@ let pendingGuess = null;
 function suggest(query) {
   const q = query.trim().toLowerCase();
   if (!q) return [];
+  // Manufacturer names ("Aegis", "RSI", ...) also match when the optional setting is on
+  // (user feedback 2026-12-26, items 8+9).
+  const matchMfr = state.filter.mfrSearch;
   return state.pool
-    .filter((e) => e.name.toLowerCase().includes(q) && !state.guesses.some((g) => g.entry.id === e.id))
+    .filter(
+      (e) =>
+        (e.name.toLowerCase().includes(q) || (matchMfr && e.manufacturer.toLowerCase().includes(q))) &&
+        !state.guesses.some((g) => g.entry.id === e.id)
+    )
     .slice(0, 8);
 }
 
@@ -213,21 +235,27 @@ function renderSuggestions() {
   const box = $("guessSuggestions");
   const items = suggest($("guessSearch").value);
   box.innerHTML = "";
+  activeSuggestion = -1;
   if (!items.length) {
     box.classList.add("hidden");
     return;
   }
-  for (const e of items) {
+  items.forEach((e, i) => {
     const div = document.createElement("div");
-    div.textContent = e.name;
+    div.textContent = state.filter.mfrSearch ? `${e.name} — ${e.manufacturer}` : e.name;
     div.addEventListener("mousedown", (ev) => {
       ev.preventDefault();
       pendingGuess = e;
       $("guessSearch").value = e.name;
       box.classList.add("hidden");
     });
+    // Mouse hover highlights the entry, same as keyboard navigation (user feedback 2026-12-26)
+    div.addEventListener("mouseenter", () => {
+      activeSuggestion = i;
+      [...box.children].forEach((el, j) => el.classList.toggle("active", j === i));
+    });
     box.appendChild(div);
-  }
+  });
   box.classList.remove("hidden");
 }
 
@@ -278,7 +306,7 @@ function submitGuess() {
   $("gameGuessCount").textContent = String(state.guesses.length);
   $("guessSearch").value = "";
   pendingGuess = null;
-  renderBoard();
+  appendGuessRow({ entry, fb });
 
   if (fb.won) {
     // Lock input during the results delay so no extra guesses inflate stats/grid (peer-review fix).

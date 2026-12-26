@@ -1,7 +1,7 @@
 // logic.test.js — unit tests for guess feedback rules (docs/RULES.md §4)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, COLUMNS } from "../public/js/logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, COLUMNS } from "../public/js/logic.js";
 
 const pick = (o, k, dflt) => (k in o ? o[k] : dflt); // preserve explicit nulls
 const mk = (o) => ({
@@ -150,6 +150,25 @@ test("buildShareText: localized headline, grid rows, url", () => {
 test("buildPool: unknown types are excluded from every pool", () => {
   const entries = [mk({ name: "A", type: "ship" }), mk({ name: "P", type: "powersuit" })];
   assert.deepEqual(buildPool(entries, { ships: true, vehicles: true }).map((e) => e.name), ["A"]);
+});
+
+test("shipFeedback: orange for same-family ships (Mustang-like)", () => {
+  const a = mk({ name: "Mustang Alpha", manufacturer: "Consolidated Outland" });
+  const b = mk({ name: "Mustang Beta", manufacturer: "Consolidated Outland" });
+  assert.equal(shipFeedback(a, b).state, "orange");
+  const c = mk({ name: "Carrack", manufacturer: "Anvil Aerospace" });
+  assert.equal(shipFeedback(a, c).state, "red");
+  assert.equal(shipFeedback(a, a).state, "green");
+});
+
+test("cargo: 0 is a real value, cell gets colour (not neutral)", () => {
+  const zero = mk({ name: "Z", cargoSCU: 0 });
+  const full = mk({ name: "F", cargoSCU: 50 });
+  assert.equal(compareGuess(zero, zero).cargo.state, "green");
+  assert.equal(compareGuess(zero, full).cargo.state, "red");
+  assert.equal(compareGuess(zero, full).cargo.dir, "up");
+  const nullCargo = mk({ name: "N", cargoSCU: null });
+  assert.equal(compareGuess(nullCargo, full).cargo.state, "neutral");
 });
 
 test("roleColor is deterministic", () => {
