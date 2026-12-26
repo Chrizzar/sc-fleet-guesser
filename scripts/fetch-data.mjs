@@ -66,7 +66,44 @@ function yearFromVersion(v) {
 
 function deriveReleaseYear(rec) {
   const cur = rec.curated_data ?? {};
-  return yearFromDate(cur.sale_date) ?? yearFromDate(cur.concept_date) ?? yearFromVersion(cur.added_in_version);
+  return yearFromDate(en(cur.sale_date)) ?? yearFromDate(en(cur.concept_date)) ?? yearFromVersion(en(cur.added_in_version));
+}
+
+// ---- 2b. Cost derivation ----
+// USD-only chain (UI renders `$<costUSD>`): msrp → curated original pledge price →
+// warbond price → pledge-store SKU whose title matches this ship.
+// NOTE: uex_prices is deliberately NOT used — those are in-game aUEC values, not USD.
+function deriveCost(rec) {
+  if (typeof rec.msrp === "number") return rec.msrp;
+  const cd = rec.curated_data ?? {};
+  if (typeof cd.original_pledge_price === "number") return cd.original_pledge_price;
+  if (typeof rec.warbond_price === "number") return rec.warbond_price;
+  const nm = norm2(rec.name);
+  const sku = (Array.isArray(rec.skus) ? rec.skus : [])
+    .filter((s) => typeof s?.price === "number" && nm && norm2(s.title ?? "").startsWith(nm))
+    .sort((a, b) => Number(b.available ?? false) - Number(a.available ?? false) || a.price - b.price)[0];
+  return sku?.price ?? null;
+}
+
+// ---- 2c. Base-model fallback for paint/event variants ----
+// Names like "MOLE Alliance", "Corsair PYAM Exec", "Dragonfly Star Kitten",
+// "Reclaimer 2949 Best In Show Edition" are variants of a base ship; strip known
+// trailing variant tokens to find the base record and borrow its missing fields.
+const VARIANT_SUFFIX = new Set([
+  "wikelo", "pyam", "exec", "special", "war", "sneak", "work", "savior", "speedy",
+  "alliance", "edition", "executive", "best", "in", "show", "pirate", "yellowjacket", "kue",
+  "force", "velocity", "star", "kitten",
+]);
+
+function baseNameOf(name) {
+  const toks = String(name ?? "").trim().split(/\s+/);
+  while (toks.length > 1) {
+    const last = toks[toks.length - 1];
+    if (VARIANT_SUFFIX.has(last.toLowerCase()) || /^\d+$/.test(last)) toks.pop();
+    else break;
+  }
+  const base = toks.join(" ");
+  return base && base !== String(name) ? base : null;
 }
 
 // ---- 3. Map + dedupe ----
@@ -92,7 +129,7 @@ function mapRecord(rec) {
     manufacturerCode: rec.manufacturer?.code ?? null,
     roles,
     lengthM: rec.sizes?.length > 0 ? rec.sizes.length : null,
-    costUSD: typeof rec.msrp === "number" ? rec.msrp : null,
+    costUSD: deriveCost(rec),
     cargoSCU: typeof rec.cargo_capacity === "number" && rec.cargo_capacity > 0 ? rec.cargo_capacity : 0,
     crewMin,
     crewMax,
@@ -112,9 +149,10 @@ function dedupe(records) {
   for (const rec of records) {
     const e = mapRecord(rec);
     // Key on distinct ship-matrix model names; prefer canonical over display/BIS variants.
+    // production_status can be a locale-keyed object ({en_EN: "flight-ready", ...}).
     const key = norm(rec.shipmatrix_name ?? rec.name);
     const score =
-      (rec.production_status === "flight-ready" ? 2 : 0) +
+      (en(rec.production_status) === "flight-ready" ? 2 : 0) +
       (/display|bis|concept|placeholder/.test(rec.slug ?? "") ? -2 : 0);
     const prev = byKey.get(key);
     if (!prev || score > prev._score) byKey.set(key, { ...e, _score: score, _key: key });
@@ -124,31 +162,93 @@ function dedupe(records) {
   return out;
 }
 
+// ---- 3b. Gap enrichment ----
+// Fill missing cost / releaseYear / image from:
+//   (a) other raw records sharing the same dedupe key (variant records),
+//   (b) records of the base ship model (paint/event variants like "X Wikelo Special").
+function imageUrlsOf(rec) {
+  const urls = [];
+  const list = Array.isArray(rec.images) ? rec.images : rec.images ? [rec.images] : [];
+  for (const img of list) {
+    const u = img?.thumbnail_url ?? img?.original_url ?? null;
+    if (u && !urls.includes(u)) urls.push(u);
+  }
+  return urls;
+}
+
+function tokenSetOf(s) {
+  const toks = String(s ?? "").toLowerCase().match(/[a-z0-9]+/g) ?? [];
+  return [...new Set(toks)].sort().join("+");
+}
+
+function enrichEntries(inScope, entries) {
+  const byKey = new Map(), byName = new Map(), byTokens = new Map();
+  const push = (m, k, r) => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); };
+  for (const r of inScope) {
+    push(byKey, norm2(r.shipmatrix_name ?? r.name), r);
+    push(byName, norm2(r.name), r);
+    push(byTokens, tokenSetOf(r.name), r);
+  }
+  let costFix = 0, yearFix = 0, imgFix = 0;
+  for (const e of entries) {
+    const base = baseNameOf(e.name);
+    const candidates = [
+      ...(byKey.get(e._key) ?? []),
+      ...(base ? byName.get(norm2(base)) ?? [] : []),
+      ...(base ? byTokens.get(tokenSetOf(base)) ?? [] : []),
+    ];
+    if (e.costUSD === null) {
+      for (const c of candidates) {
+        const v = deriveCost(c);
+        if (v !== null) { e.costUSD = v; costFix++; break; }
+      }
+    }
+    if (!e.unreleased && e.releaseYear === null) {
+      for (const c of candidates) {
+        if (en(c.production_status) !== "flight-ready") continue;
+        const y = deriveReleaseYear(c);
+        if (y !== null) { e.releaseYear = y; yearFix++; break; }
+      }
+    }
+    const keyUrls = [];
+    for (const c of byKey.get(e._key) ?? []) for (const u of imageUrlsOf(c)) if (!keyUrls.includes(u)) keyUrls.push(u);
+    const urls = [...keyUrls];
+    for (const c of candidates) for (const u of imageUrlsOf(c)) if (!urls.includes(u)) urls.push(u);
+    if (keyUrls.length === 0 && urls.length > 0) imgFix++; // saved by base-model fallback
+    e._imgUrls = urls;
+  }
+  process.stdout.write(`  enrichment: +${costFix} cost, +${yearFix} releaseYear, +${imgFix} image candidates\n`);
+  return entries;
+}
+
 // ---- 4. Download ship thumbnails ----
 async function downloadThumbs(entries) {
   if (!WITH_IMAGES) return entries;
   await mkdir(IMG_DIR, { recursive: true });
   let ok = 0, fail = 0;
-  const queue = entries.filter((e) => e._imgUrl);
+  const queue = entries.filter((e) => (e._imgUrls ?? []).length > 0);
   const worker = async () => {
     while (queue.length) {
       const e = queue.shift();
-      const url = e._imgUrl;
-      const ext = (/\.(webp|png|jpe?g)/i.exec(new URL(url).pathname)?.[0] ?? ".webp").toLowerCase();
-      const dest = path.join(IMG_DIR, `${e.id}${ext}`);
-      try {
-        if (!existsSync(dest)) {
-          const res = await fetch(url, { headers: { "User-Agent": UA } });
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const buf = Buffer.from(await res.arrayBuffer());
-          await writeFile(dest, buf);
+      // Try every candidate URL (own record, same-key variants, base-model variants)
+      // until one downloads successfully.
+      let saved = null;
+      for (const url of e._imgUrls) {
+        try {
+          const ext = (/\.(webp|png|jpe?g)/i.exec(new URL(url).pathname)?.[0] ?? ".webp").toLowerCase();
+          const dest = path.join(IMG_DIR, `${e.id}${ext}`);
+          if (!existsSync(dest)) {
+            const res = await fetch(url, { headers: { "User-Agent": UA } });
+            if (!res.ok) throw new Error(`HTTP ${res.status}`);
+            await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+          }
+          saved = `images/ships/${e.id}${ext}`;
+          break;
+        } catch {
+          // this candidate URL failed; try the next one
         }
-        e.image = `images/ships/${e.id}${ext}`;
-        ok++;
-      } catch (err) {
-        fail++;
-        e.image = null;
       }
+      if (saved) { e.image = saved; ok++; } else { fail++; e.image = null; }
       await new Promise((r) => setTimeout(r, 60));
     }
   };
@@ -157,35 +257,77 @@ async function downloadThumbs(entries) {
   return entries;
 }
 
-// ---- 5. Manufacturer logos from Citizens-Hub/App ----
+// ---- 5. Manufacturer logos ----
+// Primary source: Citizens-Hub/App (public/rsi-manufacturers). Fallback:
+// The-Star-Citizen-Wikis/star-citizen-assets (logos/). Matching is fuzzy:
+// exact slug → alphanumeric-equal ("Grey's Market" → greys-market) → prefix in
+// either direction ("Banu Souli" → banu, "Tumbril Land Systems" → tumbril) →
+// alias table ("Musashi Industrial and Starflight Concern" → MISC).
 async function fetchLogos(entries) {
   const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
-  try {
-    const listing = await getJson("https://api.github.com/repos/Citizens-Hub/App/contents/public/rsi-manufacturers");
-    if (!Array.isArray(listing)) throw new Error("unexpected listing");
-    await mkdir(LOGO_DIR, { recursive: true });
-    const bySlug = new Map();
-    for (const f of listing) if (f.name.endsWith(".svg")) bySlug.set(slugify(f.name.replace(/\.svg$/, "")), f.download_url);
-    let ok = 0;
-    for (const e of entries) {
-      const s = slugify(e.manufacturer);
-      const url = bySlug.get(s);
-      if (!url) continue;
-      const dest = path.join(LOGO_DIR, `${s}.svg`);
-      try {
-        if (!existsSync(dest)) {
-          const res = await fetch(url, { headers: { "User-Agent": UA } });
-          if (!res.ok) continue;
-          await writeFile(dest, Buffer.from(await res.arrayBuffer()));
-        }
-        e.logo = `logos/${s}.svg`;
-        ok++;
-      } catch { /* leave null */ }
+  const alnum = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
+  const ALIASES = { musashi: "misc" };
+  const sources = [
+    { url: "https://api.github.com/repos/Citizens-Hub/App/contents/public/rsi-manufacturers", strip: "" },
+    { url: "https://api.github.com/repos/The-Star-Citizen-Wikis/star-citizen-assets/contents/logos", strip: /^sc-logo-/ },
+  ];
+  const maps = [];
+  for (const src of sources) {
+    try {
+      const listing = await getJson(src.url);
+      if (!Array.isArray(listing)) throw new Error("unexpected listing");
+      const m = new Map();
+      for (const f of listing) {
+        if (!f.name.endsWith(".svg")) continue;
+        const base = f.name.replace(/\.svg$/, "").replace(src.strip, "");
+        m.set(slugify(base), f.download_url);
+      }
+      maps.push(m);
+      process.stdout.write(`  logo source ok: ${src.url} (${m.size} files)\n`);
+    } catch (err) {
+      process.stdout.write(`  logo source unavailable: ${src.url} (${err.message})\n`);
     }
-    process.stdout.write(`  logos matched: ${ok}\n`);
-  } catch (err) {
-    process.stdout.write(`  logos: unavailable (${err.message}); manufacturer cells will use text badges\n`);
   }
+  if (!maps.length) {
+    process.stdout.write("  logos: no sources available; manufacturer cells will use text badges\n");
+    return entries;
+  }
+  const findUrl = (manufacturer) => {
+    const s = slugify(manufacturer);
+    const a = alnum(manufacturer);
+    const alias = ALIASES[s.split("-")[0]] ?? null;
+    const keys = alias ? [s, alias] : [s];
+    for (const m of maps) {
+      for (const k of keys) {
+        if (m.has(k)) return m.get(k);
+        for (const [fs, url] of m) {
+          const fa = alnum(fs);
+          if (fa === alnum(k)) return url;
+          if (fa.length >= 4 && a.length >= 4 && (fa.startsWith(a) || a.startsWith(fa))) return url;
+        }
+      }
+    }
+    return null;
+  };
+  await mkdir(LOGO_DIR, { recursive: true });
+  let ok = 0;
+  for (const e of entries) {
+    const url = findUrl(e.manufacturer);
+    if (!url) continue;
+    const s = slugify(e.manufacturer);
+    const dest = path.join(LOGO_DIR, `${s}.svg`);
+    try {
+      if (!existsSync(dest)) {
+        const res = await fetch(url, { headers: { "User-Agent": UA } });
+        if (!res.ok) continue;
+        await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+      }
+      e.logo = `logos/${s}.svg`;
+      ok++;
+    } catch { /* leave null */ }
+    await new Promise((r) => setTimeout(r, 40)); // be polite to GitHub
+  }
+  process.stdout.write(`  logos matched: ${ok}\n`);
   return entries;
 }
 
@@ -200,21 +342,12 @@ async function main() {
   let entries = dedupe(inScope);
   process.stdout.write(`After dedupe/filter: ${entries.length}\n`);
 
-  // Attach image URLs before downloading (images is an array of image objects).
-  const imgUrlByKey = new Map();
-  for (const r of inScope) {
-    const img = Array.isArray(r.images) ? r.images[0] : r.images;
-    const u = img?.thumbnail_url ?? img?.original_url ?? null;
-    if (u) {
-      const k = norm2(r.shipmatrix_name ?? r.name);
-      if (!imgUrlByKey.has(k)) imgUrlByKey.set(k, u);
-    }
-  }
-  for (const e of entries) e._imgUrl = imgUrlByKey.get(e._key) ?? null;
-
+  // Fill gaps from same-key variant records and base ship models, then
+  // download thumbnails (trying every candidate URL per entry).
+  entries = enrichEntries(inScope, entries);
   entries = await downloadThumbs(entries);
   entries = await fetchLogos(entries);
-  for (const e of entries) { delete e._imgUrl; delete e._key; }
+  for (const e of entries) { delete e._imgUrls; delete e._key; }
 
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(path.join(DATA_DIR, "ships.json"), JSON.stringify({ generated: new Date().toISOString(), source: "api.star-citizen.wiki", count: entries.length, entries }, null, 1));
@@ -225,9 +358,12 @@ async function main() {
     vehicles: entries.filter((e) => e.type === "vehicle").length,
     unreleased: entries.filter((e) => e.unreleased).length,
     missingImage: entries.filter((e) => !e.image).length,
+    missingImageNames: entries.filter((e) => !e.image).map((e) => e.name),
     missingLogoManufacturers: [...new Set(entries.filter((e) => !e.logo).map((e) => e.manufacturer))],
     missingReleaseYear: entries.filter((e) => !e.unreleased && !e.releaseYear).map((e) => e.name),
     missingCost: entries.filter((e) => e.costUSD === null).length,
+    missingCostNames: entries.filter((e) => e.costUSD === null).map((e) => e.name),
+    notes: "costUSD is USD-only (msrp / pledge price / matching SKU); uex_prices holds in-game aUEC values and is intentionally not used",
   };
   await writeFile(path.join(DATA_DIR, "fetch-report.json"), JSON.stringify(report, null, 2));
   process.stdout.write(`Wrote data/ships.json (${entries.length} entries) and data/fetch-report.json\n`);

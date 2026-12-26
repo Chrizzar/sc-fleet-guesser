@@ -18,9 +18,9 @@ PROJ-006,,Epic,2026-12-26,UX & data polish (WR-002),In Progress,AI Project Lead,
 PROJ-006a,PROJ-006,Task,2026-12-26,Newest guess on top of board,Done,AI Project Lead,Medium,30,New row prepended with animation; verified in browser,
 PROJ-006b,PROJ-006,Task,2026-12-26,Ship thumbnails show full image (contain) clipped to box,Done,AI Project Lead,Medium,30,object-fit contain in picker; verified,
 PROJ-006c,PROJ-006,Task,2026-12-26,Roles: white text without coloured chip background,Done,AI Project Lead,Medium,20,role-plain class; verified,
-PROJ-006d,PROJ-006,Task,2026-12-26,Complete vehicle/ship stats (cost/images/years) in dataset,In Progress,Data sub-agent,Critical,240,validate-data ok; gaps minimised or backlogged,Delegated to data sub-agent a10561c4
+PROJ-006d,PROJ-006,Task,2026-12-26,Complete vehicle/ship stats (cost/images/years) in dataset,Done,Data sub-agent,Critical,240,validate-data ok; gaps minimised or backlogged,Delegated to data sub-agent a10561c4
 PROJ-006e,PROJ-006,Task,2026-12-26,Cargo column shows feedback colour (0 = real value),Done,AI Project Lead,Medium,30,Cargo 0 numeric not neutral; shows "0 SCU" coloured; verified,
-PROJ-006f,PROJ-006,Task,2026-12-26,Complete manufacturer logos,In Progress,Data sub-agent,High,120,No text-badge fallbacks where a logo exists; remainder backlogged,Delegated to data sub-agent
+PROJ-006f,PROJ-006,Task,2026-12-26,Complete manufacturer logos,Done,Data sub-agent,High,120,No text-badge fallbacks where a logo exists; remainder backlogged,Delegated to data sub-agent
 PROJ-006g,PROJ-006,Task,2026-12-26,Suggestion hover + keyboard highlight,Done,AI Project Lead,Medium,30,accent highlight on hover/active; verified,
 PROJ-006h,PROJ-006,Task,2026-12-26,Manufacturer-name search (optional setting) with manufacturer shown in list,Done,AI Project Lead,Medium,60,chkMfrSearch; "aegis" lists Aegis ships with names; verified,Interpretation: DEC-014
 PROJ-006i,PROJ-006,Task,2026-12-26,Ship column border hue green/orange/red (orange = same family),Done,AI Project Lead,Medium,60,shipFeedback orange tier; border CSS; verified,
@@ -32,3 +32,4 @@ PROJ-007b,PROJ-007,Task,2026-12-26,Share URL with puzzle seed for comparable gri
 PROJ-007c,PROJ-007,Task,2026-12-26,Difficulty signal (e.g. obscure-target warning),Proposed,AI Project Lead,Low,60,Players informed of target obscurity,Peer-review suggestion; needs user approval
 PROJ-007d,PROJ-007,Task,2026-12-26,Danish wording review by native speaker,Proposed,User,Low,30,DA strings reviewed,User task flagged in WR-001
 PROJ-007e,PROJ-007,Task,2026-12-26,Accessibility: aria roles for suggestions/board,Proposed,AI Project Lead,Low,60,Screen-reader pass,Peer-review suggestion; needs user approval
+PROJ-006l,PROJ-006,Task,2026-12-26,Remaining unsourceable data gaps (3 images / 6 costs / 11 release years),Proposed,Data sub-agent,Low,60,Documented in data/fetch-report.json; needs manual sourcing or acceptance,Truly unsourceable from Wiki API; see fetch-report lists

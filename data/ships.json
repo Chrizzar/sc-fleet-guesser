@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-26T14:44:22.893Z",
+ "generated": "2026-12-26T16:05:05.239Z",
  "source": "api.star-citizen.wiki",
  "count": 273,
  "entries": [
@@ -222,7 +222,7 @@
     "Expedition"
    ],
    "lengthM": 91.5,
-   "costUSD": null,
+   "costUSD": 435,
    "cargoSCU": 44,
    "crewMin": 5,
    "crewMax": 5,
@@ -360,13 +360,13 @@
     "Heavy Bomber"
    ],
    "lengthM": 94,
-   "costUSD": null,
+   "costUSD": 750,
    "cargoSCU": 216,
    "crewMin": 8,
    "crewMax": 8,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/crus-starlifter-a2-collector-military.jpg",
    "logo": "logos/crusader-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -429,13 +429,13 @@
     "Medical"
    ],
    "lengthM": 73,
-   "costUSD": null,
+   "costUSD": 260,
    "cargoSCU": 32,
    "crewMin": 2,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-apollo-triage-collector-stealth.png",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -475,7 +475,7 @@
     "Heavy Fighter"
    ],
    "lengthM": 30,
-   "costUSD": null,
+   "costUSD": 250,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
@@ -521,13 +521,13 @@
     "Heavy Fighter"
    ],
    "lengthM": 30,
-   "costUSD": null,
+   "costUSD": 250,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/crus-starfighter-ion-collector-stealth.jpg",
    "logo": "logos/crusader-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -590,13 +590,13 @@
     "Dropship"
    ],
    "lengthM": 48,
-   "costUSD": null,
+   "costUSD": 350,
    "cargoSCU": 180,
    "crewMin": 2,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/anvl-asgard-collector-military.jpg",
    "logo": "logos/anvil-aerospace.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -877,7 +877,7 @@
    "unreleased": false,
    "releaseYear": 2026,
    "image": "images/ships/glsn-basher.jpg",
-   "logo": null,
+   "logo": "logos/grey-s-market.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Basher"
@@ -962,13 +962,13 @@
     "Light Freight"
    ],
    "lengthM": 47.5,
-   "costUSD": null,
+   "costUSD": 125,
    "cargoSCU": 64,
    "crewMin": 2,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/crus-spirit-c1-civilian.png",
    "logo": "logos/crusader-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -1152,7 +1152,7 @@
    "crewMin": 4,
    "crewMax": 4,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2012,
    "image": "images/ships/drak-caterpillar-pirate.png",
    "logo": "logos/drake-interplanetary.svg",
    "source": {
@@ -1193,13 +1193,13 @@
     "Generalist"
    ],
    "lengthM": 26.5,
-   "costUSD": null,
+   "costUSD": 150,
    "cargoSCU": 12,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/drak-clipper-collector-military.jpg",
    "logo": "logos/drake-interplanetary.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -1292,7 +1292,7 @@
    "crewMin": 4,
    "crewMax": 5,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2014,
    "image": "images/ships/rsi-constellation-phoenix-gs.jpg",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
@@ -1315,7 +1315,7 @@
    "crewMin": 4,
    "crewMax": 5,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2014,
    "image": "images/ships/rsi-constellation-taurus-gs.jpg",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
@@ -1333,13 +1333,13 @@
     "Medium Freight"
    ],
    "lengthM": 69,
-   "costUSD": null,
+   "costUSD": 200,
    "cargoSCU": 174,
    "crewMin": 4,
    "crewMax": 5,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-constellation-taurus-gs-military.jpg",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -1404,13 +1404,13 @@
     "Expedition"
    ],
    "lengthM": 53,
-   "costUSD": null,
+   "costUSD": 250,
    "cargoSCU": 72,
    "crewMin": 4,
    "crewMax": 4,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/drak-corsair-exec-stealthindustrial.png",
    "logo": "logos/drake-interplanetary.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -1475,13 +1475,13 @@
     "Light Freight / Medium Fighter"
    ],
    "lengthM": 37.5,
-   "costUSD": null,
+   "costUSD": 110,
    "cargoSCU": 46,
    "crewMin": 3,
    "crewMax": 3,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/drak-cutlass-black-exec-stealth.png",
    "logo": "logos/drake-interplanetary.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -1645,7 +1645,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/tmbl-cyclone.jpg",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Cyclone"
@@ -1668,7 +1668,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/tmbl-cyclone-aa.jpg",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Cyclone_AA"
@@ -1691,7 +1691,7 @@
    "unreleased": false,
    "releaseYear": 2021,
    "image": "images/ships/tmbl-cyclone-mt.jpg",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Cyclone_MT"
@@ -1714,7 +1714,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/tmbl-cyclone-rc.png",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Cyclone_RC"
@@ -1737,7 +1737,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/tmbl-cyclone-rn.jpg",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Cyclone_RN"
@@ -1760,7 +1760,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/tmbl-cyclone-tr.png",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Cyclone_TR"
@@ -1783,7 +1783,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/banu-defender.jpg",
-   "logo": null,
+   "logo": "logos/banu-souli.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Defender"
@@ -1822,7 +1822,7 @@
     "Racing"
    ],
    "lengthM": 7,
-   "costUSD": null,
+   "costUSD": 40,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 2,
@@ -1937,7 +1937,7 @@
     "Medium Fighter"
    ],
    "lengthM": 22.5,
-   "costUSD": null,
+   "costUSD": 175,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
@@ -2190,12 +2190,12 @@
     "Heavy Fighter"
    ],
    "lengthM": 26,
-   "costUSD": null,
+   "costUSD": 300,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2023,
    "image": "images/ships/anvl-lightning-f8.png",
    "logo": "logos/anvil-aerospace.svg",
    "source": {
@@ -2213,7 +2213,7 @@
     "Heavy Fighter"
    ],
    "lengthM": 26,
-   "costUSD": null,
+   "costUSD": 300,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
@@ -2236,13 +2236,13 @@
     "Heavy Fighter"
    ],
    "lengthM": 26,
-   "costUSD": null,
+   "costUSD": 300,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/anvl-lightning-f8c-exec-military.png",
    "logo": "logos/anvil-aerospace.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -2259,13 +2259,13 @@
     "Heavy Fighter"
    ],
    "lengthM": 26,
-   "costUSD": null,
+   "costUSD": 300,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/anvl-lightning-f8c-collector-stealth.png",
    "logo": "logos/anvil-aerospace.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -2282,7 +2282,7 @@
     "Heavy Fighter"
    ],
    "lengthM": 26,
-   "costUSD": null,
+   "costUSD": 300,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
@@ -2379,7 +2379,7 @@
    "crewMin": 6,
    "crewMax": 6,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2022,
    "image": "images/ships/rsi-galaxy-temp-medical.webp",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
@@ -2537,7 +2537,7 @@
     "Starter / Light Mining"
    ],
    "lengthM": 15.5,
-   "costUSD": null,
+   "costUSD": 60,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
@@ -2583,13 +2583,13 @@
     "Starter / Light Mining"
    ],
    "lengthM": 15.5,
-   "costUSD": null,
+   "costUSD": 60,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/drak-golem-collector-indust.png",
    "logo": "logos/drake-interplanetary.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -2652,13 +2652,13 @@
     "Heavy Fighter"
    ],
    "lengthM": 26,
-   "costUSD": null,
+   "costUSD": 290,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/mrai-guardian-mx-collector-military.png",
    "logo": "logos/mirai.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -2698,13 +2698,13 @@
     "Interdiction"
    ],
    "lengthM": 24.3,
-   "costUSD": null,
+   "costUSD": 260,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/mrai-guardian-qi-collector-indust.jpg",
    "logo": "logos/mirai.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -2721,13 +2721,13 @@
     "Heavy Fighter"
    ],
    "lengthM": 24.3,
-   "costUSD": null,
+   "costUSD": 250,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/mrai-guardian-military.jpg",
    "logo": "logos/mirai.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -2953,13 +2953,13 @@
     "Medium Fighter"
    ],
    "lengthM": 22.5,
-   "costUSD": null,
+   "costUSD": 175,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/anvl-hornet-f7a-mk2-exec-military.jpg",
    "logo": "logos/anvil-aerospace.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3091,13 +3091,13 @@
     "Frigate"
    ],
    "lengthM": 243,
-   "costUSD": null,
+   "costUSD": 1900,
    "cargoSCU": 1374,
    "crewMin": 28,
    "crewMax": 22,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/aegs-idris-p-collector-military.jpg",
    "logo": "logos/aegis-dynamics.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3139,13 +3139,13 @@
     "Starter / Light Freight"
    ],
    "lengthM": 23.07,
-   "costUSD": null,
+   "costUSD": 65,
    "cargoSCU": 8,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/crus-intrepid-collector-indust.jpg",
    "logo": "logos/crusader-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3277,13 +3277,13 @@
     "Light Fighter"
    ],
    "lengthM": 21.5,
-   "costUSD": null,
+   "costUSD": 100,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/krig-l21-wolf-collector-stealth.png",
    "logo": "logos/kruger-intergalactic.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3300,13 +3300,13 @@
     "Light Fighter"
    ],
    "lengthM": 21.5,
-   "costUSD": null,
+   "costUSD": 100,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/krig-l21-wolf-collector-military.png",
    "logo": "logos/kruger-intergalactic.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3346,13 +3346,13 @@
     "Light Fighter"
    ],
    "lengthM": 21.5,
-   "costUSD": null,
+   "costUSD": 120,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/krig-l22-alphawolf-collector-military.jpg",
    "logo": "logos/kruger-intergalactic.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3537,7 +3537,7 @@
    "unreleased": true,
    "releaseYear": null,
    "image": "images/ships/vncl-mauler.webp",
-   "logo": null,
+   "logo": "logos/vanduul-clans.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Mauler"
@@ -3622,13 +3622,13 @@
     "Medium Fighter"
    ],
    "lengthM": 30,
-   "costUSD": null,
+   "costUSD": 260,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-meteor-collector-military.jpg",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3645,13 +3645,13 @@
     "Medium Fighter"
    ],
    "lengthM": 30,
-   "costUSD": null,
+   "costUSD": 260,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-meteor-collector-stealth.jpg",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -3675,7 +3675,7 @@
    "unreleased": false,
    "releaseYear": 2025,
    "image": "images/ships/misc-fortune.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Fortune"
@@ -3691,14 +3691,14 @@
     "Light Salvage"
    ],
    "lengthM": 26.5,
-   "costUSD": null,
+   "costUSD": 175,
    "cargoSCU": 16,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
-   "logo": null,
+   "image": "images/ships/misc-fortune-collector-industrial.jpg",
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -3721,7 +3721,7 @@
    "unreleased": false,
    "releaseYear": 2012,
    "image": "images/ships/misc-freelancer.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Freelancer"
@@ -3744,7 +3744,7 @@
    "unreleased": false,
    "releaseYear": 2014,
    "image": "images/ships/misc-freelancer-dur.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Freelancer_DUR"
@@ -3767,7 +3767,7 @@
    "unreleased": false,
    "releaseYear": 2014,
    "image": "images/ships/misc-freelancer-max.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Freelancer_MAX"
@@ -3790,7 +3790,7 @@
    "unreleased": false,
    "releaseYear": 2014,
    "image": "images/ships/misc-freelancer-mis.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Freelancer_MIS"
@@ -3813,7 +3813,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-hull-a.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Hull_A"
@@ -3836,7 +3836,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-hull-b.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Hull_B"
@@ -3859,7 +3859,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-hull-c.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Hull_C"
@@ -3882,7 +3882,7 @@
    "unreleased": false,
    "releaseYear": 2016,
    "image": "images/ships/misc-prospector.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Prospector"
@@ -3898,14 +3898,14 @@
     "Light Mining"
    ],
    "lengthM": 26.5,
-   "costUSD": null,
+   "costUSD": 175,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
-   "logo": null,
+   "image": "images/ships/misc-prospector-btala.jpg",
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -3921,14 +3921,14 @@
     "Light Mining"
    ],
    "lengthM": 26.5,
-   "costUSD": null,
+   "costUSD": 175,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
-   "logo": null,
+   "image": "images/ships/misc-prospector-collector-indust.jpg",
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -3953,7 +3953,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-reliant.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Reliant_Kore"
@@ -3976,7 +3976,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-reliant-mako.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Reliant_Mako"
@@ -3999,7 +3999,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-reliant-sen.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Reliant_Sen"
@@ -4022,7 +4022,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-reliant-tana.jpg",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Reliant_Tana"
@@ -4045,7 +4045,7 @@
    "unreleased": false,
    "releaseYear": 2012,
    "image": "images/ships/misc-starfarer.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Starfarer"
@@ -4068,7 +4068,7 @@
    "unreleased": false,
    "releaseYear": 2015,
    "image": "images/ships/misc-starfarer-gemini.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Starfarer_Gemini"
@@ -4091,7 +4091,7 @@
    "unreleased": false,
    "releaseYear": 2024,
    "image": "images/ships/misc-starlancer-max.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Starlancer_MAX"
@@ -4107,14 +4107,14 @@
     "Medium Freight"
    ],
    "lengthM": 90,
-   "costUSD": null,
+   "costUSD": 250,
    "cargoSCU": 224,
    "crewMin": 4,
    "crewMax": 4,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
-   "logo": null,
+   "image": "images/ships/misc-starlancer-max-collector-indust.png",
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -4137,7 +4137,7 @@
    "unreleased": false,
    "releaseYear": 2024,
    "image": "images/ships/misc-starlancer-tac.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Starlancer_TAC"
@@ -4153,14 +4153,14 @@
     "Gunship"
    ],
    "lengthM": 90,
-   "costUSD": null,
+   "costUSD": 375,
    "cargoSCU": 96,
    "crewMin": 8,
    "crewMax": 6,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
-   "logo": null,
+   "image": "images/ships/misc-starlancer-tac-collector-military.png",
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -4183,7 +4183,7 @@
    "unreleased": false,
    "releaseYear": 2026,
    "image": "images/ships/misc-starlite.png",
-   "logo": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Starlite"
@@ -4222,13 +4222,13 @@
     "Medium Mining"
    ],
    "lengthM": 45,
-   "costUSD": null,
+   "costUSD": 315,
    "cargoSCU": 32,
    "crewMin": 4,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/argo-mole-btala.jpg",
    "logo": "logos/argo-astronautics.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -4558,7 +4558,7 @@
    "unreleased": false,
    "releaseYear": 2017,
    "image": "images/ships/tmbl-nova.png",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Nova"
@@ -4620,13 +4620,13 @@
     "Racing"
    ],
    "lengthM": 5.15,
-   "costUSD": null,
+   "costUSD": 45,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/xian-nox-collector-mod.png",
    "logo": "logos/aopoa.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -4850,13 +4850,13 @@
     "Light Freight"
    ],
    "lengthM": 34,
-   "costUSD": null,
+   "costUSD": 300,
    "cargoSCU": 32,
    "crewMin": 2,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/espr-prowler-utility-collector-indust.png",
    "logo": "logos/esperia.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -4873,7 +4873,7 @@
     "Passenger"
    ],
    "lengthM": 3.5,
-   "costUSD": null,
+   "costUSD": 7,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 2,
@@ -4965,13 +4965,13 @@
     "Medium Freight"
    ],
    "lengthM": 39.5,
-   "costUSD": null,
+   "costUSD": 190,
    "cargoSCU": 192,
    "crewMin": 2,
    "crewMax": 3,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/argo-raft-collector-indust.jpg",
    "logo": "logos/argo-astronautics.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -5108,7 +5108,7 @@
    "crewMin": 5,
    "crewMax": 12,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2014,
    "image": "images/ships/aegs-reclaimer-showdown.png",
    "logo": "logos/aegis-dynamics.svg",
    "source": {
@@ -5311,13 +5311,13 @@
     "Stealth Fighter"
    ],
    "lengthM": 24.5,
-   "costUSD": null,
+   "costUSD": 185,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/aegs-sabre-firebird-collector-milt.jpg",
    "logo": "logos/aegis-dynamics.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -5357,13 +5357,13 @@
     "Racing"
    ],
    "lengthM": 24.5,
-   "costUSD": null,
+   "costUSD": 185,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/aegs-sabre-peregrine-collector-competition.jpg",
    "logo": "logos/aegis-dynamics.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -5520,13 +5520,13 @@
     "Heavy Fighter"
    ],
    "lengthM": 32,
-   "costUSD": null,
+   "costUSD": 240,
    "cargoSCU": 0,
    "crewMin": 2,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-scorpius-stealth.png",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -5550,7 +5550,7 @@
    "unreleased": false,
    "releaseYear": 2025,
    "image": "images/ships/glsn-shiv.jpg",
-   "logo": null,
+   "logo": "logos/grey-s-market.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Shiv"
@@ -5642,7 +5642,7 @@
    "unreleased": false,
    "releaseYear": 2023,
    "image": "images/ships/tmbl-storm.jpg",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Storm"
@@ -5665,7 +5665,7 @@
    "unreleased": false,
    "releaseYear": 2023,
    "image": "images/ships/tmbl-storm-aa.jpg",
-   "logo": null,
+   "logo": "logos/tumbril-land-systems.svg",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Storm_AA"
@@ -5729,13 +5729,13 @@
     "Starter / Pathfinder"
    ],
    "lengthM": 28,
-   "costUSD": null,
+   "costUSD": 70,
    "cargoSCU": 6,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/gama-syulen-exec-military.png",
    "logo": "logos/gatac-manufacture.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -5844,13 +5844,13 @@
     "Medical"
    ],
    "lengthM": 20,
-   "costUSD": null,
+   "costUSD": 220,
    "cargoSCU": 0,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/anvl-terrapin-medic-collector-medic.png",
    "logo": "logos/anvil-aerospace.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -5982,13 +5982,13 @@
     "Medical"
    ],
    "lengthM": 8.75,
-   "costUSD": null,
+   "costUSD": 60,
    "cargoSCU": 0,
    "crewMin": 2,
    "crewMax": 2,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-ursa-medivac-stealth.jpg",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
@@ -6267,7 +6267,7 @@
    "crewMin": 3,
    "crewMax": 9,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2023,
    "image": "images/ships/rsi-zeus-cl-collector-indust.png",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
@@ -6308,13 +6308,13 @@
     "Expedition"
    ],
    "lengthM": 46,
-   "costUSD": null,
+   "costUSD": 175,
    "cargoSCU": 32,
    "crewMin": 3,
    "crewMax": 9,
    "unreleased": true,
    "releaseYear": null,
-   "image": null,
+   "image": "images/ships/rsi-zeus-es-collector-indust.png",
    "logo": "logos/roberts-space-industries.svg",
    "source": {
     "api": "api.star-citizen.wiki",
