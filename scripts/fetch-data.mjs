@@ -69,6 +69,53 @@ function deriveReleaseYear(rec) {
   return yearFromDate(en(cur.sale_date)) ?? yearFromDate(en(cur.concept_date)) ?? yearFromVersion(en(cur.added_in_version));
 }
 
+// ---- 2a2. Release-year patch table (WR-004, researched 2026-12-26) ----
+// Flight-ready / in-game ships whose wiki API record lacks added_in_version /
+// sale / concept dates, so they would otherwise stay "Unreleased". Every year
+// below was researched from starcitizen.tools (ship-page infobox "addedinversion"
+// + development timelines citing official patch notes) and the wiki's dated
+// historical pages ("July 24" / "July 31"). Nothing here is guessed: ships not
+// covered by this table (or the Wikelo rule below) keep null and are reported.
+const RELEASE_YEAR_PATCH = {
+  // Alpha 1.1.5 went live 2015-07-24 (starcitizen.tools "July 24" page;
+  // comm-link "Star Citizen 1.1.5 now live!"; wiki API added_in_version "Alpha 1.1.5").
+  "Vanduul Scythe": 2015,
+  // Patch V0.8.5 released 2014-07-31, adding the Vanduul Glaive to the
+  // "Vanduul Swarm" mode of Arena Commander (starcitizen.tools "July 31" page;
+  // wiki API added_in_version "Patch V0.8.5").
+  "Glaive": 2014,
+  // starcitizen.tools Dragonfly / Dragonfly Yellowjacket infobox:
+  // addedinversion = Alpha 3.0.0; Alpha 3.0 released 2017-11-23.
+  "Dragonfly": 2017,
+  "Dragonfly Yellowjacket": 2017,
+  // Flight ready in Alpha 3.1.0 on 2018-03-31 (3.1.0 patch notes, via
+  // starcitizen.tools Nox / Nox Kue pages).
+  "Nox": 2018,
+  "Nox Kue": 2018,
+  // Concept sale + flight ready in Alpha 3.23.0 on 2024-05-10
+  // (starcitizen.tools Pulse / Pulse LX pages).
+  "Pulse": 2024,
+  "Pulse LX": 2024,
+  // Became flight ready in Alpha 3.22.0 on 2023-12-14 (3.22.0 patch notes,
+  // via starcitizen.tools X1 / X1 Force / X1 Velocity pages).
+  "X1": 2023,
+  "X1 Force": 2023,
+  "X1 Velocity": 2023,
+};
+
+// Wikelo special ships are in-game contract rewards ("only available in-game as
+// a reward", per starcitizen.tools). Wikelo + his collection contracts were
+// implemented in Alpha 4.1.0 (2025-03-27, starcitizen.tools Wikelo page), so
+// that is the earliest year any Wikelo build could exist. The only later-dated
+// Wikelo ship is documented in the same timeline: the "Red Fight" ship
+// (Apollo Triage) arrived in Alpha 4.7.1 (2026-04-11). Later patches (4.2–4.6)
+// added recipes/items without naming ships; per-ship dates there are unknown,
+// so all other Wikelo builds use the 4.1.0 introduction year.
+function wikeloSpecialYear(name) {
+  if (norm2(name) === norm2("Apollo Triage Wikelo Sneak Special")) return 2026;
+  return 2025;
+}
+
 // ---- 2b. Cost derivation ----
 // USD-only chain (UI renders `$<costUSD>`): msrp → curated original pledge price →
 // warbond price → pledge-store SKU whose title matches this ship.
@@ -83,6 +130,39 @@ function deriveCost(rec) {
     .filter((s) => typeof s?.price === "number" && nm && norm2(s.title ?? "").startsWith(nm))
     .sort((a, b) => Number(b.available ?? false) - Number(a.available ?? false) || a.price - b.price)[0];
   return sku?.price ?? null;
+}
+
+// ---- 2b2. Special-edition flag (WR-004) ----
+// true when the ship is not buyable with real money / not standard store stock:
+// Wikelo builds, PYAM Exec event editions, convention/BIS editions, etc.
+const SPECIAL_MARKERS = [
+  "wikelo", "teach", "pyam", "best in show", "citizencon",
+  "alliance", "sneak", "work", "savior", "speedy", "2949",
+];
+// Exact giveaway/reward-only ships (not standard store stock) -> special.
+// Sabre Raven: AMD promo giveaway; Sabre Raven EX: event upgrade for Raven owners;
+// 600i Executive Edition: Concierge reward. Mauler Destroyer stays non-special.
+const SPECIAL_EXACT_NAMES = new Set(["Sabre Raven", "Sabre Raven EX", "600i Executive Edition"]);
+
+function isSpecial(name) {
+  const raw = String(name ?? "");
+  if (SPECIAL_EXACT_NAMES.has(raw.trim())) return true;
+  const n = raw.toLowerCase();
+  return SPECIAL_MARKERS.some((m) => n.includes(m));
+}
+
+// ---- 2b3. aUEC price (WR-004) ----
+// Minimum in-game purchase price across uex_prices.purchase[]. The UI shows aUEC
+// for special ships that have no msrp; this is the number it renders.
+function deriveUexPrice(rec) {
+  const list = rec.uex_prices?.purchase;
+  if (!Array.isArray(list)) return null;
+  let min = null;
+  for (const p of list) {
+    const v = p?.price_buy;
+    if (typeof v === "number" && (min === null || v < min)) min = v;
+  }
+  return min;
 }
 
 // ---- 2c. Base-model fallback for paint/event variants ----
@@ -113,11 +193,19 @@ const en = (v) => (v && typeof v === "object" && !Array.isArray(v) ? (v.en_EN ??
 function mapRecord(rec) {
   const status = String(en(rec.production_status) ?? "");
   const unreleased = status !== "flight-ready";
+  // WR-004 (faithful roles): `role` is the API's single combined string
+  // (e.g. "Starter / Light Freight") — use it verbatim when present. Only fall
+  // back to de-duplicated `foci` when role is missing/empty. (The old role+foci
+  // merge produced duplicates like "Starter / Light Freight / Starter".)
+  const roleVal = String(en(rec.role) ?? "").trim();
   const roles = [];
-  if (rec.role) roles.push(String(en(rec.role)));
-  for (const f of rec.foci ?? []) {
-    const fv = en(f);
-    if (fv && !roles.includes(fv)) roles.push(fv);
+  if (roleVal) {
+    roles.push(roleVal);
+  } else {
+    for (const f of rec.foci ?? []) {
+      const fv = String(en(f) ?? "").trim();
+      if (fv && !roles.includes(fv)) roles.push(fv);
+    }
   }
   const crewMin = rec.crew?.min ?? null;
   const crewMax = rec.crew?.max ?? crewMin;
@@ -130,6 +218,8 @@ function mapRecord(rec) {
     roles,
     lengthM: rec.sizes?.length > 0 ? rec.sizes.length : null,
     costUSD: deriveCost(rec),
+    special: isSpecial(rec.name),
+    uexPrice: deriveUexPrice(rec),
     cargoSCU: typeof rec.cargo_capacity === "number" && rec.cargo_capacity > 0 ? rec.cargo_capacity : 0,
     crewMin,
     crewMax,
@@ -181,7 +271,28 @@ function tokenSetOf(s) {
   return [...new Set(toks)].sort().join("+");
 }
 
-function enrichEntries(inScope, entries) {
+// ---- 3a2. Length-gap secondary source (WR-004) ----
+// FleetYards-derived dataset (has a length for ships the wiki API reports as
+// sizes.length 0, e.g. MOTH / Javelin). Matched by normalized name; the caller
+// retries with the base name (special-edition suffix tokens stripped).
+const FLEETYARDS_URL = "https://raw.githubusercontent.com/meoiswa/rsi-ship-matrix/main/data/ships.json";
+async function fetchLengthIndex() {
+  try {
+    const list = await getJson(FLEETYARDS_URL);
+    const m = new Map();
+    for (const s of Array.isArray(list) ? list : []) {
+      const k = norm2(s.name);
+      if (k && typeof s.length === "number" && s.length > 0 && !m.has(k)) m.set(k, s.length);
+    }
+    process.stdout.write(`  FleetYards length index: ${m.size} ships\n`);
+    return m;
+  } catch (err) {
+    process.stdout.write(`  FleetYards length source unavailable: ${err.message}\n`);
+    return new Map();
+  }
+}
+
+function enrichEntries(inScope, entries, lengthIndex) {
   const byKey = new Map(), byName = new Map(), byTokens = new Map();
   const push = (m, k, r) => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); };
   for (const r of inScope) {
@@ -189,7 +300,7 @@ function enrichEntries(inScope, entries) {
     push(byName, norm2(r.name), r);
     push(byTokens, tokenSetOf(r.name), r);
   }
-  let costFix = 0, yearFix = 0, imgFix = 0;
+  let costFix = 0, yearFix = 0, yearPatch = 0, lenFix = 0, imgFix = 0;
   for (const e of entries) {
     const base = baseNameOf(e.name);
     const candidates = [
@@ -203,11 +314,37 @@ function enrichEntries(inScope, entries) {
         if (v !== null) { e.costUSD = v; costFix++; break; }
       }
     }
+    // WR-004: fill missing lengths from other raw records with the same
+    // shipmatrix_name / base model, then from the FleetYards index (exact name,
+    // then base name after stripping special-edition suffix tokens).
+    if (e.lengthM === null) {
+      for (const c of candidates) {
+        if (c.sizes?.length > 0) { e.lengthM = c.sizes.length; lenFix++; break; }
+      }
+      if (e.lengthM === null) {
+        const fyExact = lengthIndex.get(norm2(e.name));
+        const fyBase = base ? lengthIndex.get(norm2(base)) : undefined;
+        const fy = fyExact ?? fyBase;
+        if (typeof fy === "number" && fy > 0) { e.lengthM = fy; lenFix++; }
+      }
+    }
     if (!e.unreleased && e.releaseYear === null) {
       for (const c of candidates) {
         if (en(c.production_status) !== "flight-ready") continue;
         const y = deriveReleaseYear(c);
         if (y !== null) { e.releaseYear = y; yearFix++; break; }
+      }
+    }
+    // WR-004: researched patch-table years for in-game-only ships (flight-ready
+    // snubs + Wikelo specials). Ships that are in-game obtainable but whose API
+    // status is merely missing (Wikelo builds) stop counting as "unreleased".
+    if (e.releaseYear === null) {
+      const y = RELEASE_YEAR_PATCH[e.name] ??
+        (e.special && /\bwikelo\b/i.test(e.name) ? wikeloSpecialYear(e.name) : null);
+      if (y !== null) {
+        e.releaseYear = y;
+        yearPatch++;
+        if (e.unreleased) e.unreleased = false;
       }
     }
     const keyUrls = [];
@@ -217,7 +354,7 @@ function enrichEntries(inScope, entries) {
     if (keyUrls.length === 0 && urls.length > 0) imgFix++; // saved by base-model fallback
     e._imgUrls = urls;
   }
-  process.stdout.write(`  enrichment: +${costFix} cost, +${yearFix} releaseYear, +${imgFix} image candidates\n`);
+  process.stdout.write(`  enrichment: +${costFix} cost, +${yearFix} releaseYear (variants), +${yearPatch} releaseYear (patch table), +${lenFix} length, +${imgFix} image candidates\n`);
   return entries;
 }
 
@@ -342,9 +479,11 @@ async function main() {
   let entries = dedupe(inScope);
   process.stdout.write(`After dedupe/filter: ${entries.length}\n`);
 
-  // Fill gaps from same-key variant records and base ship models, then
-  // download thumbnails (trying every candidate URL per entry).
-  entries = enrichEntries(inScope, entries);
+  // Fill gaps from same-key variant records and base ship models (plus the
+  // FleetYards length index for length gaps), then download thumbnails
+  // (trying every candidate URL per entry).
+  const lengthIndex = await fetchLengthIndex();
+  entries = enrichEntries(inScope, entries, lengthIndex);
   entries = await downloadThumbs(entries);
   entries = await fetchLogos(entries);
   for (const e of entries) { delete e._imgUrls; delete e._key; }
@@ -363,7 +502,14 @@ async function main() {
     missingReleaseYear: entries.filter((e) => !e.unreleased && !e.releaseYear).map((e) => e.name),
     missingCost: entries.filter((e) => e.costUSD === null).length,
     missingCostNames: entries.filter((e) => e.costUSD === null).map((e) => e.name),
-    notes: "costUSD is USD-only (msrp / pledge price / matching SKU); uex_prices holds in-game aUEC values and is intentionally not used",
+    // WR-004 additions
+    special: entries.filter((e) => e.special).length,
+    specialNames: entries.filter((e) => e.special).map((e) => e.name),
+    missingLength: entries.filter((e) => e.lengthM === null).length,
+    missingLengthNames: entries.filter((e) => e.lengthM === null).map((e) => e.name),
+    specialUnknownReleaseYear: entries.filter((e) => e.special && e.releaseYear === null).map((e) => e.name),
+    entriesWithUexPrice: entries.filter((e) => typeof e.uexPrice === "number").length,
+    notes: "costUSD is USD-only (msrp / pledge price / matching SKU); uexPrice is the minimum in-game aUEC purchase price (UI shows aUEC for special ships without msrp); special = not buyable with real money / not standard store stock; release years for in-game-only ships come from the researched RELEASE_YEAR_PATCH table in fetch-data.mjs",
   };
   await writeFile(path.join(DATA_DIR, "fetch-report.json"), JSON.stringify(report, null, 2));
   process.stdout.write(`Wrote data/ships.json (${entries.length} entries) and data/fetch-report.json\n`);
