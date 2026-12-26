@@ -280,7 +280,13 @@ td.role-cell .chip {
 }
 
 /* Ship column: coloured hue around the border (green/orange/red) */
-table.board td.ship-cell { border: 3px solid transparent; }
+table.board td.ship-cell {
+  border: 3px solid transparent;
+  /* Full ship visible (letterboxed), clipped to the cell (user feedback 2026-12-26) */
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
 table.board td.ship-cell.green { border-color: var(--green); }
 table.board td.ship-cell.orange { border-color: var(--orange); }
 table.board td.ship-cell.red { border-color: var(--red); }
