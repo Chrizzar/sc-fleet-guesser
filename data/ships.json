@@ -1,7 +1,7 @@
 {
- "generated": "2026-12-26T20:05:33.901Z",
+ "generated": "2026-12-26T23:27:01.325Z",
  "source": "api.star-citizen.wiki",
- "count": 273,
+ "count": 298,
  "entries": [
   {
    "id": "orig-100i",
@@ -10,7 +10,9 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
-    "Starter / Pathfinder"
+    "Exploration",
+    "Starter",
+    "Pathfinder"
    ],
    "lengthM": 19,
    "costUSD": 50,
@@ -35,6 +37,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 19,
@@ -60,6 +63,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 19,
@@ -85,6 +89,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Luxury Touring"
    ],
    "lengthM": 27,
@@ -110,6 +115,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 27,
@@ -135,6 +141,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Combat",
     "Interceptor"
    ],
    "lengthM": 27.5,
@@ -160,6 +167,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 27,
@@ -185,6 +193,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 56,
@@ -210,6 +219,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 91.5,
@@ -235,6 +245,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 91.5,
@@ -260,6 +271,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Luxury Touring"
    ],
    "lengthM": 91.5,
@@ -285,6 +297,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Touring"
    ],
    "lengthM": 14,
@@ -310,6 +323,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Luxury Touring"
    ],
    "lengthM": 210,
@@ -335,6 +349,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Bomber"
    ],
    "lengthM": 47.5,
@@ -360,6 +375,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Heavy Bomber"
    ],
    "lengthM": 94,
@@ -385,6 +401,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Heavy Bomber"
    ],
    "lengthM": 94,
@@ -410,6 +427,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 73,
@@ -435,6 +453,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 73,
@@ -460,6 +479,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 73,
@@ -485,6 +505,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 30,
@@ -510,6 +531,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 30,
@@ -535,6 +557,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 30,
@@ -560,6 +583,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 30,
@@ -579,12 +603,40 @@
    }
   },
   {
+   "id": "arrastra",
+   "name": "Arrastra",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Industrial",
+    "Mining",
+    "Refining"
+   ],
+   "lengthM": 124,
+   "costUSD": 575,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 576,
+   "crewMin": 2,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Arrastra"
+   }
+  },
+  {
    "id": "anvl-arrow",
    "name": "Arrow",
    "type": "ship",
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 17.25,
@@ -610,6 +662,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Dropship"
    ],
    "lengthM": 48,
@@ -635,6 +688,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Dropship"
    ],
    "lengthM": 48,
@@ -660,6 +714,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 19,
@@ -685,7 +740,9 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
-    "Starter / Pathfinder"
+    "Multi-Role",
+    "Starter",
+    "Pathfinder"
    ],
    "lengthM": 19,
    "costUSD": 20,
@@ -710,6 +767,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 19,
@@ -735,6 +793,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 19,
@@ -760,6 +819,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 19,
@@ -785,6 +845,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 19,
@@ -810,7 +871,9 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
-    "Starter / Light Fighter"
+    "Multi-Role",
+    "Starter",
+    "Light Fighter"
    ],
    "lengthM": 27.7,
    "costUSD": 45,
@@ -835,6 +898,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Interceptor"
    ],
    "lengthM": 20,
@@ -860,6 +924,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 20,
@@ -885,6 +950,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 20,
@@ -910,6 +976,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Interdiction"
    ],
    "lengthM": 20,
@@ -935,6 +1002,7 @@
    "manufacturer": "Grey's Market",
    "manufacturerCode": "GLSN",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 13.7,
@@ -960,6 +1028,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 20.5,
@@ -985,6 +1054,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 16.75,
@@ -1010,6 +1080,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 47.5,
@@ -1035,6 +1106,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 47.5,
@@ -1060,6 +1132,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 94,
@@ -1085,6 +1158,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 16,
@@ -1110,6 +1184,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 16,
@@ -1135,6 +1210,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 16,
@@ -1160,6 +1236,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 126,
@@ -1185,6 +1262,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 126,
@@ -1210,6 +1288,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 111.5,
@@ -1235,6 +1314,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 111.5,
@@ -1260,6 +1340,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Exploration",
     "Generalist"
    ],
    "lengthM": 26.5,
@@ -1285,6 +1366,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Exploration",
     "Generalist"
    ],
    "lengthM": 26.5,
@@ -1335,7 +1417,9 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
-    "Medium Freight / Gun Ship"
+    "Multi-Role",
+    "Medium Freight",
+    "Gun Ship"
    ],
    "lengthM": 62,
    "costUSD": 240,
@@ -1360,6 +1444,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 62,
@@ -1385,6 +1470,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Luxury Touring"
    ],
    "lengthM": 62,
@@ -1410,6 +1496,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 69,
@@ -1435,6 +1522,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 69,
@@ -1460,7 +1548,9 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
-    "Medium Freight / Gun Ship"
+    "Multi-Role",
+    "Medium Freight",
+    "Gun Ship"
    ],
    "lengthM": 82.5,
    "costUSD": 300,
@@ -1485,6 +1575,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 53,
@@ -1510,6 +1601,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 53,
@@ -1529,12 +1621,38 @@
    }
   },
   {
+   "id": "crucible",
+   "name": "Crucible",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Support"
+   ],
+   "lengthM": 90,
+   "costUSD": 350,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 230,
+   "crewMin": 3,
+   "crewMax": 8,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Crucible"
+   }
+  },
+  {
    "id": "argo-csv-cargo",
    "name": "CSV-SM",
    "type": "vehicle",
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 8.75,
@@ -1560,7 +1678,9 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
-    "Light Freight / Medium Fighter"
+    "Multi-Role",
+    "Light Freight",
+    "Medium Fighter"
    ],
    "lengthM": 37.5,
    "costUSD": 110,
@@ -1585,7 +1705,9 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
-    "Light Freight / Medium Fighter"
+    "Multi-Role",
+    "Light Freight",
+    "Medium Fighter"
    ],
    "lengthM": 37.5,
    "costUSD": 110,
@@ -1610,6 +1732,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Combat",
     "Interdiction"
    ],
    "lengthM": 37.5,
@@ -1635,6 +1758,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 37.5,
@@ -1660,6 +1784,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Combat",
     "Dropship"
    ],
    "lengthM": 37.5,
@@ -1685,7 +1810,9 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
-    "Starter / Pathfinder"
+    "Exploration",
+    "Starter",
+    "Pathfinder"
    ],
    "lengthM": 20,
    "costUSD": 45,
@@ -1710,6 +1837,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 20,
@@ -1735,6 +1863,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 20,
@@ -1760,6 +1889,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Passenger"
    ],
    "lengthM": 8.75,
@@ -1785,6 +1915,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Anti-Air"
    ],
    "lengthM": 8.75,
@@ -1810,6 +1941,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Anti-Air"
    ],
    "lengthM": 8.75,
@@ -1835,6 +1967,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 8.75,
@@ -1860,6 +1993,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 8.75,
@@ -1885,6 +2019,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Anti-Vehicle"
    ],
    "lengthM": 8.75,
@@ -1910,6 +2045,7 @@
    "manufacturer": "Banu Souli",
    "manufacturerCode": "BANU",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 24.5,
@@ -1935,6 +2071,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 7,
@@ -1960,6 +2097,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 7,
@@ -1985,6 +2123,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 7,
@@ -2004,12 +2143,39 @@
    }
   },
   {
+   "id": "e1-spirit",
+   "name": "E1 Spirit",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Transport",
+    "Passenger"
+   ],
+   "lengthM": 46.5,
+   "costUSD": 150,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/E1_Spirit"
+   }
+  },
+  {
    "id": "aegs-eclipse",
    "name": "Eclipse",
    "type": "ship",
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Stealth Bomber"
    ],
    "lengthM": 24.5,
@@ -2029,12 +2195,63 @@
    }
   },
   {
+   "id": "endeavor",
+   "name": "Endeavor",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Industrial"
+   ],
+   "lengthM": 200,
+   "costUSD": 350,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 500,
+   "crewMin": 3,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Endeavor"
+   }
+  },
+  {
+   "id": "expanse",
+   "name": "Expanse",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Industrial"
+   ],
+   "lengthM": 35.5,
+   "costUSD": 150,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 64,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Expanse"
+   }
+  },
+  {
    "id": "anvl-hornet-f7-mk2-collector-mod",
    "name": "F7 Hornet Mk Wikelo",
    "type": "ship",
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 24,
@@ -2060,6 +2277,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 28.25,
@@ -2085,6 +2303,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 22.5,
@@ -2110,6 +2329,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 28.25,
@@ -2135,6 +2355,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 22.5,
@@ -2160,6 +2381,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 28.25,
@@ -2185,6 +2407,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 28.25,
@@ -2210,6 +2433,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 28.25,
@@ -2235,6 +2459,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 24,
@@ -2260,6 +2485,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 28.25,
@@ -2285,6 +2511,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Pathfinder"
    ],
    "lengthM": 22.5,
@@ -2310,6 +2537,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 28.25,
@@ -2335,6 +2563,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 22.5,
@@ -2360,6 +2589,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2385,6 +2615,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2410,6 +2641,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2435,6 +2667,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2460,6 +2693,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2485,6 +2719,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Snub Fighter"
    ],
    "lengthM": 7,
@@ -2510,6 +2745,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 7,
@@ -2535,6 +2771,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Snub Fighter"
    ],
    "lengthM": 7,
@@ -2554,12 +2791,88 @@
    }
   },
   {
+   "id": "g12",
+   "name": "G12",
+   "type": "vehicle",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Ground"
+   ],
+   "lengthM": 7.25,
+   "costUSD": 60,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 2,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/G12"
+   }
+  },
+  {
+   "id": "g12a",
+   "name": "G12a",
+   "type": "vehicle",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Ground"
+   ],
+   "lengthM": 7.25,
+   "costUSD": 65,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/G12a"
+   }
+  },
+  {
+   "id": "g12r",
+   "name": "G12r",
+   "type": "vehicle",
+   "manufacturer": "Origin Jumpworks",
+   "manufacturerCode": "ORIG",
+   "roles": [
+    "Competition"
+   ],
+   "lengthM": 7.25,
+   "costUSD": 60,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/origin-jumpworks.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/G12r"
+   }
+  },
+  {
    "id": "rsi-galaxy-temp-medical",
    "name": "Galaxy",
    "type": "ship",
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Multi-Role",
     "Modular"
    ],
    "lengthM": 110,
@@ -2579,12 +2892,39 @@
    }
   },
   {
+   "id": "genesis-starliner",
+   "name": "Genesis Starliner",
+   "type": "ship",
+   "manufacturer": "Crusader Industries",
+   "manufacturerCode": "CRUS",
+   "roles": [
+    "Transport",
+    "Passenger"
+   ],
+   "lengthM": 85,
+   "costUSD": 400,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 300,
+   "crewMin": 2,
+   "crewMax": 8,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/crusader-industries.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Genesis_Starliner"
+   }
+  },
+  {
    "id": "anvl-gladiator",
    "name": "Gladiator",
    "type": "ship",
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Bomber"
    ],
    "lengthM": 22.75,
@@ -2610,6 +2950,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21,
@@ -2635,6 +2976,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21,
@@ -2660,6 +3002,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21,
@@ -2685,6 +3028,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 33,
@@ -2710,7 +3054,9 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
-    "Starter / Light Mining"
+    "Industrial",
+    "Starter",
+    "Light Mining"
    ],
    "lengthM": 15.5,
    "costUSD": 60,
@@ -2735,7 +3081,9 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
-    "Starter / Light Mining"
+    "Industrial",
+    "Starter",
+    "Light Mining"
    ],
    "lengthM": 15.5,
    "costUSD": 60,
@@ -2760,6 +3108,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Industrial",
     "Light Freight"
    ],
    "lengthM": 15.5,
@@ -2785,7 +3134,9 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
-    "Starter / Light Mining"
+    "Industrial",
+    "Starter",
+    "Light Mining"
    ],
    "lengthM": 15.5,
    "costUSD": 60,
@@ -2810,6 +3161,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 24.3,
@@ -2835,6 +3187,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2860,6 +3213,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 26,
@@ -2885,6 +3239,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Interdiction"
    ],
    "lengthM": 24.3,
@@ -2910,6 +3265,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Interdiction"
    ],
    "lengthM": 24.3,
@@ -2935,6 +3291,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 24.3,
@@ -2960,6 +3317,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Heavy Gunship"
    ],
    "lengthM": 120,
@@ -2985,6 +3343,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 23,
@@ -3010,6 +3369,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Transporter",
     "Medium Data"
    ],
    "lengthM": 24.75,
@@ -3035,6 +3395,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 73,
@@ -3060,6 +3421,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Anti-Air"
    ],
    "lengthM": 17,
@@ -3085,6 +3447,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Anti-Air"
    ],
    "lengthM": 17,
@@ -3110,6 +3473,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Anti-Air"
    ],
    "lengthM": 17,
@@ -3135,6 +3499,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Anti-Air"
    ],
    "lengthM": 17,
@@ -3160,6 +3525,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Passenger"
    ],
    "lengthM": 17,
@@ -3185,6 +3551,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 22.5,
@@ -3210,6 +3577,7 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
+    "Exploration",
     "Passenger"
    ],
    "lengthM": 5.15,
@@ -3229,12 +3597,65 @@
    }
   },
   {
+   "id": "hull-d",
+   "name": "Hull D",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Transport",
+    "Heavy Freight"
+   ],
+   "lengthM": 209,
+   "costUSD": 550,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 6912,
+   "crewMin": 3,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Hull_D"
+   }
+  },
+  {
+   "id": "hull-e",
+   "name": "Hull E",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Transport",
+    "Heavy Freight"
+   ],
+   "lengthM": 372,
+   "costUSD": 750,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 12288,
+   "crewMin": 4,
+   "crewMax": 5,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Hull_E"
+   }
+  },
+  {
    "id": "anvl-hurricane",
    "name": "Hurricane",
    "type": "ship",
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 24,
@@ -3285,6 +3706,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Frigate"
    ],
    "lengthM": 243,
@@ -3310,6 +3732,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Frigate"
    ],
    "lengthM": 243,
@@ -3335,6 +3758,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Frigate"
    ],
    "lengthM": 243,
@@ -3360,7 +3784,8 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
-    "Starter / Light Freight"
+    "Starter",
+    "Light Freight"
    ],
    "lengthM": 23.07,
    "costUSD": 65,
@@ -3385,7 +3810,8 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
-    "Starter / Light Freight"
+    "Starter",
+    "Light Freight"
    ],
    "lengthM": 23.07,
    "costUSD": 65,
@@ -3410,6 +3836,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Transporter",
     "Heavy Freight"
    ],
    "lengthM": 117,
@@ -3435,6 +3862,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Combat",
     "Heavy Dropship"
    ],
    "lengthM": 117,
@@ -3485,6 +3913,7 @@
    "manufacturer": "Aopoa",
    "manufacturerCode": "XNAA",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 32,
@@ -3504,12 +3933,66 @@
    }
   },
   {
+   "id": "kraken",
+   "name": "Kraken",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Industrial",
+    "Carrier"
+   ],
+   "lengthM": 260,
+   "costUSD": 1650,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 3792,
+   "crewMin": null,
+   "crewMax": 10,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Kraken"
+   }
+  },
+  {
+   "id": "kraken-privateer",
+   "name": "Kraken Privateer",
+   "type": "ship",
+   "manufacturer": "Drake Interplanetary",
+   "manufacturerCode": "DRAK",
+   "roles": [
+    "Industrial",
+    "Multi-role",
+    "Light carrier"
+   ],
+   "lengthM": 260,
+   "costUSD": 2000,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 768,
+   "crewMin": 1,
+   "crewMax": 10,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/drake-interplanetary.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Kraken_Privateer"
+   }
+  },
+  {
    "id": "krig-l21-wolf",
    "name": "L-21 Wolf",
    "type": "ship",
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21.5,
@@ -3535,6 +4018,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21.5,
@@ -3560,6 +4044,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21.5,
@@ -3585,6 +4070,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21.5,
@@ -3610,6 +4096,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21.5,
@@ -3629,12 +4116,38 @@
    }
   },
   {
+   "id": "legionnaire",
+   "name": "Legionnaire",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Combat"
+   ],
+   "lengthM": 32,
+   "costUSD": 120,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": null,
+   "crewMin": 1,
+   "crewMax": 2,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Legionnaire"
+   }
+  },
+  {
    "id": "anvl-liberator",
    "name": "Liberator",
    "type": "ship",
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Transporter",
     "Light Carrier"
    ],
    "lengthM": 119,
@@ -3660,6 +4173,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Transporter",
     "Luxury Touring"
    ],
    "lengthM": 7.75,
@@ -3685,6 +4199,7 @@
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 94,
@@ -3710,6 +4225,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 11.5,
@@ -3735,6 +4251,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 11.5,
@@ -3760,6 +4277,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Interdiction"
    ],
    "lengthM": 30,
@@ -3785,6 +4303,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 20,
@@ -3810,6 +4329,7 @@
    "manufacturer": "Vanduul Clans",
    "manufacturerCode": "VNCL",
    "roles": [
+    "Combat",
     "Destroyer"
    ],
    "lengthM": 425,
@@ -3835,6 +4355,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Ground",
     "Anti-Air"
    ],
    "lengthM": 8.75,
@@ -3854,12 +4375,38 @@
    }
   },
   {
+   "id": "merchantman",
+   "name": "Merchantman",
+   "type": "ship",
+   "manufacturer": "Banu Souli",
+   "manufacturerCode": "BANU",
+   "roles": [
+    "Transport"
+   ],
+   "lengthM": 237,
+   "costUSD": 650,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 2880,
+   "crewMin": 1,
+   "crewMax": 8,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/banu-souli.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Merchantman"
+   }
+  },
+  {
    "id": "crus-star-runner",
    "name": "Mercury Star Runner",
    "type": "ship",
    "manufacturer": "Crusader Industries",
    "manufacturerCode": "CRUS",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 55,
@@ -3885,6 +4432,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 30,
@@ -3910,6 +4458,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 30,
@@ -3935,6 +4484,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 30,
@@ -3960,6 +4510,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Industrial",
     "Light Salvage"
    ],
    "lengthM": 26.5,
@@ -3985,6 +4536,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Industrial",
     "Light Salvage"
    ],
    "lengthM": 26.5,
@@ -4010,6 +4562,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 38,
@@ -4035,6 +4588,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 38,
@@ -4060,6 +4614,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 38,
@@ -4085,6 +4640,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Combat",
     "Gunship"
    ],
    "lengthM": 38,
@@ -4110,6 +4666,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 30,
@@ -4135,6 +4692,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 71,
@@ -4160,6 +4718,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Heavy Freight"
    ],
    "lengthM": 91.17,
@@ -4185,6 +4744,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Industrial",
     "Light Mining"
    ],
    "lengthM": 26.5,
@@ -4210,6 +4770,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Industrial",
     "Light Mining"
    ],
    "lengthM": 26.5,
@@ -4235,6 +4796,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Industrial",
     "Light Mining"
    ],
    "lengthM": 26.5,
@@ -4260,7 +4822,9 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
-    "Starter / Light Freight"
+    "Transporter",
+    "Starter",
+    "Light Freight"
    ],
    "lengthM": 28.5,
    "costUSD": 65,
@@ -4285,6 +4849,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Support",
     "Reporting"
    ],
    "lengthM": 28.5,
@@ -4310,6 +4875,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Industrial",
     "Light Science"
    ],
    "lengthM": 28.5,
@@ -4335,6 +4901,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 28.5,
@@ -4360,6 +4927,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Support",
     "Heavy Refueling"
    ],
    "lengthM": 102,
@@ -4385,6 +4953,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Support",
     "Heavy Refueling"
    ],
    "lengthM": 102,
@@ -4410,6 +4979,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 90,
@@ -4435,6 +5005,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 90,
@@ -4460,6 +5031,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Combat",
     "Gunship"
    ],
    "lengthM": 90,
@@ -4485,6 +5057,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Combat",
     "Gunship"
    ],
    "lengthM": 90,
@@ -4510,6 +5083,7 @@
    "manufacturer": "Musashi Industrial and Starflight Concern",
    "manufacturerCode": "MISC",
    "roles": [
+    "Support",
     "Light Refueling"
    ],
    "lengthM": 32,
@@ -4535,6 +5109,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Industrial",
     "Medium Mining"
    ],
    "lengthM": 45,
@@ -4560,6 +5135,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Industrial",
     "Medium Mining"
    ],
    "lengthM": 45,
@@ -4585,6 +5161,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Industrial",
     "Medium Salvage"
    ],
    "lengthM": 45,
@@ -4610,6 +5187,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 10.5,
@@ -4635,6 +5213,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Transporter",
     "Passenger"
    ],
    "lengthM": 10.5,
@@ -4660,6 +5239,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 10.5,
@@ -4685,6 +5265,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Ground",
     "Passenger"
    ],
    "lengthM": 8.75,
@@ -4710,6 +5291,7 @@
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 8.75,
@@ -4735,7 +5317,9 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
-    "Starter / Light Freight"
+    "Multi-Role",
+    "Starter",
+    "Light Freight"
    ],
    "lengthM": 21.5,
    "costUSD": 30,
@@ -4760,6 +5344,7 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 21.5,
@@ -4785,7 +5370,9 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
-    "Starter / Light Freight"
+    "Multi-Role",
+    "Starter",
+    "Light Freight"
    ],
    "lengthM": 21.5,
    "costUSD": 30,
@@ -4810,6 +5397,7 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 21.5,
@@ -4835,6 +5423,7 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 21.5,
@@ -4860,6 +5449,7 @@
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 21.5,
@@ -4879,13 +5469,40 @@
    }
   },
   {
+   "id": "nautilus",
+   "name": "Nautilus",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Combat"
+   ],
+   "lengthM": 125,
+   "costUSD": 725,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 64,
+   "crewMin": 4,
+   "crewMax": 8,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Nautilus"
+   }
+  },
+  {
    "id": "cnou-nomad",
    "name": "Nomad",
    "type": "ship",
    "manufacturer": "Consolidated Outland",
    "manufacturerCode": "CNOU",
    "roles": [
-    "Starter / Light Freight"
+    "Transporter",
+    "Starter",
+    "Light Freight"
    ],
    "lengthM": 27,
    "costUSD": 80,
@@ -4910,6 +5527,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Heavy Tank"
    ],
    "lengthM": 20,
@@ -4935,6 +5553,7 @@
    "manufacturer": "Aopoa",
    "manufacturerCode": "XNAA",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 5.15,
@@ -4960,6 +5579,7 @@
    "manufacturer": "Aopoa",
    "manufacturerCode": "XNAA",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 5.15,
@@ -4985,6 +5605,7 @@
    "manufacturer": "Aopoa",
    "manufacturerCode": "XNAA",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 5.15,
@@ -5004,12 +5625,90 @@
    }
   },
   {
+   "id": "odin",
+   "name": "Odin",
+   "type": "ship",
+   "manufacturer": "Anvil Aerospace",
+   "manufacturerCode": "ANVL",
+   "roles": [
+    "Combat"
+   ],
+   "lengthM": 752,
+   "costUSD": 5900,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 8000,
+   "crewMin": 33,
+   "crewMax": 65,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/anvil-aerospace.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Odin"
+   }
+  },
+  {
+   "id": "odyssey",
+   "name": "Odyssey",
+   "type": "ship",
+   "manufacturer": "Musashi Industrial and Starflight Concern",
+   "manufacturerCode": "MISC",
+   "roles": [
+    "Exploration"
+   ],
+   "lengthM": 140,
+   "costUSD": 700,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 252,
+   "crewMin": null,
+   "crewMax": 6,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/musashi-industrial-and-starflight-concern.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Odyssey"
+   }
+  },
+  {
+   "id": "orion",
+   "name": "Orion",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Industrial",
+    "Mining",
+    "Refining"
+   ],
+   "lengthM": 340,
+   "costUSD": 650,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 384,
+   "crewMin": 4,
+   "crewMax": 7,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Orion"
+   }
+  },
+  {
    "id": "krig-p52-merlin",
    "name": "P-52 Merlin",
    "type": "ship",
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Snub Fighter"
    ],
    "lengthM": 12,
@@ -5035,6 +5734,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 12,
@@ -5060,6 +5760,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 12,
@@ -5110,6 +5811,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Heavy Gunship"
    ],
    "lengthM": 100,
@@ -5126,6 +5828,31 @@
    "source": {
     "api": "api.star-citizen.wiki",
     "page": "https://starcitizen.tools/Perseus"
+   }
+  },
+  {
+   "id": "pioneer",
+   "name": "Pioneer",
+   "type": "ship",
+   "manufacturer": "Consolidated Outland",
+   "manufacturerCode": "CNOU",
+   "roles": [
+    "Multi-role"
+   ],
+   "lengthM": 247,
+   "costUSD": 925,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 1000,
+   "crewMin": 4,
+   "crewMax": 8,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/consolidated-outland.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Pioneer"
    }
   },
   {
@@ -5160,6 +5887,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Corvette"
    ],
    "lengthM": 181,
@@ -5185,6 +5913,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Dropship"
    ],
    "lengthM": 34,
@@ -5210,6 +5939,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 34,
@@ -5235,6 +5965,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Transporter",
     "Light Freight"
    ],
    "lengthM": 34,
@@ -5260,6 +5991,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Transporter",
     "Passenger"
    ],
    "lengthM": 3.5,
@@ -5285,6 +6017,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Pathfinder"
    ],
    "lengthM": 3.5,
@@ -5310,6 +6043,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Racing"
    ],
    "lengthM": 3.5,
@@ -5335,6 +6069,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 39.5,
@@ -5360,6 +6095,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 39.5,
@@ -5385,6 +6121,7 @@
    "manufacturer": "Gatac Manufacture",
    "manufacturerCode": "GAMA",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 67,
@@ -5404,12 +6141,91 @@
    }
   },
   {
+   "id": "ranger-cv",
+   "name": "Ranger CV",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Ground",
+    "Touring"
+   ],
+   "lengthM": 3.7,
+   "costUSD": 35,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 0.375,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/tumbril-land-systems.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Ranger_CV"
+   }
+  },
+  {
+   "id": "ranger-rc",
+   "name": "Ranger RC",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Ground",
+    "Racing"
+   ],
+   "lengthM": 3.7,
+   "costUSD": 35,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/tumbril-land-systems.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Ranger_RC"
+   }
+  },
+  {
+   "id": "ranger-tr",
+   "name": "Ranger TR",
+   "type": "vehicle",
+   "manufacturer": "Tumbril Land Systems",
+   "manufacturerCode": "TMBL",
+   "roles": [
+    "Ground",
+    "Combat"
+   ],
+   "lengthM": 3.7,
+   "costUSD": 40,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 0,
+   "crewMin": 1,
+   "crewMax": 1,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/tumbril-land-systems.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Ranger_TR"
+   }
+  },
+  {
    "id": "misc-razor",
    "name": "Razor",
    "type": "ship",
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 12.5,
@@ -5435,6 +6251,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 12.5,
@@ -5460,6 +6277,7 @@
    "manufacturer": "Mirai",
    "manufacturerCode": "MRAI",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 12.5,
@@ -5485,6 +6303,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Industrial",
     "Heavy Salvage"
    ],
    "lengthM": 160,
@@ -5510,6 +6329,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Industrial",
     "Heavy Salvage"
    ],
    "lengthM": 160,
@@ -5535,6 +6355,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Gunship"
    ],
    "lengthM": 51,
@@ -5560,6 +6381,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Modular"
    ],
    "lengthM": 70.5,
@@ -5585,6 +6407,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Industrial",
     "Light Mining"
    ],
    "lengthM": 6,
@@ -5610,6 +6433,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Industrial",
     "Light Mining"
    ],
    "lengthM": 6.6,
@@ -5635,6 +6459,7 @@
    "manufacturer": "Kruger Intergalactic",
    "manufacturerCode": "KRIG",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 20.447,
@@ -5660,6 +6485,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 24.5,
@@ -5685,6 +6511,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 24.5,
@@ -5710,6 +6537,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 24.5,
@@ -5735,6 +6563,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Stealth Fighter"
    ],
    "lengthM": 24.5,
@@ -5760,6 +6589,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 24.5,
@@ -5785,6 +6615,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 24.5,
@@ -5810,6 +6641,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Interdiction"
    ],
    "lengthM": 24.5,
@@ -5835,6 +6667,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 24.5,
@@ -5860,7 +6693,9 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
-    "Starter / Light Salvage"
+    "Industrial",
+    "Starter",
+    "Light Salvage"
    ],
    "lengthM": 14.5,
    "costUSD": 60,
@@ -5885,6 +6720,7 @@
    "manufacturer": "Aopoa",
    "manufacturerCode": "XNAA",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 24,
@@ -5910,6 +6746,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 32,
@@ -5935,6 +6772,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 32,
@@ -5960,6 +6798,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 32,
@@ -5985,6 +6824,7 @@
    "manufacturer": "Grey's Market",
    "manufacturerCode": "GLSN",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 37.5,
@@ -6010,6 +6850,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Combat",
     "Snub Fighter"
    ],
    "lengthM": 7,
@@ -6035,6 +6876,7 @@
    "manufacturer": "Argo Astronautics",
    "manufacturerCode": "ARGO",
    "roles": [
+    "Support",
     "Recovery"
    ],
    "lengthM": 31.5,
@@ -6060,6 +6902,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 36,
@@ -6085,6 +6928,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Light Tank"
    ],
    "lengthM": 10.25,
@@ -6110,6 +6954,7 @@
    "manufacturer": "Tumbril Land Systems",
    "manufacturerCode": "TMBL",
    "roles": [
+    "Combat",
     "Light Tank"
    ],
    "lengthM": 10.25,
@@ -6135,6 +6980,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Transporter",
     "Passenger"
    ],
    "lengthM": 8.75,
@@ -6160,7 +7006,9 @@
    "manufacturer": "Gatac Manufacture",
    "manufacturerCode": "GAMA",
    "roles": [
-    "Starter / Pathfinder"
+    "Multi-Role",
+    "Starter",
+    "Pathfinder"
    ],
    "lengthM": 28,
    "costUSD": 70,
@@ -6185,7 +7033,9 @@
    "manufacturer": "Gatac Manufacture",
    "manufacturerCode": "GAMA",
    "roles": [
-    "Starter / Pathfinder"
+    "Multi-Role",
+    "Starter",
+    "Pathfinder"
    ],
    "lengthM": 28,
    "costUSD": 70,
@@ -6210,6 +7060,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 24,
@@ -6235,6 +7086,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Light Fighter"
    ],
    "lengthM": 24,
@@ -6260,6 +7112,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Support",
     "Pathfinder"
    ],
    "lengthM": 20,
@@ -6285,6 +7138,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 20,
@@ -6310,6 +7164,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 20,
@@ -6335,6 +7190,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Heavy Gunship"
    ],
    "lengthM": 121,
@@ -6360,6 +7216,7 @@
    "manufacturer": "Gatac Manufacture",
    "manufacturerCode": "GAMA",
    "roles": [
+    "Transporter",
     "Snub Carrier"
    ],
    "lengthM": 67.25,
@@ -6385,6 +7242,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 8.75,
@@ -6410,6 +7268,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Pathfinder"
    ],
    "lengthM": 8.75,
@@ -6435,6 +7294,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 8.75,
@@ -6460,6 +7320,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Support",
     "Medical"
    ],
    "lengthM": 8.75,
@@ -6485,6 +7346,7 @@
    "manufacturer": "Greycat Industrial",
    "manufacturerCode": "GRIN",
    "roles": [
+    "Transporter",
     "Passenger"
    ],
    "lengthM": 4,
@@ -6510,6 +7372,7 @@
    "manufacturer": "Anvil Aerospace",
    "manufacturerCode": "ANVL",
    "roles": [
+    "Combat",
     "Dropship"
    ],
    "lengthM": 48,
@@ -6535,6 +7398,7 @@
    "manufacturer": "Esperia",
    "manufacturerCode": "ESPR",
    "roles": [
+    "Combat",
     "Medium Fighter"
    ],
    "lengthM": 33,
@@ -6560,7 +7424,9 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
-    "Heavy Fighter / Bomber"
+    "Combat",
+    "Heavy Fighter",
+    "Bomber"
    ],
    "lengthM": 48,
    "costUSD": 290,
@@ -6585,6 +7451,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Dropship"
    ],
    "lengthM": 48,
@@ -6610,7 +7477,9 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
-    "Heavy Fighter / Bomber"
+    "Combat",
+    "Heavy Fighter",
+    "Bomber"
    ],
    "lengthM": 48,
    "costUSD": 275,
@@ -6635,6 +7504,7 @@
    "manufacturer": "Aegis Dynamics",
    "manufacturerCode": "AEGS",
    "roles": [
+    "Combat",
     "Heavy Fighter"
    ],
    "lengthM": 48,
@@ -6654,12 +7524,40 @@
    }
   },
   {
+   "id": "vulcan",
+   "name": "Vulcan",
+   "type": "ship",
+   "manufacturer": "Aegis Dynamics",
+   "manufacturerCode": "AEGS",
+   "roles": [
+    "Multi-role",
+    "Medium repair",
+    "Medium refuel"
+   ],
+   "lengthM": 38.5,
+   "costUSD": 200,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 12,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/aegis-dynamics.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Vulcan"
+   }
+  },
+  {
    "id": "drak-vulture",
    "name": "Vulture",
    "type": "ship",
    "manufacturer": "Drake Interplanetary",
    "manufacturerCode": "DRAK",
    "roles": [
+    "Industrial",
     "Light Salvage"
    ],
    "lengthM": 34,
@@ -6685,6 +7583,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Exploration",
     "Passenger"
    ],
    "lengthM": 5.19,
@@ -6710,6 +7609,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Combat",
     "Passenger"
    ],
    "lengthM": 5.19,
@@ -6735,6 +7635,7 @@
    "manufacturer": "Origin Jumpworks",
    "manufacturerCode": "ORIG",
    "roles": [
+    "Competition",
     "Racing"
    ],
    "lengthM": 5.19,
@@ -6760,6 +7661,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Transporter",
     "Medium Freight"
    ],
    "lengthM": 46,
@@ -6785,6 +7687,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 46,
@@ -6810,6 +7713,7 @@
    "manufacturer": "Roberts Space Industries",
    "manufacturerCode": "RSI",
    "roles": [
+    "Exploration",
     "Expedition"
    ],
    "lengthM": 46,
@@ -6826,6 +7730,32 @@
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
+   }
+  },
+  {
+   "id": "zeus-mk-ii-mr",
+   "name": "Zeus Mk II MR",
+   "type": "ship",
+   "manufacturer": "Roberts Space Industries",
+   "manufacturerCode": "RSI",
+   "roles": [
+    "Combat",
+    "Interdiction"
+   ],
+   "lengthM": 46,
+   "costUSD": 190,
+   "special": false,
+   "uexPrice": null,
+   "cargoSCU": 16,
+   "crewMin": 1,
+   "crewMax": 3,
+   "unreleased": true,
+   "releaseYear": null,
+   "image": null,
+   "logo": "logos/roberts-space-industries.svg",
+   "source": {
+    "api": "starcitizen.tools",
+    "page": "https://starcitizen.tools/Zeus_Mk_II_MR"
    }
   }
  ]

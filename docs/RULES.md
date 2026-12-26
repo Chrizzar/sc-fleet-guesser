@@ -89,3 +89,7 @@ Ships without a pledge price show "Pledge Not Available" over "0" in the Value c
 ## 11. Special editions and aUEC values (WR-004)
 
 Default pool contains only standard editions (pledgeable or buyable for aUEC). The optional "Special editions (harder)" checkbox adds Wikelo, Teach's Ship Shop and event builds. Ships without a pledge price show their in-game aUEC price in parentheses, e.g. "(33,339,600 aUEC)"; feedback compares on that number. Brand name is StarGuess.
+
+## 12. Roles & concept coverage (WR-005)
+
+Roles are the unique union of the API career and role tokens (e.g. UTV "Transporter / Passenger"); all tokens are displayed. 25 concept/unreleased vehicles (Arrastra, Hull D/E, Merchantman, Odin, Orion, etc.) come from starcitizen.tools upcoming-vehicle infoboxes (retrieved 2026-12-26); they are unreleased=true with no pledge image until CIG/wiki publishes art.

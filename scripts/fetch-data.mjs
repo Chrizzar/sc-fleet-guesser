@@ -190,21 +190,41 @@ function baseNameOf(name) {
 // Some fields are locale-keyed objects ({en_EN, de_DE, ...}) — take English.
 const en = (v) => (v && typeof v === "object" && !Array.isArray(v) ? (v.en_EN ?? Object.values(v)[0] ?? null) : v);
 
+// WR-005 (role union, user feedback 2026-12-26): starcitizen.tools shows a
+// ship's career AND role (e.g. UTV = "Transporter / Passenger"), while the
+// wiki API splits them into `career` ("Transporter") and `role`
+// ("Passenger", possibly combined like "Starter / Light Freight"). Roles are
+// the unique tokens in order [career, then role split on " / "], skipping
+// empties and case-insensitive duplicates. Shared by mapRecord and the
+// concept addendum below so both sources map roles identically.
+function unionRoles(careerVal, roleVal) {
+  const roles = [];
+  const seen = new Set();
+  const push = (t) => {
+    const v = String(t ?? "").trim();
+    if (!v) return;
+    const k = v.toLowerCase();
+    if (seen.has(k)) return;
+    seen.add(k);
+    roles.push(v);
+  };
+  push(careerVal);
+  for (const part of String(roleVal ?? "").split("/")) push(part);
+  return roles;
+}
+
 function mapRecord(rec) {
   const status = String(en(rec.production_status) ?? "");
   const unreleased = status !== "flight-ready";
-  // WR-004 (faithful roles): `role` is the API's single combined string
-  // (e.g. "Starter / Light Freight") — use it verbatim when present. Only fall
-  // back to de-duplicated `foci` when role is missing/empty. (The old role+foci
-  // merge produced duplicates like "Starter / Light Freight / Starter".)
+  // WR-005: roles = career + role tokens (see unionRoles). The `foci`
+  // fallback is kept ONLY when both career and role are empty.
+  const careerVal = String(en(rec.career) ?? "").trim();
   const roleVal = String(en(rec.role) ?? "").trim();
-  const roles = [];
-  if (roleVal) {
-    roles.push(roleVal);
-  } else {
+  const roles = unionRoles(careerVal, roleVal);
+  if (!careerVal && !roleVal) {
     for (const f of rec.foci ?? []) {
       const fv = String(en(f) ?? "").trim();
-      if (fv && !roles.includes(fv)) roles.push(fv);
+      if (fv && !roles.some((r) => r.toLowerCase() === fv.toLowerCase())) roles.push(fv);
     }
   }
   const crewMin = rec.crew?.min ?? null;
@@ -358,6 +378,102 @@ function enrichEntries(inScope, entries, lengthIndex) {
   return entries;
 }
 
+// ---- 3c. Concept/unreleased addendum (WR-005, researched 2026-12-26) ----
+// Why this exists: the api.star-citizen.wiki game DB contains NO records for
+// vehicles that have not shipped yet (production_status across all 311 raw
+// records: 254 "flight-ready", 56 absent — all special/PYAM/Alliance/Wikelo
+// variants — and exactly one "in-concept": Javelin). The authoritative list
+// of not-yet-flight-ready pledge vehicles is starcitizen.tools' "Upcoming
+// vehicles" page (https://starcitizen.tools/Upcoming_vehicles, retrieved
+// 2026-12-26, 26 entries), whose per-ship pages carry a curated {{Vehicle}}
+// infobox (family/size/manufacturer/career/role/crew/length/cargocapacity/
+// pledgecost/productionstate). Every value below was transcribed verbatim
+// from those infoboxes on 2026-12-26 — nothing is guessed. Fields the wiki
+// leaves blank stay null (Legionnaire cargo, Kraken/Odyssey min crew).
+// Roles use the same career+role union as the API records (unionRoles).
+// None of these ships is flight-ready per the wiki, so unreleased=true and
+// releaseYear=null (existing rule). They get no image (not in the wiki API
+// image set); manufacturer logos still resolve via fetchLogos.
+const CONCEPT_MFR = {
+  RSI: "Roberts Space Industries",
+  ANVL: "Anvil Aerospace",
+  CRUS: "Crusader Industries",
+  MISC: "Musashi Industrial and Starflight Concern",
+  ORIG: "Origin Jumpworks",
+  DRAK: "Drake Interplanetary",
+  BANU: "Banu Souli",
+  AEGS: "Aegis Dynamics",
+  CNOU: "Consolidated Outland",
+  TMBL: "Tumbril Land Systems",
+};
+
+// name / family (ship|ground) / manufacturer code / career / role / crew min–max /
+// length m / cargo SCU / pledge price USD — all from the ship's starcitizen.tools
+// infobox (production state at retrieval: all "In concept" / "Active production" /
+// "Long term production", i.e. none flight-ready).
+const CONCEPT_ADDENDUM = [
+  { name: "Arrastra", family: "ship", mfr: "RSI", career: "Industrial", role: "Mining / Refining", crewMin: 2, crewMax: 5, lengthM: 124, cargoSCU: 576, costUSD: 575 },
+  { name: "Crucible", family: "ship", mfr: "ANVL", career: "Support", role: "", crewMin: 3, crewMax: 8, lengthM: 90, cargoSCU: 230, costUSD: 350 },
+  { name: "E1 Spirit", family: "ship", mfr: "CRUS", career: "Transport", role: "Passenger", crewMin: 1, crewMax: 2, lengthM: 46.5, cargoSCU: 0, costUSD: 150 },
+  { name: "Endeavor", family: "ship", mfr: "MISC", career: "Industrial", role: "", crewMin: 3, crewMax: 5, lengthM: 200, cargoSCU: 500, costUSD: 350 },
+  { name: "Expanse", family: "ship", mfr: "MISC", career: "Industrial", role: "", crewMin: 1, crewMax: 1, lengthM: 35.5, cargoSCU: 64, costUSD: 150 },
+  { name: "G12", family: "ground", mfr: "ORIG", career: "Ground", role: "", crewMin: 1, crewMax: 2, lengthM: 7.25, cargoSCU: 2, costUSD: 60 },
+  { name: "G12a", family: "ground", mfr: "ORIG", career: "Ground", role: "", crewMin: 1, crewMax: 2, lengthM: 7.25, cargoSCU: 0, costUSD: 65 },
+  { name: "G12r", family: "ground", mfr: "ORIG", career: "Competition", role: "", crewMin: 1, crewMax: 2, lengthM: 7.25, cargoSCU: 0, costUSD: 60 },
+  { name: "Genesis Starliner", family: "ship", mfr: "CRUS", career: "Transport", role: "Passenger", crewMin: 2, crewMax: 8, lengthM: 85, cargoSCU: 300, costUSD: 400 },
+  { name: "Hull D", family: "ship", mfr: "MISC", career: "Transport", role: "Heavy Freight", crewMin: 3, crewMax: 5, lengthM: 209, cargoSCU: 6912, costUSD: 550 },
+  { name: "Hull E", family: "ship", mfr: "MISC", career: "Transport", role: "Heavy Freight", crewMin: 4, crewMax: 5, lengthM: 372, cargoSCU: 12288, costUSD: 750 },
+  { name: "Kraken", family: "ship", mfr: "DRAK", career: "Industrial", role: "Carrier", crewMin: null, crewMax: 10, lengthM: 260, cargoSCU: 3792, costUSD: 1650 },
+  { name: "Kraken Privateer", family: "ship", mfr: "DRAK", career: "Industrial", role: "Multi-role / Light carrier", crewMin: 1, crewMax: 10, lengthM: 260, cargoSCU: 768, costUSD: 2000 },
+  { name: "Legionnaire", family: "ship", mfr: "ANVL", career: "Combat", role: "", crewMin: 1, crewMax: 2, lengthM: 32, cargoSCU: null, costUSD: 120 },
+  { name: "Merchantman", family: "ship", mfr: "BANU", career: "Transport", role: "", crewMin: 1, crewMax: 8, lengthM: 237, cargoSCU: 2880, costUSD: 650 },
+  { name: "Nautilus", family: "ship", mfr: "AEGS", career: "Combat", role: "", crewMin: 4, crewMax: 8, lengthM: 125, cargoSCU: 64, costUSD: 725 },
+  { name: "Odin", family: "ship", mfr: "ANVL", career: "Combat", role: "", crewMin: 33, crewMax: 65, lengthM: 752, cargoSCU: 8000, costUSD: 5900 },
+  { name: "Odyssey", family: "ship", mfr: "MISC", career: "Exploration", role: "", crewMin: null, crewMax: 6, lengthM: 140, cargoSCU: 252, costUSD: 700 },
+  { name: "Orion", family: "ship", mfr: "RSI", career: "Industrial", role: "Mining / Refining", crewMin: 4, crewMax: 7, lengthM: 340, cargoSCU: 384, costUSD: 650 },
+  { name: "Pioneer", family: "ship", mfr: "CNOU", career: "Multi-role", role: "", crewMin: 4, crewMax: 8, lengthM: 247, cargoSCU: 1000, costUSD: 925 },
+  { name: "Ranger CV", family: "ground", mfr: "TMBL", career: "Ground", role: "Touring", crewMin: 1, crewMax: 1, lengthM: 3.7, cargoSCU: 0.375, costUSD: 35 },
+  { name: "Ranger RC", family: "ground", mfr: "TMBL", career: "Ground", role: "Racing", crewMin: 1, crewMax: 1, lengthM: 3.7, cargoSCU: 0, costUSD: 35 },
+  { name: "Ranger TR", family: "ground", mfr: "TMBL", career: "Ground", role: "Combat", crewMin: 1, crewMax: 1, lengthM: 3.7, cargoSCU: 0, costUSD: 40 },
+  { name: "Vulcan", family: "ship", mfr: "AEGS", career: "Multi-role", role: "Medium repair / Medium refuel", crewMin: 1, crewMax: 3, lengthM: 38.5, cargoSCU: 12, costUSD: 200 },
+  { name: "Zeus Mk II MR", family: "ship", mfr: "RSI", career: "Combat", role: "Interdiction", crewMin: 1, crewMax: 3, lengthM: 46, cargoSCU: 16, costUSD: 190 },
+];
+// Javelin is the 26th upcoming vehicle and is already present from the API
+// (production_status "in-concept"); it is deliberately NOT in the table.
+
+function mergeConceptAddendum(entries) {
+  const have = new Set(entries.map((e) => norm2(e.name)));
+  let added = 0;
+  for (const a of CONCEPT_ADDENDUM) {
+    if (have.has(norm2(a.name))) continue; // the API may start carrying it later
+    entries.push({
+      id: a.name.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, ""),
+      name: a.name,
+      type: a.family === "ground" ? "vehicle" : "ship",
+      manufacturer: CONCEPT_MFR[a.mfr] ?? a.mfr,
+      manufacturerCode: a.mfr,
+      roles: unionRoles(a.career, a.role),
+      lengthM: a.lengthM,
+      costUSD: a.costUSD,
+      special: false,
+      uexPrice: null, // not in-game yet: no aUEC price exists
+      cargoSCU: a.cargoSCU,
+      crewMin: a.crewMin ?? null,
+      crewMax: a.crewMax ?? null,
+      unreleased: true,
+      releaseYear: null,
+      image: null,
+      logo: null,
+      source: { api: "starcitizen.tools", page: `https://starcitizen.tools/${encodeURIComponent(a.name.replace(/ /g, "_"))}` },
+    });
+    have.add(norm2(a.name));
+    added++;
+  }
+  entries.sort((a, b) => a.name.localeCompare(b.name));
+  process.stdout.write(`  concept addendum: +${added} researched unreleased entries (starcitizen.tools Upcoming vehicles)\n`);
+  return entries;
+}
+
 // ---- 4. Download ship thumbnails ----
 async function downloadThumbs(entries) {
   if (!WITH_IMAGES) return entries;
@@ -484,6 +600,8 @@ async function main() {
   // (trying every candidate URL per entry).
   const lengthIndex = await fetchLengthIndex();
   entries = enrichEntries(inScope, entries, lengthIndex);
+  // WR-005: add researched concept/unreleased ships that the wiki API lacks.
+  entries = mergeConceptAddendum(entries);
   entries = await downloadThumbs(entries);
   entries = await fetchLogos(entries);
   for (const e of entries) { delete e._imgUrls; delete e._key; }
@@ -509,7 +627,10 @@ async function main() {
     missingLengthNames: entries.filter((e) => e.lengthM === null).map((e) => e.name),
     specialUnknownReleaseYear: entries.filter((e) => e.special && e.releaseYear === null).map((e) => e.name),
     entriesWithUexPrice: entries.filter((e) => typeof e.uexPrice === "number").length,
-    notes: "costUSD is USD-only (msrp / pledge price / matching SKU); uexPrice is the minimum in-game aUEC purchase price (UI shows aUEC for special ships without msrp); special = not buyable with real money / not standard store stock; release years for in-game-only ships come from the researched RELEASE_YEAR_PATCH table in fetch-data.mjs",
+    // WR-005 additions
+    addendumConcept: entries.filter((e) => e.source?.api === "starcitizen.tools").length,
+    addendumConceptNames: entries.filter((e) => e.source?.api === "starcitizen.tools").map((e) => e.name),
+    notes: "costUSD is USD-only (msrp / pledge price / matching SKU; for addendum entries the starcitizen.tools pledgecost); uexPrice is the minimum in-game aUEC purchase price (UI shows aUEC for special ships without msrp); special = not buyable with real money / not standard store stock; release years for in-game-only ships come from the researched RELEASE_YEAR_PATCH table in fetch-data.mjs; addendumConcept = unreleased concept/upcoming ships researched from starcitizen.tools Upcoming_vehicles infoboxes (2026-12-26) because the wiki API has no records for them",
   };
   await writeFile(path.join(DATA_DIR, "fetch-report.json"), JSON.stringify(report, null, 2));
   process.stdout.write(`Wrote data/ships.json (${entries.length} entries) and data/fetch-report.json\n`);

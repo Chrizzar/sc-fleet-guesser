@@ -206,10 +206,11 @@ function guessRow(g, animate = false) {
     : `<span class="badge">${escapeHtml(entry.manufacturerCode ?? entry.manufacturer.slice(0, 4).toUpperCase())}</span>`;
   tr.appendChild(stagger(mfrTd));
 
-  // Roles — plain white text on the feedback colour (no coloured chip; user feedback 2026-12-26)
+  // Roles — plain white text on the feedback colour, all role tokens shown
+  // (user feedback 2026-12-26: include every role, e.g. UTV "Transporter / Passenger")
   const roleTd = document.createElement("td");
   roleTd.className = fb.roles.state;
-  const roles = (entry.roles ?? []).slice(0, 2);
+  const roles = entry.roles ?? [];
   roleTd.innerHTML = roles.length
     ? `<span class="role-plain">${escapeHtml(roles.join(" / "))}</span>`
     : "—";
