@@ -252,7 +252,15 @@ td.ship-cell .val {
   text-shadow: 0 1px 3px #000;
   font-weight: 800;
 }
-td.mfr-cell img { height: 34px; max-width: 90%; object-fit: contain; position: relative; z-index: 1; }
+td.mfr-cell img {
+  height: 34px;
+  max-width: 90%;
+  object-fit: contain;
+  position: relative;
+  z-index: 1;
+  /* Logos use fill="currentColor" which renders black inside <img>; invert to light (QA H1) */
+  filter: invert(1) brightness(1.4);
+}
 td.mfr-cell .badge {
   position: relative;
   z-index: 1;
@@ -260,14 +268,8 @@ td.mfr-cell .badge {
   font-weight: 800;
   letter-spacing: 0.5px;
 }
-td.role-cell .chip {
-  position: relative;
-  z-index: 1;
-  display: inline-block;
-  border-radius: 4px;
-  padding: 4px 8px;
-  font-size: 0.8rem;
-}
+/* White role text is weakest on orange (QA L5): use dark text there */
+table.board td.orange .role-plain { color: #201503; text-shadow: none; }
 
 /* Roles: plain white text on the feedback colour, no chip background (user feedback 2026-12-26) */
 .role-plain {

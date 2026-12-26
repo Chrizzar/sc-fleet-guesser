@@ -107,6 +107,8 @@ function startGame(f, exclude = null) {
   }
   state.guesses = [];
   pendingGuess = null; // peer-review fix: stale suggestion must not leak into a new game
+  $("guessSuggestions").innerHTML = "";
+  activeSuggestion = -1;
   $("gamePoolCount").textContent = String(state.pool.length);
   $("gameGuessCount").textContent = "0";
   $("guessSearch").value = "";
@@ -170,9 +172,9 @@ function guessRow(g, animate = false) {
   shipTd.innerHTML = `<span class="shade"></span><span class="val">${escapeHtml(entry.name)}</span>`;
   tr.appendChild(stagger(shipTd));
 
-  // Manufacturer
+  // Manufacturer (mfr-cell class required for logo sizing/light filter — QA H1)
   const mfrTd = document.createElement("td");
-  mfrTd.className = fb.manufacturer.state;
+  mfrTd.className = `mfr-cell ${fb.manufacturer.state}`;
   mfrTd.innerHTML = entry.logo
     ? `<img src="/${entry.logo}" alt="${escapeHtml(entry.manufacturer)}" />`
     : `<span class="badge">${escapeHtml(entry.manufacturerCode ?? entry.manufacturer.slice(0, 4).toUpperCase())}</span>`;
@@ -300,6 +302,10 @@ function submitGuess() {
   }
   $("guessMsg").classList.add("hidden");
   $("guessSuggestions").classList.add("hidden");
+  // Clear stale suggestion state (QA M3): a hidden list with children + active index could
+  // otherwise inject a phantom guess on a later Enter from an empty input.
+  $("guessSuggestions").innerHTML = "";
+  activeSuggestion = -1;
 
   const fb = compareGuess(entry, state.target);
   state.guesses.push({ entry, fb });

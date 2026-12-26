@@ -161,6 +161,16 @@ test("shipFeedback: orange for same-family ships (Mustang-like)", () => {
   assert.equal(shipFeedback(a, a).state, "green");
 });
 
+test("shipFeedback: event-variant words do not create false oranges (QA M2)", () => {
+  const a = mk({ name: "C1 Spirit Wikelo Special", manufacturer: "Crusader Industries" });
+  const b = mk({ name: "A2 Hercules Starlifter Wikelo War Special", manufacturer: "Crusader Industries" });
+  assert.equal(shipFeedback(a, b).state, "red");
+  // real family relations still orange
+  const c = mk({ name: "Carrack", manufacturer: "Anvil Aerospace" });
+  const d = mk({ name: "Carrack Expedition", manufacturer: "Anvil Aerospace" });
+  assert.equal(shipFeedback(c, d).state, "orange");
+});
+
 test("cargo: 0 is a real value, cell gets colour (not neutral)", () => {
   const zero = mk({ name: "Z", cargoSCU: 0 });
   const full = mk({ name: "F", cargoSCU: 50 });

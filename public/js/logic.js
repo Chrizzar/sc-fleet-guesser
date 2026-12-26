@@ -45,8 +45,19 @@ function numericFeedback(guessVal, targetVal, band) {
   return { state: close ? "orange" : "red", dir };
 }
 
+// Event/paint variant words are not family signals (QA M2): "C1 Spirit Wikelo Special" and
+// "A2 Hercules Starlifter Wikelo War Special" are unrelated despite sharing "wikelo"/"special".
+const VARIANT_WORDS = new Set([
+  "wikelo", "pyam", "exec", "special", "war", "sneak", "work", "savior", "speedy",
+  "alliance", "edition", "executive", "best", "show", "pirate", "yellowjacket",
+  "kue", "force", "velocity", "star", "kitten",
+]);
+
 const nameTokens = (s) =>
-  String(s ?? "").toLowerCase().split(/[^a-z0-9]+/).filter((t) => t.length >= 4);
+  String(s ?? "")
+    .toLowerCase()
+    .split(/[^a-z0-9]+/)
+    .filter((t) => t.length >= 4 && !/^\d+$/.test(t) && !VARIANT_WORDS.has(t));
 
 /** Ship identity feedback: green = exact; orange = same family (same manufacturer + shared name
  *  token, e.g. "Mustang Alpha" vs "Mustang Beta"); red = otherwise. (User feedback 2026-12-26.) */
