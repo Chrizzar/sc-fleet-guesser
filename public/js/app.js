@@ -1,5 +1,7 @@
-// app.js — single-player flow: mode → filter → pick → guess → results.
-import { buildPool, pickTarget, compareGuess, displayValue, roleColor, COLUMNS } from "./logic.js";
+// app.js — single-player flow: mode → filter → guess → stats/share results.
+// SP has NO ship pick: the system hides a random target (user requirement 2026-12-26).
+// (Multiplayer, PROJ-002, will add per-player picks — each player's pick becomes another player's target.)
+import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, COLUMNS } from "./logic.js";
 import { STRINGS, setLang, getLang, t } from "./i18n.js";
 
 const $ = (id) => document.getElementById(id);
@@ -8,10 +10,22 @@ const state = {
   dataset: [],
   pool: [],
   filter: { ships: true, vehicles: true, includeUnreleased: false },
-  ownPick: null,
   target: null,
   guesses: [], // [{entry, fb}]
 };
+
+// ---------- persistent stats (per browser, localStorage) ----------
+const STATS_KEY = "scsg-stats";
+function loadStats() {
+  try {
+    return JSON.parse(localStorage.getItem(STATS_KEY)) ?? { played: 0, totalGuesses: 0, unique: [] };
+  } catch {
+    return { played: 0, totalGuesses: 0, unique: [] };
+  }
+}
+function saveStats(s) {
+  try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch { /* private mode etc. */ }
+}
 
 // ---------- i18n ----------
 function applyLang() {
@@ -68,55 +82,18 @@ $("btnFilterNext").addEventListener("click", () => {
     $("filterError").classList.remove("hidden");
     return;
   }
-  state.filter = f;
-  state.pool = buildPool(state.dataset, f);
-  renderPickList("");
-  show("screen-pick");
+  startGame(f);
 });
 
 $("btnFilterBack").addEventListener("click", () => show("screen-mode"));
 
-// ---------- ship picker ----------
-function pickCard(e) {
-  const card = document.createElement("div");
-  card.className = "pick-card";
-  card.dataset.id = e.id;
-  const imgHtml = e.image
-    ? `<img src="/${e.image}" alt="" loading="lazy" />`
-    : `<div class="no-img">🛰</div>`;
-  card.innerHTML = `${imgHtml}<span class="name"></span>`;
-  card.querySelector(".name").textContent = e.name;
-  card.addEventListener("click", () => {
-    document.querySelectorAll(".pick-card.selected").forEach((c) => c.classList.remove("selected"));
-    card.classList.add("selected");
-    state.ownPick = e;
-    $("btnPickBegin").disabled = false;
-  });
-  return card;
-}
-
-function renderPickList(query) {
-  const q = query.trim().toLowerCase();
-  const list = state.pool
-    .filter((e) => !q || e.name.toLowerCase().includes(q))
-    .slice(0, 120);
-  const el = $("pickList");
-  el.innerHTML = "";
-  for (const e of list) el.appendChild(pickCard(e));
-}
-
-let pickDebounce;
-$("pickSearch").addEventListener("input", (e) => {
-  clearTimeout(pickDebounce);
-  pickDebounce = setTimeout(() => renderPickList(e.target.value), 120);
-});
-
-$("btnPickBack").addEventListener("click", () => show("screen-filter"));
-
-$("btnPickBegin").addEventListener("click", () => {
-  state.target = pickTarget(state.pool, state.ownPick);
+// ---------- game start (system picks the hidden target) ----------
+function startGame(f) {
+  state.filter = f;
+  state.pool = buildPool(state.dataset, f);
+  state.target = pickTarget(state.pool, null);
   state.guesses = [];
-  $("gameOwnPick").textContent = state.ownPick.name;
+  $("gamePoolCount").textContent = String(state.pool.length);
   $("gameGuessCount").textContent = "0";
   $("guessSearch").value = "";
   $("guessMsg").classList.add("hidden");
@@ -124,7 +101,7 @@ $("btnPickBegin").addEventListener("click", () => {
   renderBoard();
   show("screen-game");
   $("guessSearch").focus();
-});
+}
 
 // ---------- board ----------
 function renderHead() {
@@ -271,33 +248,79 @@ function submitGuess() {
   }
 }
 
-// ---------- results ----------
+// ---------- results (stardle-style stats + share card) ----------
+let lastShareText = "";
+
 function showResults() {
   const n = state.guesses.length;
-  $("resultsTitle").textContent = t("won");
-  $("resultsDetail").textContent = t("wonIn")(n);
-  const box = $("resultShip");
-  box.innerHTML = "";
-  if (state.target.image) {
-    const img = document.createElement("img");
-    img.src = `/${state.target.image}`;
-    box.appendChild(img);
+
+  // Update persistent stats
+  const stats = loadStats();
+  stats.played += 1;
+  stats.totalGuesses += n;
+  for (const g of state.guesses) if (!stats.unique.includes(g.entry.id)) stats.unique.push(g.entry.id);
+  saveStats(stats);
+
+  // Header
+  $("resultsShipName").textContent = state.target.name;
+  $("resultsSubtitle").textContent = t("solvedIn")(n);
+
+  // Stat boxes
+  $("statPlayed").textContent = String(stats.played);
+  $("statAvg").textContent = String(Math.round(stats.totalGuesses / stats.played));
+  $("statGuesses").textContent = String(n);
+  $("statUnique").textContent = String(stats.unique.length);
+
+  // Share card: headline, coloured grid (visual), link
+  $("shareHeadline").textContent = t("shareHeadline")(state.target.name, n);
+  const grid = $("shareGrid");
+  grid.innerHTML = "";
+  const clsMap = { green: "sg", orange: "so", red: "sr" };
+  for (const row of buildShareGrid(state.guesses)) {
+    const rowEl = document.createElement("div");
+    rowEl.className = "share-row";
+    for (const emoji of row) {
+      const cellEl = document.createElement("span");
+      cellEl.className = clsMap[emoji === "🟩" ? "green" : emoji === "🟧" ? "orange" : "red"];
+      rowEl.appendChild(cellEl);
+    }
+    grid.appendChild(rowEl);
   }
-  const info = document.createElement("div");
-  info.innerHTML = `<strong>${escapeHtml(state.target.name)}</strong><br/><span class="subtitle">${escapeHtml(
-    (state.target.roles ?? []).join(", ") || "—"
-  )}</span>`;
-  box.appendChild(info);
+  $("shareLink").textContent = location.href;
+
+  // Clipboard text (emoji grid version)
+  lastShareText = buildShareText({
+    name: state.target.name,
+    guessCount: n,
+    grid: buildShareGrid(state.guesses),
+    url: location.href,
+  });
+
   show("screen-results");
 }
 
+$("btnCopy").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText(lastShareText);
+    $("btnCopy").textContent = t("copied");
+    setTimeout(() => { $("btnCopy").textContent = t("copy"); }, 1500);
+  } catch {
+    // Clipboard API unavailable (e.g. http on non-localhost) — select fallback
+    const ta = document.createElement("textarea");
+    ta.value = lastShareText;
+    document.body.appendChild(ta);
+    ta.select();
+    document.execCommand("copy");
+    ta.remove();
+  }
+});
+
+$("btnPost").addEventListener("click", () => {
+  window.open(`https://twitter.com/intent/tweet?text=${encodeURIComponent(lastShareText)}`, "_blank", "noopener");
+});
+
 $("btnPlayAgain").addEventListener("click", () => {
-  state.target = pickTarget(state.pool, state.ownPick);
-  state.guesses = [];
-  $("gameGuessCount").textContent = "0";
-  renderBoard();
-  show("screen-game");
-  $("guessSearch").focus();
+  startGame(state.filter);
 });
 
 $("btnChangeSettings").addEventListener("click", () => show("screen-filter"));

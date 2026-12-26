@@ -1,7 +1,7 @@
 // logic.test.js — unit tests for guess feedback rules (docs/RULES.md §4)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPool, pickTarget, compareGuess, displayValue, roleColor } from "../public/js/logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, COLUMNS } from "../public/js/logic.js";
 
 const pick = (o, k, dflt) => (k in o ? o[k] : dflt); // preserve explicit nulls
 const mk = (o) => ({
@@ -126,6 +126,25 @@ test("displayValue formatting", () => {
   assert.equal(displayValue(s, "year"), "2022");
   assert.equal(displayValue(mk({ name: "U", unreleased: true, releaseYear: null }), "year"), "Unreleased");
   assert.equal(displayValue(mk({ name: "N", lengthM: null }), "length"), "—");
+});
+
+test("buildShareGrid: one emoji per guess per column", () => {
+  const s = mk({ name: "X" });
+  const fb = compareGuess(s, s);
+  const grid = buildShareGrid([{ entry: s, fb }]);
+  assert.equal(grid.length, 1);
+  assert.equal(grid[0].length, COLUMNS.length);
+  assert.ok(grid[0].every((c) => c === "🟩"));
+});
+
+test("buildShareText: headline, grid rows, url", () => {
+  const grid = [["🟩", "🟥"], ["🟧", "🟥"]];
+  const text = buildShareText({ name: "Carrack", guessCount: 2, grid, url: "http://x.test" });
+  const lines = text.split("\n");
+  assert.equal(lines[0], "I found the Carrack in 2 guesses!");
+  assert.equal(lines[1], "🟩🟥");
+  assert.equal(lines[2], "🟧🟥");
+  assert.equal(lines[3], "http://x.test");
 });
 
 test("roleColor is deterministic", () => {

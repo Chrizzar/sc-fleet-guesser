@@ -103,6 +103,20 @@ export function displayValue(entry, col) {
   }
 }
 
+/** Share-card grid: one emoji per guess row × column (stardle-style). */
+const EMOJI = { green: "🟩", orange: "🟧", red: "🟥" };
+export function buildShareGrid(guesses) {
+  return guesses.map((g) => COLUMNS.map((c) => EMOJI[g.fb[c]?.state] ?? "🟥"));
+}
+
+/** Clipboard/X share text: headline line, emoji grid, link. */
+export function buildShareText({ name, guessCount, grid, url }) {
+  const rows = grid.map((r) => r.join("")).join("\n");
+  return [`I found the ${name} in ${guessCount} guess${guessCount === 1 ? "" : "es"}!`, rows, url ?? ""]
+    .filter(Boolean)
+    .join("\n");
+}
+
 /** Deterministic colour for a role chip (hash → hue). */
 export function roleColor(role) {
   let h = 0;

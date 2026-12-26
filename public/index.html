@@ -51,23 +51,11 @@
       </div>
     </section>
 
-    <!-- SCREEN: ship picker -->
-    <section id="screen-pick" class="screen hidden">
-      <h2 data-i18n="pickYourShip">Pick your ship</h2>
-      <p class="subtitle" data-i18n="pickYourShipHint">Choose the ship you will hide.</p>
-      <input id="pickSearch" class="search" type="text" data-i18n-placeholder="search" placeholder="Enter ship name..." />
-      <div id="pickList" class="pick-list"></div>
-      <div class="btn-row">
-        <button id="btnPickBack" class="secondary" data-i18n="back">Back</button>
-        <button id="btnPickBegin" disabled data-i18n="begin">Begin guessing</button>
-      </div>
-    </section>
-
-    <!-- SCREEN: game -->
+    <!-- SCREEN: game (single-player: no ship pick — the system hides the target) -->
     <section id="screen-game" class="screen hidden">
       <div class="game-head">
         <div>
-          <span data-i18n="yourPick">Your pick</span>: <strong id="gameOwnPick"></strong>
+          <span data-i18n="pool">Pool</span>: <strong id="gamePoolCount">0</strong>
         </div>
         <div>
           <span data-i18n="guesses">Guesses</span>: <strong id="gameGuessCount">0</strong>
@@ -87,14 +75,36 @@
       </div>
     </section>
 
-    <!-- SCREEN: results -->
+    <!-- SCREEN: results (stardle-style stats + share card) -->
     <section id="screen-results" class="screen hidden">
-      <h2 id="resultsTitle" data-i18n="won">You got it!</h2>
-      <p id="resultsDetail" class="subtitle"></p>
-      <div class="result-ship" id="resultShip"></div>
-      <div class="btn-row">
-        <button id="btnPlayAgain" data-i18n="playAgain">Play again</button>
-        <button id="btnChangeSettings" class="secondary" data-i18n="changeSettings">Change settings</button>
+      <div class="results-panel">
+        <h2 id="resultsShipName" class="results-ship-name"></h2>
+        <p id="resultsSubtitle" class="subtitle"></p>
+
+        <div class="stats-boxes">
+          <div class="stat"><span class="stat-label" data-i18n="statsPlayed">Total Played</span><span class="stat-value" id="statPlayed">0</span></div>
+          <div class="stat"><span class="stat-label" data-i18n="statsAvg">Average Score</span><span class="stat-value" id="statAvg">0</span></div>
+          <div class="stat"><span class="stat-label" data-i18n="statsGuesses">Guesses</span><span class="stat-value" id="statGuesses">0</span></div>
+          <div class="stat"><span class="stat-label" data-i18n="statsUnique">Unique Guesses</span><span class="stat-value" id="statUnique">0</span></div>
+        </div>
+
+        <div class="share-card">
+          <p id="shareHeadline" class="share-headline"></p>
+          <div id="shareGrid" class="share-grid"></div>
+          <p id="shareLink" class="share-link"></p>
+          <div class="btn-row center">
+            <button id="btnCopy" data-i18n="copy">Copy</button>
+            <button id="btnPost" class="secondary" data-i18n="post">Post</button>
+          </div>
+        </div>
+
+        <div class="play-again-card">
+          <button id="btnPlayAgain" class="play-again-btn">
+            <strong data-i18n="playAgain">Play Again</strong>
+            <span data-i18n="playAgainDesc">Guess Star Citizen ships without limit.</span>
+          </button>
+          <button id="btnChangeSettings" class="secondary" data-i18n="changeSettings">Change settings</button>
+        </div>
       </div>
     </section>
   </main>

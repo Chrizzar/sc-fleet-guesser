@@ -1,13 +1,14 @@
 # Game Rules & Comparison Specification (PROJ-001d)
 
-Version 1.0 — 2026-12-26. Status: implemented in v0.1; thresholds are tunable constants.
+Version 1.1 — 2026-12-26. Status: implemented in v0.2; thresholds are tunable constants.
+v1.1 changes (user-directed): SP no longer has a ship pick; added stardle-style stats/share results screen.
 
 ## 1. Game modes
 
 | Mode | Flow |
 |---|---|
-| **Single-Player** | Menu → content filter → pick your ship → game assigns one random target from the pool (≠ your ship) → guess until found → results (guess count) → replay with new target. No room code. |
-| **Multiplayer** (PROJ-002, planned) | Host creates room (room code) → 2–8 players join → each player picks their ship → each player is assigned a random target ≠ their own pick → fewest total guesses wins; tie broken by submission time. |
+| **Single-Player** | Menu → content filter → **the system picks one random hidden target from the pool** (the player does NOT pick a ship) → guess until found → stats/share results → replay with new target. No room code. |
+| **Multiplayer** (PROJ-002, planned) | Host creates room (room code) → 2–8 players join → **only here** each player picks their ship → each player's pick becomes another player's secret target (assigned so nobody gets their own pick) → fewest total guesses wins; tie broken by submission time. |
 
 ## 2. Content filter (pre-game)
 
@@ -50,8 +51,17 @@ Each guess row shows the guessed entry's own stats, coloured per column by compa
 ## 5. Scoring
 
 - Score = number of guesses used to find the target.
-- SP: shown on the results screen; "Play again" draws a new random target from the same pool.
+- SP: stats/share results screen (§8); "Play Again" draws a new random target from the same pool.
 - MP (planned): lowest total guess count across players wins.
+
+## 8. Results / stats screen (stardle-style, v0.2)
+
+After solving:
+
+- Header: target ship name + "You solved this STARDLE in N guesses!" (localized).
+- Stat boxes: **Total Played**, **Average Score** (avg guesses), **Guesses** (this game), **Unique Guesses** (all-time unique ships guessed). Persisted per browser in `localStorage` (`scsg-stats`); no accounts, no server storage.
+- Share card: headline ("I found the X in N attempts!"), a coloured grid (one square per guess row × feedback column: green/orange/red), the game URL, and **Copy** (clipboard text with emoji grid 🟩🟧🟥) / **Post** (X/Twitter intent) buttons.
+- "Play Again — Guess Star Citizen ships without limit." card + "Change settings".
 
 ## 6. Presentation
 
