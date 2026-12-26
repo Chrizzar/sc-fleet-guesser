@@ -64,7 +64,8 @@ export function compareGuess(guess, target) {
   // Numerics
   result.length = numericFeedback(guess.lengthM ?? null, target.lengthM ?? null, BANDS.length);
   result.cost = numericFeedback(guess.costUSD ?? null, target.costUSD ?? null, BANDS.cost);
-  result.cargo = numericFeedback(guess.cargoSCU ?? null, target.cargoSCU ?? null, BANDS.cargo);
+  // cargoSCU 0 renders as "—" in the UI, so it must also be feedback-neutral
+  result.cargo = numericFeedback(guess.cargoSCU || null, target.cargoSCU || null, BANDS.cargo);
   const gCrew = guess.crewMax ?? guess.crewMin ?? null;
   const tCrew = target.crewMax ?? target.crewMin ?? null;
   result.crew = numericFeedback(gCrew, tCrew, BANDS.crew);
