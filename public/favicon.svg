@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- Star Guesser tab icon: ship silhouette over feedback colours -->
+  <rect width="64" height="64" rx="14" fill="#0d1220"/>
+  <rect x="6" y="46" width="12" height="12" rx="3" fill="#1f9d55"/>
+  <rect x="26" y="46" width="12" height="12" rx="3" fill="#d99a1b"/>
+  <rect x="46" y="46" width="12" height="12" rx="3" fill="#b3262e"/>
+  <path d="M32 6 L47 40 L32 32 L17 40 Z" fill="#e8ecf4"/>
+  <path d="M32 6 L47 40 L32 32 Z" fill="#4fa3e3"/>
+</svg>

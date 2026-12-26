@@ -221,7 +221,7 @@ table.board td {
 }
 
 /* Bigger column text (Role(s)/Length/Value/Cargo/Crew/Release Year) */
-table.board td .val { font-size: 1.05rem; }
+table.board td .val { font-size: 1.15rem; }
 
 /* White text with a black stroke for readability (stroke thickened per user feedback) */
 table.board td .val, table.board td .role-plain {
@@ -294,7 +294,7 @@ table.board td.orange .role-plain { color: #201503; text-shadow: none; }
   z-index: 1;
   color: #fff;
   font-weight: 700;
-  font-size: 1rem;
+  font-size: 1.05rem;
 }
 
 /* Ship column: coloured hue around the border; image zoomed to fill the box;
@@ -324,7 +324,13 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   color: var(--muted);
   font-size: 0.75rem;
   border-top: 1px solid var(--cell-border);
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 16px;
+  flex-wrap: wrap;
 }
+.footer-right { margin-left: auto; text-align: right; }
 
 /* Hint bulb button + hint text (user feature 2026-12-26) */
 .bulb {
@@ -348,10 +354,27 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 .hint-text {
   color: #ffd65a;
   font-weight: 600;
-  font-size: 0.9rem;
+  font-size: 1rem;
   align-self: center;
   max-width: 320px;
 }
+
+/* Hover popup listing all hints for the game (user feedback 2026-12-26) */
+.hint-pop {
+  position: fixed;
+  z-index: 800;
+  transform: translateY(-100%);
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 10px;
+  padding: 10px 14px;
+  max-width: 300px;
+  font-size: 0.88rem;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.hint-pop strong { display: block; margin-bottom: 6px; color: #ffd65a; }
+.hint-pop div { padding: 3px 0; }
+.hint-pop div.used { color: var(--muted); text-decoration: line-through; }
 
 /* Results header: manufacturer over model, centred */
 .results-ship-name { display: flex; flex-direction: column; align-items: center; gap: 2px; }

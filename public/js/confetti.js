@@ -68,9 +68,9 @@ function playPopSound() {
   }
 }
 
-// ---------- visuals: confetti rain from above the window, falling to the ground ----------
-// User spec (2026-12-26): rain reaches above the window, falls past the bottom (ground),
-// lasts ~15 s total, realistic (sway, flutter, varied sizes).
+// ---------- visuals: confetti EXPLOSION, like the reference celebration video ----------
+// Radial bursts from two bottom corners + centre (fast, wide cone), pieces spin and flutter,
+// decelerate, then rain down past the bottom (ground). ~15 s total (user spec 2026-12-26).
 function spawnConfetti() {
   const canvas = document.createElement("canvas");
   canvas.className = "confetti-canvas";
@@ -78,51 +78,58 @@ function spawnConfetti() {
   canvas.height = window.innerHeight;
   document.body.appendChild(canvas);
   const g = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
 
   const parts = [];
-  const spawn = (n, fromTop) => {
+  const burst = (ox, oy, n, dir, spread, speedMin, speedMax) => {
     for (let i = 0; i < n; i++) {
+      const angle = dir + (Math.random() - 0.5) * spread;
+      const speed = speedMin + Math.random() * (speedMax - speedMin);
       parts.push({
-        x: Math.random() * canvas.width,
-        y: fromTop
-          ? -20 - Math.random() * canvas.height * 0.6 // start above the visible window
-          : -20 - Math.random() * 80,
-        vy: 1.2 + Math.random() * 2.4,
-        swayAmp: 0.4 + Math.random() * 1.4,
-        swayFreq: 0.008 + Math.random() * 0.02,
+        x: ox, y: oy,
+        vx: Math.cos(angle) * speed,
+        vy: Math.sin(angle) * speed,
+        swayAmp: 0.3 + Math.random() * 1.2,
+        swayFreq: 0.006 + Math.random() * 0.016,
         swayPhase: Math.random() * Math.PI * 2,
         w: 4 + Math.random() * 6,
         h: 7 + Math.random() * 9,
         rot: Math.random() * Math.PI,
-        vr: (Math.random() - 0.5) * 0.22,
+        vr: (Math.random() - 0.5) * 0.3,
         tilt: Math.random() * Math.PI,
-        vt: 0.05 + Math.random() * 0.1, // flutter (paper twist)
+        vt: 0.06 + Math.random() * 0.12, // flutter (paper twist)
         color: COLORS[Math.floor(Math.random() * COLORS.length)],
         gone: false,
       });
     }
   };
 
-  spawn(260, true);          // main rain, filling from above the window
-  const secondWave = setTimeout(() => spawn(160, true), 2500); // late wave keeps it alive
+  // The explosion: left cannon, right cannon, centre pop (angles in canvas coords, y down)
+  burst(W * 0.12, H * 0.92, 150, -Math.PI / 3, 0.9, 9, 17);   // up-right
+  burst(W * 0.88, H * 0.92, 150, -Math.PI + Math.PI / 3, 0.9, 9, 17); // up-left
+  burst(W * 0.5, H * 0.55, 130, -Math.PI / 2, Math.PI * 1.6, 5, 13);  // centre pop
+  const secondWave = setTimeout(() => {
+    burst(W * 0.3, H * 0.95, 110, -Math.PI / 2.4, 1.0, 8, 15);
+    burst(W * 0.7, H * 0.95, 110, -Math.PI / 1.7, 1.0, 8, 15);
+  }, 2500);
 
   const start = performance.now();
   const DURATION = 15000; // user spec: 15 s total
   function frame(now) {
     const elapsed = now - start;
-    g.clearRect(0, 0, canvas.width, canvas.height);
+    g.clearRect(0, 0, W, H);
     let alive = 0;
     for (const p of parts) {
       if (p.gone) continue;
-      p.vy += 0.045;                       // gravity, capped by drag below
-      p.vy = Math.min(p.vy, 4.5);          // terminal velocity (paper, not stone)
-      p.x += Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
+      p.vx *= 0.965;                 // air drag: burst decelerates quickly...
+      p.vy = p.vy * 0.965 + 0.16;    // ...then gravity wins and it rains down
+      p.x += p.vx + Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
       p.y += p.vy;
       p.rot += p.vr;
       p.tilt += p.vt;
-      if (p.y > canvas.height + 40) { p.gone = true; continue; } // fell to the ground
+      if (p.y > H + 40 || p.x < -60 || p.x > W + 60) { p.gone = true; continue; }
       alive++;
-      const squash = 0.4 + 0.6 * Math.abs(Math.sin(p.tilt));     // flutter twist
+      const squash = 0.4 + 0.6 * Math.abs(Math.sin(p.tilt)); // flutter twist
       g.save();
       g.globalAlpha = 0.95;
       g.translate(p.x, p.y);

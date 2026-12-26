@@ -3,7 +3,8 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Star Citizen Ship Guesser</title>
+  <title>Star Guesser — Star Citizen</title>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
 <body>
@@ -65,7 +66,7 @@
         </div>
       </div>
       <div class="guess-bar">
-        <input id="guessSearch" class="search" type="text" data-i18n-placeholder="search" placeholder="Enter ship name..." autocomplete="off" />
+        <input id="guessSearch" class="search" type="text" placeholder="Enter ship name..." autocomplete="off" />
         <div id="guessSuggestions" class="suggestions hidden"></div>
         <button id="btnGuess" data-i18n="guessButton">Guess</button>
         <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
@@ -142,6 +143,7 @@
 
   <footer class="footer">
     <span data-i18n="credit">Data &amp; images: api.star-citizen.wiki / starcitizen.tools — fan project, non-commercial.</span>
+    <span class="footer-right" data-i18n="creditsRSI">All Credits to Roberts Space Industries</span>
   </footer>
 
   <script type="module" src="js/app.js"></script>

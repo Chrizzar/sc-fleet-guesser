@@ -52,6 +52,14 @@ function applyLang() {
   });
   renderHead();
   updatePoolCount();
+  updatePlaceholder();
+}
+
+// Placeholder adapts to the selected pool composition (user feedback 2026-12-26)
+function updatePlaceholder() {
+  const f = currentFilter();
+  const key = f.ships && f.vehicles ? "searchBoth" : f.ships ? "searchShip" : "searchVehicle";
+  $("guessSearch").placeholder = t(key);
 }
 
 $("langSelect").addEventListener("change", (e) => {
@@ -83,6 +91,7 @@ function updatePoolCount() {
     const pool = buildPool(state.dataset, currentFilter());
     $("poolCount").textContent = `Pool: ${pool.length} entries`;
     $("filterError").classList.toggle("hidden", currentFilter().ships || currentFilter().vehicles);
+    updatePlaceholder();
   } catch {
     $("filterError").classList.remove("hidden");
     $("poolCount").textContent = "";
@@ -314,12 +323,49 @@ $("btnHint").addEventListener("click", () => {
   $("btnHint").classList.add("lit");
 });
 
+// Hovering (or focusing) the bulb shows ALL hints for this game in a popup
+// (user feedback 2026-12-26); already-revealed hints are struck through.
+let hintPopEl = null;
+function showHintsPopup() {
+  if (!state.hints.length) return;
+  if (!hintPopEl) {
+    hintPopEl = document.createElement("div");
+    hintPopEl.className = "hint-pop hidden";
+    document.body.appendChild(hintPopEl);
+  }
+  const r = $("btnHint").getBoundingClientRect();
+  hintPopEl.innerHTML =
+    `<strong>${escapeHtml(t("hintsAllTitle"))}</strong>` +
+    state.hints
+      .map((h, i) => `<div class="${i < state.hintIdx ? "used" : ""}">${escapeHtml(t(h.key)(h.arg))}</div>`)
+      .join("");
+  hintPopEl.style.top = `${r.top - 10}px`;
+  hintPopEl.style.left = `${Math.max(8, Math.min(r.left - 40, window.innerWidth - 320))}px`;
+  hintPopEl.classList.remove("hidden");
+}
+function hideHintsPopup() {
+  hintPopEl?.classList.add("hidden");
+}
+$("btnHint").addEventListener("mouseenter", showHintsPopup);
+$("btnHint").addEventListener("mouseleave", hideHintsPopup);
+$("btnHint").addEventListener("focus", showHintsPopup);
+$("btnHint").addEventListener("blur", hideHintsPopup);
+
 function submitGuess() {
-  const name = $("guessSearch").value.trim().toLowerCase();
+  const raw = $("guessSearch").value.trim();
+  const name = raw.toLowerCase();
+  // Empty input: ask for a name instead of a pool error (user feedback 2026-12-26)
+  if (!name) {
+    $("guessMsg").textContent = t("enterName");
+    $("guessMsg").classList.remove("hidden");
+    return;
+  }
   const entry =
     pendingGuess ?? state.pool.find((e) => e.name.toLowerCase() === name);
   if (!entry) {
-    $("guessMsg").textContent = t("notInPool");
+    // Distinguish "does not exist" from "exists but filtered out of the pool"
+    const exists = state.dataset.some((e) => e.name.toLowerCase() === name);
+    $("guessMsg").textContent = exists ? t("notInPool") : t("notExist");
     $("guessMsg").classList.remove("hidden");
     return;
   }
@@ -343,10 +389,13 @@ function submitGuess() {
   appendGuessRow({ entry, fb });
 
   if (fb.won) {
-    // Lock input during the results delay so no extra guesses inflate stats/grid (peer-review fix).
+    // Lock input so no extra guesses inflate stats/grid (peer-review fix).
     $("guessSearch").disabled = true;
     $("btnGuess").disabled = true;
-    setTimeout(showResults, 900);
+    // Let the full tile reveal finish (8 x 312 ms stagger + 300 ms fade), then wait 1 s
+    // before switching to the winning page (user feedback 2026-12-26).
+    const revealDone = (COLUMNS.length - 1) * 312 + 300;
+    setTimeout(showResults, revealDone + 1000);
   }
 }
 
