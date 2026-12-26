@@ -1,0 +1,25 @@
+Multiplayer Star Citizen Guesser game:
+3 player for example.
+We each select a ship
+Then the opponents randomly get's assigned a ship that they need to guess.
+The game will be about who can guess the ship for the less guesses.
+
+- I needs to be similar to https://stardle.net/unlimited
+- Where for each guess the process will show:
+* Red for incorrect
+* Orange for close with arrow up for bigger value and arrow down for a lower value
+* Green for correct
+- Each ship guess must show the details of the ship
+
+Columns will be:
+Ship,
+Manufacturer,
+Role(s),
+Length,
+Cost,
+Cargo,
+Crew,
+Release Year
+
+
+The game needs to be hostable from a web-browser and players from the out-side can join via a room-code.
