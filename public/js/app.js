@@ -149,8 +149,7 @@ function startGame(f, exclude = null) {
   }
   state.guesses = [];
   pendingGuess = null; // peer-review fix: stale suggestion must not leak into a new game
-  $("guessSuggestions").innerHTML = "";
-  activeSuggestion = -1;
+  closeSuggestions();
   // Hints (optional, easier mode): up to 3 weak clues per game
   state.hints = state.filter.hints ? computeHints(state.target) : [];
   state.hintIdx = 0;
@@ -290,51 +289,73 @@ function suggest(query) {
   // Manufacturer names ("Aegis", "RSI", ...) also match when the optional setting is on
   // (user feedback 2026-12-26, items 8+9).
   const matchMfr = state.filter.mfrSearch;
-  return state.pool
-    .filter(
-      (e) =>
-        (e.name.toLowerCase().includes(q) || (matchMfr && e.manufacturer.toLowerCase().includes(q))) &&
-        !state.guesses.some((g) => g.entry.id === e.id)
-    )
-    .slice(0, 8);
+  // All matches are offered (user feedback 2026-12-27: only 8 showed before); the box
+  // keeps its fixed size and scrolls, so a long list never enlarges the dropdown.
+  return state.pool.filter(
+    (e) =>
+      (e.name.toLowerCase().includes(q) || (matchMfr && e.manufacturer.toLowerCase().includes(q))) &&
+      !state.guesses.some((g) => g.entry.id === e.id)
+  );
 }
 
 function renderSuggestions() {
   const box = $("guessSuggestions");
   const items = suggest($("guessSearch").value);
   box.innerHTML = "";
-  activeSuggestion = -1;
+  setActiveSuggestion(-1);
   if (!items.length) {
-    box.classList.add("hidden");
+    closeSuggestions();
     return;
   }
   items.forEach((e, i) => {
     const div = document.createElement("div");
+    div.id = `sg-opt-${i}`;
+    div.setAttribute("role", "option");
+    div.setAttribute("aria-selected", "false");
     div.textContent = state.filter.mfrSearch ? `${e.name} — ${e.manufacturer}` : e.name;
     div.addEventListener("mousedown", (ev) => {
       ev.preventDefault();
       pendingGuess = e;
       $("guessSearch").value = e.name;
-      box.classList.add("hidden");
+      closeSuggestions();
     });
     // Mouse hover highlights the entry, same as keyboard navigation (user feedback 2026-12-26)
-    div.addEventListener("mouseenter", () => {
-      activeSuggestion = i;
-      [...box.children].forEach((el, j) => el.classList.toggle("active", j === i));
-    });
+    div.addEventListener("mouseenter", () => setActiveSuggestion(i));
     box.appendChild(div);
   });
   box.classList.remove("hidden");
+  $("guessSearch").setAttribute("aria-expanded", "true");
 }
 
 // Keyboard navigation over suggestions (peer-review fix: was mouse-only).
 let activeSuggestion = -1;
 
+// Single place that moves the keyboard/hover highlight (also keeps ARIA in sync).
+function setActiveSuggestion(i) {
+  activeSuggestion = i;
+  const box = $("guessSuggestions");
+  [...box.children].forEach((el, j) => {
+    const on = j === i;
+    el.classList.toggle("active", on);
+    el.setAttribute("aria-selected", on ? "true" : "false");
+  });
+  if (i >= 0) $("guessSearch").setAttribute("aria-activedescendant", `sg-opt-${i}`);
+  else $("guessSearch").removeAttribute("aria-activedescendant");
+}
+
+// Hide the dropdown and clear its state (Escape, blur, or after a guess/selection).
+function closeSuggestions() {
+  $("guessSuggestions").classList.add("hidden");
+  $("guessSuggestions").innerHTML = "";
+  setActiveSuggestion(-1);
+  $("guessSearch").setAttribute("aria-expanded", "false");
+}
+
 function moveSuggestion(delta) {
   const items = [...$("guessSuggestions").children];
   if (!items.length) return;
-  activeSuggestion = (activeSuggestion + delta + items.length) % items.length;
-  items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestion));
+  const next = (activeSuggestion + delta + items.length) % items.length;
+  setActiveSuggestion(next);
   // Auto-scroll the list when the keyboard selection leaves the visible area
   // (user feedback 2026-12-27)
   items[activeSuggestion].scrollIntoView({ block: "nearest" });
@@ -345,13 +366,23 @@ function acceptActiveSuggestion() {
   if (activeSuggestion >= 0 && items[activeSuggestion]) items[activeSuggestion].dispatchEvent(new MouseEvent("mousedown"));
 }
 
-$("guessSearch").addEventListener("input", () => { pendingGuess = null; activeSuggestion = -1; renderSuggestions(); });
+$("guessSearch").addEventListener("input", () => { pendingGuess = null; renderSuggestions(); });
 $("guessSearch").addEventListener("keydown", (e) => {
   if (e.key === "Enter") {
     if (activeSuggestion >= 0) { acceptActiveSuggestion(); submitGuess(); }
     else submitGuess();
   } else if (e.key === "ArrowDown") { e.preventDefault(); moveSuggestion(1); }
   else if (e.key === "ArrowUp") { e.preventDefault(); moveSuggestion(-1); }
+  // Escape closes the dropdown (UX review 2026-12-27: it used to stay stuck open)
+  else if (e.key === "Escape") { e.preventDefault(); closeSuggestions(); }
+});
+// Clicking/tabbing away closes the list; refocusing with text re-opens it.
+// The 150 ms grace lets a suggestion's mousedown (which preventDefaults) win first.
+$("guessSearch").addEventListener("blur", () => {
+  setTimeout(() => { if (document.activeElement !== $("guessSearch")) closeSuggestions(); }, 150);
+});
+$("guessSearch").addEventListener("focus", () => {
+  if ($("guessSearch").value.trim() && $("guessSuggestions").classList.contains("hidden")) renderSuggestions();
 });
 $("btnGuess").addEventListener("click", submitGuess);
 
@@ -429,11 +460,9 @@ function submitGuess() {
     return;
   }
   $("guessMsg").classList.add("hidden");
-  $("guessSuggestions").classList.add("hidden");
   // Clear stale suggestion state (QA M3): a hidden list with children + active index could
   // otherwise inject a phantom guess on a later Enter from an empty input.
-  $("guessSuggestions").innerHTML = "";
-  activeSuggestion = -1;
+  closeSuggestions();
 
   const fb = compareGuess(entry, state.target);
   state.guesses.push({ entry, fb });

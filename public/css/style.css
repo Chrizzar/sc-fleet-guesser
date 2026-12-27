@@ -162,7 +162,16 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); background:
 }
 .suggestions {
   max-width: 480px;
-  background: var(--panel);
+  /* Scroll shadows (UX review 2026-12-27): soft edge shading hints that the list
+     scrolls in that direction and fades away at the scroll end — the thin scrollbar
+     alone was easy to miss once lists grew past ~200 entries. `local` cover layers
+     hide the cast shadow while at the respective edge. */
+  background:
+    linear-gradient(var(--panel) 45%, rgba(13, 18, 32, 0)) top / 100% 22px no-repeat local,
+    linear-gradient(rgba(13, 18, 32, 0), var(--panel) 55%) bottom / 100% 22px no-repeat local,
+    radial-gradient(farthest-side at 50% 0, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)) top / 130% 10px no-repeat scroll,
+    radial-gradient(farthest-side at 50% 100%, rgba(0, 0, 0, 0.55), rgba(0, 0, 0, 0)) bottom / 130% 10px no-repeat scroll,
+    var(--panel);
   border: 1px solid var(--cell-border);
   border-radius: 10px;
   max-height: 240px;
@@ -250,7 +259,10 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); background:
 .game-head strong { color: var(--text); }
 .guess-bar { position: relative; display: flex; gap: 10px; align-items: flex-start; }
 .guess-bar .search { flex: 1; }
-.guess-bar .suggestions { position: absolute; top: 46px; left: 0; z-index: 5; }
+/* Width matches the search input (max-width 480 px caps it) instead of shrinking
+   to the widest match — the dropdown used to jitter between 348–480 px with the query
+   (UX review 2026-12-27). */
+.guess-bar .suggestions { position: absolute; top: 46px; left: 0; z-index: 5; width: 100%; }
 
 .board-wrap { overflow-x: auto; margin-top: 16px; }
 table.board { border-collapse: separate; border-spacing: 6px; width: 100%; }

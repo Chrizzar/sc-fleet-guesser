@@ -71,8 +71,9 @@
         </div>
       </div>
       <div class="guess-bar">
-        <input id="guessSearch" class="search" type="text" placeholder="Enter ship name..." autocomplete="off" />
-        <div id="guessSuggestions" class="suggestions hidden"></div>
+        <input id="guessSearch" class="search" type="text" placeholder="Enter ship name..." autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="guessSuggestions" aria-autocomplete="list" />
+        <div id="guessSuggestions" class="suggestions hidden" role="listbox"></div>
         <button id="btnGuess" data-i18n="guessButton">Guess</button>
         <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
         <span id="hintText" class="hint-text" aria-live="polite"></span>
