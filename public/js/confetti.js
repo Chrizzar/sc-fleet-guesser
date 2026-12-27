@@ -104,25 +104,22 @@ function spawnConfetti() {
     }
   };
 
-  // The explosion: left cannon, right cannon, centre pop (angles in canvas coords, y down).
-  // Higher launch speeds so pieces explode OUT with more distance (user spec 2026-12-27).
-  burst(W * 0.12, H * 0.92, 180, -Math.PI / 3, 0.9, 14, 26);   // up-right
-  burst(W * 0.88, H * 0.92, 180, -Math.PI + Math.PI / 3, 0.9, 14, 26); // up-left
-  burst(W * 0.5, H * 0.55, 160, -Math.PI / 2, Math.PI * 1.6, 8, 20);  // centre pop
-  const secondWave = setTimeout(() => {
-    burst(W * 0.3, H * 0.95, 140, -Math.PI / 2.4, 1.0, 12, 22);
-    burst(W * 0.7, H * 0.95, 140, -Math.PI / 1.7, 1.0, 12, 22);
-  }, 2500);
+  // One celebration moment only (user feedback 2026-12-27): no delayed second wave.
+  // The two cannons fire from the window CORNERS with higher launch speeds so the
+  // pieces reach further; a centre pop adds volume at the same instant.
+  burst(0, H, 200, -Math.PI / 3, 0.9, 18, 32);        // bottom-left corner, up-right
+  burst(W, H, 200, -Math.PI + Math.PI / 3, 0.9, 18, 32); // bottom-right corner, up-left
+  burst(W * 0.5, H * 0.55, 160, -Math.PI / 2, Math.PI * 1.6, 8, 20); // centre pop
 
   const start = performance.now();
-  const DURATION = 15000; // user spec: 15 s total
+  const DURATION = 20000; // last longer (user feedback 2026-12-27)
   function frame(now) {
     const elapsed = now - start;
     g.clearRect(0, 0, W, H);
     let alive = 0;
     for (const p of parts) {
       if (p.gone) continue;
-      p.vx *= 0.975;                 // light horizontal drag: the burst travels far...
+      p.vx *= 0.98;                  // lighter horizontal drag: the burst reaches further...
       p.vy = p.vy * 0.94 + 0.13;     // ...then settles into a SLOW fluttering fall
                                      // (terminal ~2.2 px/frame) towards and past the ground
       p.x += p.vx + Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
@@ -144,7 +141,6 @@ function spawnConfetti() {
     if ((alive > 0 || elapsed < 4000) && elapsed < DURATION) {
       requestAnimationFrame(frame);
     } else {
-      clearTimeout(secondWave);
       canvas.remove();
     }
   }
