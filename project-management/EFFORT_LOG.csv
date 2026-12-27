@@ -63,3 +63,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-004a,QA sweep: suite + SP regression + MP sessions + EN/DA,120,60 (est),50%,34/34 tests; SP live check post-MP; MP host/guest verified; hosting proposal written (docs/HOSTING-PROPOSAL.md)
 2026-12-27,PROJ-005,Hosting prep: render.yaml + proposal naming fix + README,60,20 (est),33%,Tier naming corrected per render.com/pricing (Hobby workspace; free compute plan); deploy pending user GitHub/Render steps
 2026-12-27,PROJ-005,Render deploy dry-run from fresh clone,60,20 (est),33%,npm ci + tsc + boot + static 200 + WS joined all green from a node_modules-less copy; branch main
+2026-12-27,PROJ-002,User-facing multiplayer guide (docs/MULTIPLAYER-GUIDE.md),30,10 (est),33%,Join/host/rounds/scoring/leavers documented; deploy still pending user GitHub+Render steps
