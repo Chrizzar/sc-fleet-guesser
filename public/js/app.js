@@ -194,6 +194,11 @@ function cell(cls, valHtml, arrow) {
   }
   const v = document.createElement("span");
   v.className = "val";
+  // The special fallback strings render one size smaller than normal values/years
+  // (user feedback 2026-12-27)
+  if (String(valHtml).includes("Pledge Not Available") || String(valHtml).trim() === "Unreleased") {
+    v.classList.add("val-small");
+  }
   // Support two-line cells (e.g. "Pledge Not Available / 0")
   v.innerHTML = String(valHtml).replace(/\n/g, "<br/>");
   td.appendChild(v);

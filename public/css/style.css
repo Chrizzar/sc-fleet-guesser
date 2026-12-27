@@ -320,6 +320,10 @@ table.board td .val { font-size: 1.15rem; overflow-wrap: break-word; }
 /* Length..Release Year get a bigger type step (user feedback 2026-12-27);
    the ≤1241 px query scales it back down so narrow windows still fit words */
 table.board td:nth-child(n+4) .val { font-size: 1.25rem; }
+/* Fallback strings ("Pledge Not Available / 0", "Unreleased") stay smaller than the
+   normal values/years (user feedback 2026-12-27); placed after the step above so the
+   equal-specificity rule wins */
+table.board td .val.val-small { font-size: 0.95rem; }
 
 /* White text with a black stroke for readability (stroke thickened per user feedback) */
 table.board td .val, table.board td .role-plain {
@@ -396,7 +400,7 @@ table.board td.orange .role-plain { color: #201503; text-shadow: none; }
   z-index: 1;
   color: #fff;
   font-weight: 700;
-  font-size: 1rem; /* role text a touch smaller, stardle-style (user feedback 2026-12-27) */
+  font-size: 1.05rem; /* role text a step below the stat text, then nudged up per user feedback 2026-12-27 */
 }
 
 
@@ -457,7 +461,7 @@ table.board td.ship-cell.red { border-color: var(--red); }
   table.board td .val { font-size: 1rem; }
   table.board td:nth-child(n+4) .val { font-size: 1.05rem; } /* keep the bigger step, scaled for narrow windows */
   table.board td.ship-cell .val { font-size: 1rem; }
-  .role-plain { font-size: 0.9rem; }
+  .role-plain { font-size: 0.95rem; }
 }
 
 /* Tiles fade in left→right; 8 x 0.312 s = 2.5 s total reveal (user spec) */

@@ -96,6 +96,9 @@ export function compareGuess(guess, target) {
   const gCost = guess.costUSD ?? guess.uexPrice ?? null;
   const tCost = target.costUSD ?? target.uexPrice ?? null;
   result.cost = numericFeedback(gCost, tCost, BANDS.cost);
+  // A "Pledge Not Available" guess cell is green only when the target also lacks a
+  // price, red otherwise (user feedback 2026-12-27) — replaces the neutral state here.
+  if (gCost == null) result.cost = { state: tCost == null ? "green" : "red", dir: null };
   // Cargo: 0 is a real value (no cargo), not missing data — the cell must be coloured
   // (user feedback 2026-12-26: black/empty cargo cell looked broken). Only true nulls stay neutral.
   result.cargo = numericFeedback(guess.cargoSCU ?? null, target.cargoSCU ?? null, BANDS.cargo);

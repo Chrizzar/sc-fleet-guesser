@@ -111,12 +111,14 @@ test("compareGuess: Unreleased year handling", () => {
   assert.ok(fb2.won);
 });
 
-test("compareGuess: nulls are neutral (no colour, no arrow)", () => {
+test("compareGuess: pledge-unavailable cell is red (wrong) / green (correct), per user rule 2026-12-27", () => {
   const a = mk({ name: "A", costUSD: null });
   const b = mk({ name: "B", costUSD: 100 });
   const fb = compareGuess(a, b);
-  assert.equal(fb.cost.state, "neutral");
+  assert.equal(fb.cost.state, "red"); // "Pledge Not Available" vs a priced target = incorrect
   assert.equal(fb.cost.dir, null);
+  const both = compareGuess(mk({ name: "C", costUSD: null }), mk({ name: "D", costUSD: null }));
+  assert.equal(both.cost.state, "green"); // both lacking a price = correct
 });
 
 test("displayValue formatting", () => {
