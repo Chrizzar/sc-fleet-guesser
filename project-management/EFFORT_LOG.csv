@@ -51,3 +51,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-046,Caret state flip simplification,15,5 (est),33%,Removed caretBounce keyframes; kept transition on transform
 2026-12-27,PROJ-047,Language caret SVG chevron,20,10 (est),50%,Inline stroke SVG in the button; same rotate transform for open state
 2026-12-27,PROJ-048,Manufacturer code in search,30,10 (est),33%,One-line filter extension in suggest(); gated by the manufacturer-search option as before
+2026-12-27,PROJ-049,Stats modal scroll container,45,20 (est),44%,Headless profile has 0 games so scroll itself not screenshot-demoed; CSS recipe copied from verified dropdown scrollbar
