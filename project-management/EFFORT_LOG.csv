@@ -24,3 +24,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-019,Menu width + themed scrollbar,30,15 (est),50%,Headless capture hides overlay scrollbars at rest; styling verified via CSS + scrollable list
 2026-12-27,PROJ-020,Confetti retune (wider explosion + slow fall),45,20 (est),44%,GIF reference only readable as first frame; retuned speeds/drag/size from it plus user description
 2026-12-27,PROJ-021,Confetti: remove second wave + corner cannons + longer life,30,15 (est),50%,Single explosion moment now; corner origins + speed/drag tuned
+2026-12-27,PROJ-022,Confetti steeper + slower fall,30,15 (est),50%,Rise height computed against an 800px window before tuning; drag/gravity rebalanced together to keep fall slow

@@ -107,9 +107,11 @@ function spawnConfetti() {
   // One celebration moment only (user feedback 2026-12-27): no delayed second wave.
   // The two cannons fire from the window CORNERS with higher launch speeds so the
   // pieces reach further; a centre pop adds volume at the same instant.
-  burst(0, H, 200, -Math.PI / 3, 0.9, 18, 32);        // bottom-left corner, up-right
-  burst(W, H, 200, -Math.PI + Math.PI / 3, 0.9, 18, 32); // bottom-right corner, up-left
-  burst(W * 0.5, H * 0.55, 160, -Math.PI / 2, Math.PI * 1.6, 8, 20); // centre pop
+  // Steeper angles (~80°/100°) and higher speeds so the arcs reach the TOP of the
+  // window (user feedback 2026-12-27)
+  burst(0, H, 200, -Math.PI / 2 + 0.35, 0.9, 26, 46);   // bottom-left corner, steeply up-right
+  burst(W, H, 200, -Math.PI / 2 - 0.35, 0.9, 26, 46);   // bottom-right corner, steeply up-left
+  burst(W * 0.5, H * 0.55, 160, -Math.PI / 2, Math.PI * 1.6, 12, 28); // centre pop
 
   const start = performance.now();
   const DURATION = 20000; // last longer (user feedback 2026-12-27)
@@ -120,8 +122,8 @@ function spawnConfetti() {
     for (const p of parts) {
       if (p.gone) continue;
       p.vx *= 0.98;                  // lighter horizontal drag: the burst reaches further...
-      p.vy = p.vy * 0.94 + 0.13;     // ...then settles into a SLOW fluttering fall
-                                     // (terminal ~2.2 px/frame) towards and past the ground
+      p.vy = p.vy * 0.95 + 0.07;     // ...then settles into a SLOWER fluttering fall
+                                     // (terminal ~1.4 px/frame) towards and past the ground
       p.x += p.vx + Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
       p.y += p.vy;
       p.rot += p.vr;
