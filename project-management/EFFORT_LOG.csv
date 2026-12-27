@@ -39,3 +39,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-034,Reset statistics feature + UX hardening,120,110 (est),92%,UX specialist caught a critical instant-close bug in my first implementation; focus trap + aria additions included
 2026-12-27,PROJ-035,Reset button relabel + quiet inline styling,30,15 (est),50%,Pure CSS/label change; user explicitly waived the UX gate
 2026-12-27,PROJ-036,Board spacing + cell font bump,30,10 (est),33%,Pure CSS; verified via live screenshot of a guess row
+2026-12-27,PROJ-037,Board column layout + UX verification,180,150 (est),83%,Chrome silently drops clamp()/% on <col> under table-layout:fixed - documented in CSS comment; plain percentages used instead
