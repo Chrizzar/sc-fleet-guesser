@@ -89,11 +89,11 @@ function spawnConfetti() {
         x: ox, y: oy,
         vx: Math.cos(angle) * speed,
         vy: Math.sin(angle) * speed,
-        swayAmp: 0.3 + Math.random() * 1.2,
+        swayAmp: 0.5 + Math.random() * 1.5, // fluttering fall like Confetti.gif
         swayFreq: 0.006 + Math.random() * 0.016,
         swayPhase: Math.random() * Math.PI * 2,
-        w: 4 + Math.random() * 6,
-        h: 7 + Math.random() * 9,
+        w: 3 + Math.random() * 4, // small dense pieces, gif-like
+        h: 5 + Math.random() * 6,
         rot: Math.random() * Math.PI,
         vr: (Math.random() - 0.5) * 0.3,
         tilt: Math.random() * Math.PI,
@@ -104,13 +104,14 @@ function spawnConfetti() {
     }
   };
 
-  // The explosion: left cannon, right cannon, centre pop (angles in canvas coords, y down)
-  burst(W * 0.12, H * 0.92, 150, -Math.PI / 3, 0.9, 9, 17);   // up-right
-  burst(W * 0.88, H * 0.92, 150, -Math.PI + Math.PI / 3, 0.9, 9, 17); // up-left
-  burst(W * 0.5, H * 0.55, 130, -Math.PI / 2, Math.PI * 1.6, 5, 13);  // centre pop
+  // The explosion: left cannon, right cannon, centre pop (angles in canvas coords, y down).
+  // Higher launch speeds so pieces explode OUT with more distance (user spec 2026-12-27).
+  burst(W * 0.12, H * 0.92, 180, -Math.PI / 3, 0.9, 14, 26);   // up-right
+  burst(W * 0.88, H * 0.92, 180, -Math.PI + Math.PI / 3, 0.9, 14, 26); // up-left
+  burst(W * 0.5, H * 0.55, 160, -Math.PI / 2, Math.PI * 1.6, 8, 20);  // centre pop
   const secondWave = setTimeout(() => {
-    burst(W * 0.3, H * 0.95, 110, -Math.PI / 2.4, 1.0, 8, 15);
-    burst(W * 0.7, H * 0.95, 110, -Math.PI / 1.7, 1.0, 8, 15);
+    burst(W * 0.3, H * 0.95, 140, -Math.PI / 2.4, 1.0, 12, 22);
+    burst(W * 0.7, H * 0.95, 140, -Math.PI / 1.7, 1.0, 12, 22);
   }, 2500);
 
   const start = performance.now();
@@ -121,13 +122,14 @@ function spawnConfetti() {
     let alive = 0;
     for (const p of parts) {
       if (p.gone) continue;
-      p.vx *= 0.965;                 // air drag: burst decelerates quickly...
-      p.vy = p.vy * 0.965 + 0.16;    // ...then gravity wins and it rains down
+      p.vx *= 0.975;                 // light horizontal drag: the burst travels far...
+      p.vy = p.vy * 0.94 + 0.13;     // ...then settles into a SLOW fluttering fall
+                                     // (terminal ~2.2 px/frame) towards and past the ground
       p.x += p.vx + Math.sin(elapsed * p.swayFreq + p.swayPhase) * p.swayAmp;
       p.y += p.vy;
       p.rot += p.vr;
       p.tilt += p.vt;
-      if (p.y > H + 40 || p.x < -60 || p.x > W + 60) { p.gone = true; continue; }
+      if (p.y > H + 60 || p.x < -60 || p.x > W + 60) { p.gone = true; continue; }
       alive++;
       const squash = 0.4 + 0.6 * Math.abs(Math.sin(p.tilt)); // flutter twist
       g.save();
