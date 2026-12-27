@@ -1,0 +1,11 @@
+# Render blueprint (PROJ-005). Free compute plan = $0 workspace fee (Hobby) +
+# spin-down after idle; upgrade plan by editing `plan` if cold starts become a problem.
+services:
+  - type: web
+    name: sc-ship-guesser
+    runtime: node
+    plan: free
+    buildCommand: npm ci && npm run build
+    startCommand: node dist/server.js
+    healthCheckPath: /
+    autoDeploy: true

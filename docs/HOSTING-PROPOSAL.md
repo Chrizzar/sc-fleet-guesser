@@ -6,20 +6,26 @@ WebSocket endpoint (DEC-028). A static-only host (Netlify/GitHub Pages) can run
 single-player but cannot run multiplayer — so a Node-capable host is required for
 the full game (carried note from PROJ-005 acceptance criteria).
 
-## Options compared
+## Options compared (naming corrected 2026-12-27 after checking render.com/pricing)
+
+Render's current model: **Workspace plans** (Hobby $0 / Pro $25 / Scale $499) with
+**compute plans on top**. The zero-cost route is the Hobby workspace + the **Free
+compute plan** for web services (spins down after idle; not for production use).
+The old "$7 Starter" name is now simply a $7/mo web-service compute plan (0.5 CPU,
+512 MB). New customers currently receive $15 in Render credits.
 
 | Option | Cost | WebSocket | Notes |
 |---|---|---|---|
-| **A. Render free Web Service** | 0 € | Yes | Spins down after ~15 min idle → ~30-60 s cold start on next visit; fine for a fan game, annoying for tournaments |
-| **B. Render Starter ($7/mo)** | 7 €/mo | Yes | No cold starts; simple dashboard deploy from GitHub |
-| **C. Fly.io** | ~0-3 €/mo | Yes | Small VM; more setup (fly.toml); good uptime for the price |
+| **A. Render Hobby workspace + Free compute plan** | 0 € | Yes | Spins down after ~15 min idle → ~30-60 s cold start; fine for a fan game |
+| **B. Render Hobby + $7/mo web-service compute plan** | 7 €/mo | Yes | No cold starts; same dashboard |
+| **C. Fly.io** | ~0-3 €/mo | Yes | Small VM; more setup (fly.toml) |
 | **D. Railway** | trial, then ~5 €/mo | Yes | Very easy DX; paid beyond trial |
-| **E. Small VPS (Hetzner etc.)** | ~4-6 €/mo | Yes | Full control, manual updates; most ops work |
+| **E. Small VPS (Hetzner etc.)** | ~4-6 €/mo | Yes | Full control, manual updates |
 | **F. Static-only (Netlify)** | 0 € | **No** | Single-player only; rejected as the main path |
 
-**Recommendation: A (Render free) to start** — zero cost, WebSocket-capable,
-deploy-from-GitHub in minutes; upgrade to B only if cold starts become a problem.
-If permanence and control matter more than cost: **C or D**.
+**Decision (user, 2026-12-27): option A** — Render free compute on the Hobby
+workspace; `render.yaml` blueprint pins `plan: free`. Upgrade to B only if cold
+starts become a problem.
 
 ## Deploy steps (Render, option A)
 1. Create a GitHub remote for this local-only repo and push (`main`).

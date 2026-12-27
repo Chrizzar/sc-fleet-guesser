@@ -54,3 +54,8 @@ npm start   # http://localhost:3000
 ## Licensing note
 
 Star Citizen assets (ship images, manufacturer logos) are the intellectual property of Cloud Imperium Games. This is a private fan project; no commercial use.
+## Hosting (PROJ-005)
+
+Deployed on Render (Hobby workspace + Free compute plan, decided 2026-12-27).
+The `render.yaml` blueprint pins build (`npm ci && npm run build`) and start
+(`node dist/server.js`); see `docs/HOSTING-PROPOSAL.md` for options and caveats.
