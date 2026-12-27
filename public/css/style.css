@@ -611,7 +611,27 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 button.danger { background: var(--red); color: #fff; }
 button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .btn-row.end { justify-content: flex-end; }
-.stats-actions { margin-top: 14px; }
+/* Quiet destructive action: small muted button sharing the row with the confetti line
+   (user feedback 2026-12-27); turns red on hover so the danger stays signalled */
+.stats-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 12px;
+  flex-wrap: wrap;
+}
+.stats-foot .stats-easter { margin: 0; }
+.ghost-btn {
+  background: none;
+  border: 1px solid var(--cell-border);
+  color: var(--muted);
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 4px 10px;
+  border-radius: 6px;
+}
+.ghost-btn:hover:not(:disabled) { color: var(--red); border-color: var(--red); }
 /* Confirmation stacks above the statistics modal it is opened from (same .modal z-index
    otherwise relies on DOM order; explicit is safer — UX pass 2026-12-27). The shadow
    elevates the dialog so the two stacked panels never read as one. */
