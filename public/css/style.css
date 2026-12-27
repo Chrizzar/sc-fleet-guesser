@@ -61,7 +61,10 @@ body {
   font-weight: 600;
 }
 .lang-btn:hover { border-color: var(--accent); background: #1a2440; }
-.lang-caret { font-size: 1.05rem; color: var(--accent); display: inline-block; transition: transform 0.2s ease; } /* bigger caret (user feedback 2026-12-27) */
+/* Chevron icon (stroke SVG, reference style from user 2026-12-27): v when closed,
+   rotates to ^ when opened */
+.lang-caret { color: var(--accent); display: inline-flex; align-items: center; transition: transform 0.2s ease; }
+.lang-caret svg { display: block; }
 /* Caret points down when closed and up when opened, with a smooth 0.2s turn
    (user feedback 2026-12-27: simple state flip, no bounce) */
 #langBtn[aria-expanded="true"] .lang-caret { transform: rotate(180deg); }
