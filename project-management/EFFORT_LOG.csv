@@ -52,3 +52,5 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-047,Language caret SVG chevron,20,10 (est),50%,Inline stroke SVG in the button; same rotate transform for open state
 2026-12-27,PROJ-048,Manufacturer code in search,30,10 (est),33%,One-line filter extension in suggest(); gated by the manufacturer-search option as before
 2026-12-27,PROJ-049,Stats modal scroll container,45,20 (est),44%,Headless profile has 0 games so scroll itself not screenshot-demoed; CSS recipe copied from verified dropdown scrollbar
+2026-12-27,PROJ-050,Milestone backup to D:\Strata\Project_Backups\SC_Ship-Guesser_SinglePlayer_Milestone,30,10 (est),33%,Robocopy /E full copy incl. .git + node_modules; verified 1974 files / 92.2 MB identical to source
+2026-12-27,PROJ-002,Multiplayer spec capture (WR-045),60,20 (est),33%,Spec doc + backlog tasks 002c-e + DEC-026; no implementation per user instruction
