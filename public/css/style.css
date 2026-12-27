@@ -768,6 +768,11 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-player.left { opacity: 0.55; }
 .mp-player .ghost-btn { padding: 2px 8px; font-size: 0.75rem; }
 .mp-pick { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+/* PROJ-052 (user request 2026-12-27): the pick input gets a positioning context so the
+   SP-identical suggestion dropdown can anchor under it exactly like in single-player. */
+.mp-combo { position: relative; flex: 1 1 260px; max-width: 480px; }
+.mp-combo .search { max-width: none; }
+.mp-combo .suggestions { position: absolute; top: 46px; left: 0; z-index: 5; width: 100%; }
 /* Disabled input feedback (multiplayer: locked after a guess until the round ends —
    the button already dims via button:disabled, the input must read as locked too) */
 .search:disabled { opacity: 0.55; cursor: not-allowed; }
@@ -791,6 +796,24 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-players-btn:hover:not(:disabled) { border-color: var(--accent); background: #1a2440; }
 /* † leaver legend under the round/session scoreboard */
 .mp-left-legend { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
+
+/* Invite-link nickname popup (user request 2026-12-27): narrower panel, the input spans
+   the full card width like the join screen's nickname field */
+.mp-nick-panel { width: min(92vw, 420px); }
+.mp-nick-panel h3 { margin-top: 0; }
+.mp-nick-panel label { display: block; margin: 12px 0 6px; font-weight: 600; }
+.mp-nick-input { max-width: none; }
+.mp-nick-panel .btn-row { margin-top: 16px; }
+
+/* MP session statistics modal (user request 2026-12-27): sub-headers between the two
+   tables keep the modal-panel's type scale; the first one needs no top gap */
+#mpStatsModal h3 { margin: 16px 0 0; }
+/* The heading inside .modal-head must keep the SP stats-modal rhythm (margin 0, ✕ on the
+   title row) — the id rule above would otherwise out-specify `.modal-head h3` and push
+   the title 16 px below the panel's top padding (UX parity pass 2026-12-27) */
+#mpStatsModal .modal-head h3 { margin: 0; }
+#mpStatsModal .stats-table-wrap + h3 { margin-top: 18px; }
+#mpStatsModal .subtitle { margin: 6px 0 0; }
 
 /* Stats modal: only the TABLE scrolls (panel itself stays put), with the same
    blue scrollbar + scroll shadows as the search dropdown (user request 2026-12-27) */

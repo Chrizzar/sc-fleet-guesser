@@ -1,6 +1,8 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-27 (round 13 of the multiplayer goal). Verified at this commit: tests 34/34, `validate-data` ok:true, working tree clean.
+Last updated: 2026-12-27 (MP parity batch, user request). Verified: tests 34/34; live
+verification of deep-link popup, SP-style MP dropdowns (style 1+2), session-stats modal,
+nickname-never-remembered. Push held until the user checks locally.
 
 ## Done
 - **Single-player** (PROJ-001…049): full game, content filters, hints, stats, share card,
@@ -29,8 +31,18 @@ Last updated: 2026-12-27 (round 13 of the multiplayer goal). Verified at this co
   https://sc-ship-guesser.onrender.com (HTTP 200, 308 entries, WS room create verified,
   frontend renders in browser). User to revoke the GitHub token when convenient.
 
+## MP parity batch (delivered 2026-12-27, user request — DEC-031)
+- **PROJ-052/053** MP pick/guess now use the single-player suggestion dropdown
+  (mpMakeSuggester; arrow keys, Enter-submits, Escape, hover) — PROJ-052 closed.
+- **PROJ-054** Multiplayer statistics reworked as **session statistics** (#mpStatsModal:
+  rounds played this session with ship/guesses/result ★ + live scoreboard). Session-only
+  by design — no persistence, matching the no-nickname-memory rule.
+- **PROJ-055** Nicknames are **never remembered** (fg-nickname reads/writes removed,
+  legacy key purged); invite link/QR (?mp=CODE) opens a nickname popup and joins
+  straight into the lobby waiting area; join errors route into the popup.
+
 ## Proposed backlog (awaiting user approval)
-- PROJ-051 footer/global contrast pass · PROJ-052 MP suggestion-dropdown parity with SP
+- PROJ-051 footer/global contrast pass
 - PROJ-006m/006n data residuals · PROJ-007a–e extras (give-up reveal, seed share URL,
   difficulty signal, DA native review, accessibility pass)
 

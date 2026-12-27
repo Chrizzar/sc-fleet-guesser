@@ -751,6 +751,16 @@ document.addEventListener("keydown", (e) => {
       mpDismissRoundModal();
       return;
     }
+    // MP dialogs added 2026-12-27: session stats closes like other modals; the invite
+    // popup cancels (Escape = "not now", lands on the mode screen behind it)
+    if (!$("mpStatsModal").classList.contains("hidden")) {
+      closeMpStats();
+      return;
+    }
+    if (!$("mpNickModal").classList.contains("hidden")) {
+      closeMpNickModal();
+      return;
+    }
     $("statsModal").classList.add("hidden");
     closeHelp();
     closeSettings();
@@ -853,6 +863,9 @@ const mp = {
   active: false,
   round: 0,
   lastEndSession: false, // true while the round modal shows the session-end scoreboard
+  pendingInvite: null, // room code from an invite deep link, awaiting the nickname popup
+  myRounds: [], // session stats: [{round, shipName, guesses, won}] for THIS session only
+  lastScoreboard: [], // latest scoreboard snapshot (roundEnd / sessionEnd / room)
 };
 
 function mpSend(obj) {
@@ -869,6 +882,11 @@ function mpReset() {
   mp.active = false;
   mp.room = null;
   mp.lastEndSession = false;
+  // Session stats live only for the duration of one room session (user request
+  // 2026-12-27): leaving/resetting clears them, nothing is ever persisted
+  mp.myRounds = [];
+  mp.lastScoreboard = [];
+  $("mpStatsModal").classList.add("hidden");
   try { mp.ws?.close(); } catch { /* ignore */ }
   mp.ws = null;
   $("mpRoundModal").classList.add("hidden");
@@ -898,10 +916,18 @@ function mpConnect(onOpen) {
     mpHandle(m);
   };
   mp.ws.onclose = () => {
-    if (!mp.active) return;
-    mpReset();
-    mpJoinError(t("mpConnLost"));
-    show("screen-mp-join");
+    if (mp.active) {
+      mpReset();
+      mpJoinError(t("mpConnLost"));
+      show("screen-mp-join");
+      return;
+    }
+    // Connection dropped before joining (e.g. via the invite popup): report inside the
+    // popup so the user can retry instead of staring at a dead button
+    if (!$("mpNickModal").classList.contains("hidden")) {
+      $("mpNickModalError").textContent = t("mpConnLost");
+      $("mpNickModalError").classList.remove("hidden");
+    }
   };
 }
 
@@ -919,7 +945,9 @@ function mpHandle(m) {
       mp.code = m.code;
       mp.pool = m.pool ?? [];
       mp.active = true;
-      try { localStorage.setItem("fg-nickname", $("mpNick").value.trim()); } catch { /* ignore */ }
+      // Nicknames are NEVER remembered (user request 2026-12-27, supersedes DEC-027 rule 4):
+      // no localStorage write here, the field is always empty on the next join.
+      closeMpNickModal();
       renderLobby();
       show("screen-mp-lobby");
       return;
@@ -942,7 +970,7 @@ function mpHandle(m) {
       $("mpPickArea").classList.add("hidden");
       $("mpGuessBar").classList.remove("hidden");
       $("mpProgressLabel").textContent = `0/${mpActiveCount()}`;
-      fillMpDatalist("mpGuessList");
+      mpGuessSuggest.close();
       renderMpHead();
       $("btnMpPlayers").classList.toggle("hidden", !mpIsHost());
       // Host-only Stop game button (WR-045 req 7). It used to stay hidden forever — no
@@ -962,12 +990,15 @@ function mpHandle(m) {
       $("mpProgressLabel").textContent = `${m.finished}/${m.total}`;
       return;
     case "roundEnd":
+      mpTrackRound(m);
+      mp.lastScoreboard = m.scoreboard ?? [];
       mpShowEnd(m, false);
       return;
     case "sessionEnd":
       // Deactivate first: the host may close the socket right after, and the
       // close handler must not replace the final scoreboard with an error.
       mp.active = false;
+      mp.lastScoreboard = m.scoreboard ?? [];
       mpShowEnd(m, true);
       return;
     case "kicked":
@@ -975,10 +1006,18 @@ function mpHandle(m) {
       mpJoinError(t("mpKicked"));
       show("screen-mp-join");
       return;
-    case "error":
+    case "error": {
       if (m.code === "kicked") return; // victim socket is closed by the server
-      mpJoinError(m.message ?? "Error");
+      // Route join errors to whichever gate is open: the invite popup first, else the
+      // join screen (a failed deep-link join must not leave the popup silently stuck)
+      if (!$("mpNickModal").classList.contains("hidden")) {
+        $("mpNickModalError").textContent = m.message ?? "Error";
+        $("mpNickModalError").classList.remove("hidden");
+      } else {
+        mpJoinError(m.message ?? "Error");
+      }
       return;
+    }
     default:
       return;
   }
@@ -994,15 +1033,97 @@ function renderMpHead() {
   }
 }
 
-function fillMpDatalist(id) {
-  const dl = $(id);
-  dl.innerHTML = "";
-  for (const e of mp.pool) {
-    const opt = document.createElement("option");
-    opt.value = e.name;
-    dl.appendChild(opt);
+// ---------- MP suggestion dropdowns (PROJ-052, user request 2026-12-27) ----------
+// The single-player dropdown machinery (suggest/renderSuggestions/keyboard nav) is
+// bound to the SP elements, so the MP pick/guess inputs get an equivalent engine over
+// the SAME .suggestions styling: pill input, dark panel, blue scrollbar, hover +
+// arrow-key highlight, Enter to accept, Escape to close. One instance per input.
+function mpMakeSuggester(inputId, boxId, submitBtnId) {
+  const input = $(inputId);
+  const box = $(boxId);
+  const s = { active: -1, pending: null };
+
+  function matches() {
+    const q = input.value.trim().toLowerCase();
+    if (!q) return [];
+    return mp.pool.filter((e) => e.name.toLowerCase().includes(q));
   }
+  function close() {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    s.active = -1;
+    input.setAttribute("aria-expanded", "false");
+    input.removeAttribute("aria-activedescendant");
+  }
+  function setActive(i) {
+    s.active = i;
+    [...box.children].forEach((el, j) => {
+      const on = j === i;
+      el.classList.toggle("active", on);
+      el.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    if (i >= 0) input.setAttribute("aria-activedescendant", `${boxId}-opt-${i}`);
+    else input.removeAttribute("aria-activedescendant");
+  }
+  function render() {
+    const items = matches();
+    box.innerHTML = "";
+    setActive(-1);
+    if (!items.length) { close(); return; }
+    items.forEach((e, i) => {
+      const div = document.createElement("div");
+      div.id = `${boxId}-opt-${i}`;
+      div.setAttribute("role", "option");
+      div.setAttribute("aria-selected", "false");
+      div.textContent = e.name;
+      div.addEventListener("mousedown", (ev) => {
+        ev.preventDefault();
+        s.pending = e;
+        input.value = e.name;
+        close();
+      });
+      div.addEventListener("mouseenter", () => setActive(i));
+      box.appendChild(div);
+    });
+    box.classList.remove("hidden");
+    input.setAttribute("aria-expanded", "true");
+  }
+  function move(delta) {
+    const items = [...box.children];
+    if (!items.length) return;
+    setActive((s.active + delta + items.length) % items.length);
+    items[s.active].scrollIntoView({ block: "nearest" });
+  }
+
+  input.addEventListener("input", () => { s.pending = null; render(); });
+  input.addEventListener("keydown", (e) => {
+    if (e.key === "Enter") {
+      // SP parity (user request 2026-12-27): Enter accepts the arrow-highlighted entry
+      // (if any) AND submits, exactly like the single-player guess bar
+      if (s.active >= 0 && box.children[s.active]) box.children[s.active].dispatchEvent(new MouseEvent("mousedown"));
+      $(submitBtnId).click();
+    } else if (e.key === "ArrowDown") { e.preventDefault(); move(1); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); move(-1); }
+    else if (e.key === "Escape") { e.preventDefault(); close(); }
+  });
+  input.addEventListener("blur", () => {
+    setTimeout(() => { if (document.activeElement !== input) close(); }, 150);
+  });
+  input.addEventListener("focus", () => {
+    if (input.value.trim() && box.classList.contains("hidden")) render();
+  });
+
+  return {
+    close,
+    // The entry the current input refers to: an accepted suggestion, else an exact name match
+    resolve() {
+      const q = input.value.trim().toLowerCase();
+      return s.pending ?? mp.pool.find((e) => e.name.toLowerCase() === q) ?? null;
+    },
+  };
 }
+const mpPickSuggest = mpMakeSuggester("mpPickSearch", "mpPickSuggestions", "btnMpPick");
+const mpGuessSuggest = mpMakeSuggester("mpGuessSearch", "mpGuessSuggestions", "btnMpGuess");
 
 function mpShowPicking() {
   // A new round's pick phase supersedes the round-end modal. Without this, a host (or bot)
@@ -1018,7 +1139,7 @@ function mpShowPicking() {
   // Round header must reflect the NEW room/round, not the previous session's leftovers
   $("mpRoundLabel").textContent = `${Math.max(1, mp.room?.round ?? 1)}/${mp.room?.rounds ?? "?"}`;
   $("mpProgressLabel").textContent = `0/${mpActiveCount()}`;
-  fillMpDatalist("mpPickList");
+  mpPickSuggest.close();
   renderMpHead();
   show("screen-mp-game");
 }
@@ -1130,14 +1251,143 @@ function mpShowEnd(m, session) {
   ($("btnMpNext").classList.contains("hidden") ? $("btnMpEndLeave") : $("btnMpNext")).focus();
 }
 
+// ---------- MP session statistics (user request 2026-12-27) ----------
+// Deliberately session-scoped: with nicknames never remembered (same request), there is
+// no identity to persist stats against, so the stats modal shows THIS session's rounds
+// and the live scoreboard — never localStorage. Mirrors the SP stats modal's design
+// (same table styling, scroll box and close pattern).
+function mpTrackRound(m) {
+  const mine = (m.rows ?? []).find((r) => r.playerId === mp.playerId);
+  if (!mine) return;
+  const entry = mp.pool.find((p) => p.id === mine.shipId);
+  mp.myRounds.push({
+    round: m.round,
+    shipName: entry ? displayName(entry) : mine.shipId ?? "—",
+    guesses: mine.guesses ?? null,
+    won: Boolean(mine.won),
+  });
+}
+
+function renderMpStatsModal() {
+  const summary = t("mpStatsSummary")(mp.myRounds.length, mp.room?.rounds ?? "?");
+  $("mpStatsSummary").textContent = summary;
+
+  const head = $("mpStatsRoundsHead");
+  head.innerHTML = "";
+  for (const key of ["mpRound", "mpColsShip", "mpColsGuesses", "mpColResult"]) {
+    const th = document.createElement("th");
+    th.textContent = t(key);
+    head.appendChild(th);
+  }
+  const body = $("mpStatsRoundsBody");
+  body.innerHTML = "";
+  if (!mp.myRounds.length) {
+    const tr = document.createElement("tr");
+    const td = document.createElement("td");
+    td.colSpan = 4;
+    td.textContent = t("mpStatsNoRounds");
+    td.style.color = "var(--muted)";
+    tr.appendChild(td);
+    body.appendChild(tr);
+  }
+  for (const r of mp.myRounds) {
+    const tr = document.createElement("tr");
+    for (const c of [String(r.round), r.shipName, r.guesses == null ? "—" : String(r.guesses), r.won ? "★" : ""]) {
+      const td = document.createElement("td");
+      td.textContent = String(c);
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+
+  const sHead = $("mpStatsScoreHead");
+  sHead.innerHTML = "";
+  for (const key of ["mpColsPlayer", "mpColsGuesses", "mpColsWins"]) {
+    const th = document.createElement("th");
+    th.textContent = t(key);
+    sHead.appendChild(th);
+  }
+  const sBody = $("mpStatsScoreBody");
+  sBody.innerHTML = "";
+  // Live scoreboard: prefer the latest end-of-round snapshot, fall back to room state
+  const board = mp.lastScoreboard.length
+    ? mp.lastScoreboard
+    : (mp.room?.players ?? []).map((p) => ({ nickname: p.nickname, guesses: p.guesses, wins: p.wins, left: p.left }));
+  for (const p of board) {
+    const tr = document.createElement("tr");
+    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, String(p.guesses ?? ""), String(p.wins ?? "")]) {
+      const td = document.createElement("td");
+      td.textContent = c;
+      tr.appendChild(td);
+    }
+    sBody.appendChild(tr);
+  }
+}
+
+function openMpStats() {
+  renderMpStatsModal();
+  $("mpStatsModal").classList.remove("hidden");
+  $("btnMpStatsClose").focus();
+}
+function closeMpStats() {
+  $("mpStatsModal").classList.add("hidden");
+  $("btnMpStatsOpen").focus();
+}
+$("btnMpStatsOpen").addEventListener("click", openMpStats);
+$("btnMpStatsClose").addEventListener("click", closeMpStats);
+$("mpStatsModal").addEventListener("click", (e) => {
+  if (e.target === $("mpStatsModal")) closeMpStats();
+});
+
 $("btnMultiPlayer").addEventListener("click", () => {
   $("mpJoinError").classList.add("hidden");
-  try { $("mpNick").value = localStorage.getItem("fg-nickname") ?? ""; } catch { /* ignore */ }
-  // The room code is session-specific: prefill from an invite link, otherwise start clean
-  // (a stale code from a dead room used to sit in the box — UX pass 2026-12-27)
-  const invited = new URLSearchParams(location.search).get("mp");
-  $("mpCode").value = invited ? invited.toUpperCase() : "";
+  // Nickname is never prefilled (user request 2026-12-27): every join asks fresh
+  $("mpNick").value = "";
   show("screen-mp-join");
+});
+
+// ---------- invite deep link (user request 2026-12-27) ----------
+// The invite link/QR points straight at the room: opening it shows ONLY the nickname
+// popup; after joining, the player lands in the lobby waiting area for the host to
+// start. The old flow (mode screen → Multi-Player → code box) is kept for manual joins.
+function mpInviteCode() {
+  const invited = new URLSearchParams(location.search).get("mp");
+  return invited ? invited.trim().toUpperCase() : null;
+}
+
+function openMpNickModal(code) {
+  mp.pendingInvite = code;
+  $("mpNickModalSub").textContent = t("mpNickSub")(code);
+  $("mpNickModalError").classList.add("hidden");
+  $("mpNickModalInput").value = ""; // never remembered — always a fresh field
+  $("mpNickModal").classList.remove("hidden");
+  $("mpNickModalInput").focus();
+}
+function closeMpNickModal() {
+  $("mpNickModal").classList.add("hidden");
+}
+$("mpNickModalInput").addEventListener("input", () => $("mpNickModalError").classList.add("hidden"));
+$("mpNickModalInput").addEventListener("keydown", (e) => {
+  if (e.key === "Enter") { e.preventDefault(); $("btnMpNickJoin").click(); }
+});
+$("btnMpNickCancel").addEventListener("click", closeMpNickModal);
+// Backdrop click cancels the popup like every other dismissible dialog in the app
+// (stats/players/round/confirm all close on outside click); Cancel and Escape remain
+// the explicit ways out (UX parity pass 2026-12-27)
+$("mpNickModal").addEventListener("click", (e) => {
+  if (e.target === $("mpNickModal")) closeMpNickModal();
+});
+$("btnMpNickJoin").addEventListener("click", () => {
+  const nick = $("mpNickModalInput").value.trim();
+  if (!nick) {
+    $("mpNickModalError").textContent = t("mpNeedNick");
+    $("mpNickModalError").classList.remove("hidden");
+    $("mpNickModalInput").focus();
+    return;
+  }
+  const code = mp.pendingInvite;
+  if (!code) { closeMpNickModal(); return; }
+  mpConnect(() => mpSend({ t: "join", code, nickname: nick }));
 });
 $("btnMpBack").addEventListener("click", () => show("screen-mode"));
 
@@ -1272,8 +1522,7 @@ $("mpRoundModal").addEventListener("keydown", (e) => {
 $("btnMpEndLeave").addEventListener("click", mpLeaveRoom);
 
 $("btnMpPick").addEventListener("click", () => {
-  const q = $("mpPickSearch").value.trim().toLowerCase();
-  const entry = mp.pool.find((e) => e.name.toLowerCase() === q);
+  const entry = mpPickSuggest.resolve();
   if (!entry) {
     $("mpPhaseMsg").textContent = t("mpNotFound");
     return;
@@ -1281,15 +1530,16 @@ $("btnMpPick").addEventListener("click", () => {
   mpSend({ t: "pick", shipId: entry.id });
   $("mpPhaseMsg").textContent = t("mpPickDone");
   $("mpPickArea").classList.add("hidden");
+  mpPickSuggest.close();
 });
 
 $("btnMpGuess").addEventListener("click", () => {
-  const q = $("mpGuessSearch").value.trim().toLowerCase();
-  const entry = mp.pool.find((e) => e.name.toLowerCase() === q);
+  const entry = mpGuessSuggest.resolve();
   if (!entry) {
     $("mpPhaseMsg").textContent = t("mpNotFound");
     return;
   }
+  mpGuessSuggest.close();
   mpSend({ t: "guess", shipId: entry.id });
 });
 
@@ -1308,7 +1558,14 @@ async function boot() {
   applyLang();
   // First visit: show the storage disclosure once (best practice, user request)
   try { if (!localStorage.getItem(COOKIE_KEY)) showCookieNotice(); } catch { showCookieNotice(); }
+  // Nicknames are never remembered anymore (user request 2026-12-27): purge the legacy
+  // key from browsers that ran the old DEC-027 behaviour
+  try { localStorage.removeItem("fg-nickname"); } catch { /* ignore */ }
   show("screen-mode");
+  // Invite deep link (user request 2026-12-27): the link/QR points straight at the room —
+  // show ONLY the nickname popup; joining lands the player in the lobby waiting area
+  const invite = mpInviteCode();
+  if (invite) openMpNickModal(invite);
 }
 
 boot();

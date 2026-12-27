@@ -170,6 +170,16 @@
       <div class="game-head">
         <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">–</strong></div>
         <div class="mp-head-actions">
+          <!-- Session statistics (user request 2026-12-27): same round-button design as the
+               single-player stats button; opens session-scoped stats, never persistent ones -->
+          <button id="btnMpStatsOpen" class="roundbtn" data-i18n-title="mpStatsTitle" title="Session statistics" aria-label="Session statistics">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path d="M4 19.5 H20 V21 H4 Z" />
+              <rect x="5.5" y="11.5" width="4" height="7" />
+              <rect x="10.5" y="7.5" width="4" height="11" />
+              <rect x="15.5" y="3.5" width="4" height="15" />
+            </svg>
+          </button>
           <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
           <!-- Host stop control beside Players (user request 2026-12-27); guarded by
                the #mpStopModal confirmation, red hover like the kick button -->
@@ -181,14 +191,23 @@
         <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
+      <!-- PROJ-052 (user request 2026-12-27): MP pick/guess use the SAME custom suggestion
+           dropdown as single-player instead of the native datalist — identical look, feel
+           and keyboard behaviour (arrow keys, Enter, Escape, hover highlight). -->
       <div id="mpPickArea" class="mp-pick hidden">
-        <input id="mpPickSearch" class="search" type="text" autocomplete="off" list="mpPickList" data-i18n-placeholder="mpPickSearch" />
-        <datalist id="mpPickList"></datalist>
+        <div class="mp-combo">
+          <input id="mpPickSearch" class="search" type="text" autocomplete="off"
+                 role="combobox" aria-expanded="false" aria-controls="mpPickSuggestions" aria-autocomplete="list"
+                 data-i18n-placeholder="mpPickSearch" />
+          <div id="mpPickSuggestions" class="suggestions hidden" role="listbox"></div>
+        </div>
         <button id="btnMpPick" data-i18n="mpPickGive">Give this ship</button>
       </div>
       <div class="guess-bar hidden" id="mpGuessBar">
-        <input id="mpGuessSearch" class="search" type="text" autocomplete="off" list="mpGuessList" data-i18n-placeholder="searchBoth" />
-        <datalist id="mpGuessList"></datalist>
+        <input id="mpGuessSearch" class="search" type="text" autocomplete="off"
+               role="combobox" aria-expanded="false" aria-controls="mpGuessSuggestions" aria-autocomplete="list"
+               data-i18n-placeholder="searchBoth" />
+        <div id="mpGuessSuggestions" class="suggestions hidden" role="listbox"></div>
         <button id="btnMpGuess" data-i18n="guessButton">Guess</button>
       </div>
       <div class="board-wrap">
@@ -379,6 +398,50 @@
       <button id="btnMpPlayersClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
       <h3 id="mpPlayersTitle" data-i18n="mpPlayers">Players</h3>
       <ul id="mpPlayersList" class="mp-players"></ul>
+    </div>
+  </div>
+
+  <!-- Invite-link nickname popup (user request 2026-12-27): opening ?mp=CODE goes straight
+       to this popup; after joining, the player lands in the lobby waiting area. Nicknames
+       are NEVER remembered (user request 2026-12-27) — the field is always empty. -->
+  <div id="mpNickModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpNickModalTitle">
+    <div class="modal-panel mp-nick-panel">
+      <h3 id="mpNickModalTitle" data-i18n="mpNickTitle">Join room</h3>
+      <p id="mpNickModalSub" class="subtitle"></p>
+      <label for="mpNickModalInput" data-i18n="mpNickname">Nickname</label>
+      <input id="mpNickModalInput" class="search mp-nick-input" type="text" maxlength="16" autocomplete="off" />
+      <p id="mpNickModalError" class="error hidden"></p>
+      <div class="btn-row end">
+        <button id="btnMpNickCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
+        <button id="btnMpNickJoin" data-i18n="mpJoin">Join room</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer session statistics (user request 2026-12-27): session-scoped only —
+       rounds played this session, wins and the live scoreboard. Nothing is persisted
+       between sessions, matching the "nicknames are never remembered" rule. -->
+  <div id="mpStatsModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpStatsTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 id="mpStatsTitle" data-i18n="mpStatsTitle">Session statistics</h3>
+        <button id="btnMpStatsClose" class="modal-close" aria-label="Close">✕</button>
+      </div>
+      <p id="mpStatsSummary" class="subtitle"></p>
+      <h3 data-i18n="mpStatsYourRounds">Your rounds</h3>
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead><tr id="mpStatsRoundsHead"></tr></thead>
+          <tbody id="mpStatsRoundsBody"></tbody>
+        </table>
+      </div>
+      <h3 data-i18n="mpScoreboard">Scoreboard</h3>
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead><tr id="mpStatsScoreHead"></tr></thead>
+          <tbody id="mpStatsScoreBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
