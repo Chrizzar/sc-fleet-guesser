@@ -91,6 +91,8 @@
     <!-- SCREEN: results (stardle-style stats + share card) -->
     <section id="screen-results" class="screen hidden">
       <div class="results-panel">
+        <button id="btnConfettiLeft" class="confetti-btn left" data-i18n-title="confettiReplay" title="Confetti again" aria-label="Confetti again">🎉</button>
+        <button id="btnConfettiRight" class="confetti-btn right" data-i18n-title="confettiReplay" title="Confetti again" aria-label="Confetti again">🎉</button>
         <h2 id="resultsShipName" class="results-ship-name">
           <span id="resultsMfr" class="results-mfr"></span>
           <span id="resultsModel" class="results-model"></span>
@@ -175,8 +177,10 @@
   <!-- Statistics modal (opened by clicking Average Score) -->
   <div id="statsModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-panel">
-      <button id="btnStatsClose" class="modal-close" aria-label="Close">✕</button>
-      <h3 data-i18n="statsTitle">Your statistics</h3>
+      <div class="modal-head">
+        <h3 data-i18n="statsTitle">Your statistics</h3>
+        <button id="btnStatsClose" class="modal-close" aria-label="Close">✕</button>
+      </div>
       <p id="statsSummary" class="subtitle"></p>
       <table class="stats-table">
         <thead><tr id="statsHead"></tr></thead>

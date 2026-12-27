@@ -9,6 +9,12 @@ export function playCelebration() {
   spawnConfetti();
 }
 
+// Concurrent running celebrations; the results-screen 🎉 buttons cap at 3 (user spec 2026-12-27)
+let activeInstances = 0;
+export function confettiActive() {
+  return activeInstances;
+}
+
 // ---------- audio: realistic-ish confetti tube explosion, fading out ----------
 function playPopSound() {
   try {
@@ -72,6 +78,7 @@ function playPopSound() {
 // Radial bursts from two bottom corners + centre (fast, wide cone), pieces spin and flutter,
 // decelerate, then rain down past the bottom (ground). ~15 s total (user spec 2026-12-26).
 function spawnConfetti() {
+  activeInstances++;
   const canvas = document.createElement("canvas");
   canvas.className = "confetti-canvas";
   canvas.width = window.innerWidth;
@@ -144,6 +151,7 @@ function spawnConfetti() {
       requestAnimationFrame(frame);
     } else {
       canvas.remove();
+      activeInstances--;
     }
   }
   requestAnimationFrame(frame);

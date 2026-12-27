@@ -547,6 +547,27 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   font-size: 1.1rem;
   padding: 4px 10px;
 }
+/* Statistics modal: ✕ sits on the same row as the heading text (user feedback 2026-12-27) */
+.modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.modal-head h3 { margin: 0; }
+.modal-head .modal-close { position: static; }
+
+/* Confetti replay buttons at the top corners of the results screen (user feedback 2026-12-27) */
+.confetti-btn {
+  position: absolute;
+  top: 0;
+  background: none;
+  border: none;
+  font-size: 2.2rem;
+  line-height: 1;
+  padding: 4px;
+  filter: none;
+  transition: transform 0.15s;
+}
+.confetti-btn:hover { transform: scale(1.15); }
+.confetti-btn.left { left: 0; transform: scaleX(-1); } /* left one turned left */
+.confetti-btn.left:hover { transform: scaleX(-1) scale(1.15); }
+.confetti-btn.right { right: 0; } /* right one keeps its natural right-tilted orientation */
 .stats-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .stats-table th, .stats-table td {
   padding: 7px 8px;
@@ -568,6 +589,7 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 
 /* Results — stardle-style stats + share card */
 .results-panel {
+  position: relative; /* anchors the confetti corner buttons */
   max-width: 560px;
   margin: 0 auto;
   text-align: center;

@@ -3,7 +3,7 @@
 // (Multiplayer, PROJ-002, will add per-player picks — each player's pick becomes another player's target.)
 import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, computeHints, COLUMNS } from "./logic.js";
 import { STRINGS, setLang, getLang, t } from "./i18n.js";
-import { playCelebration } from "./confetti.js";
+import { playCelebration, confettiActive } from "./confetti.js";
 
 const $ = (id) => document.getElementById(id);
 
@@ -619,6 +619,15 @@ function closeSettings() {
 }
 $("btnSettings").addEventListener("click", openSettings);
 $("btnSettingsClose").addEventListener("click", closeSettings);
+
+// ---------- confetti replay buttons on the results screen (user feedback 2026-12-27) ----------
+// Up to 3 concurrent celebrations; old ones are never removed early — each runs out its
+// own lifetime, and clicks are ignored while 3 are active (wait for them to fade).
+for (const id of ["btnConfettiLeft", "btnConfettiRight"]) {
+  $(id).addEventListener("click", () => {
+    if (confettiActive() < 3) playCelebration();
+  });
+}
 
 $("statStatsBtn").addEventListener("click", () => {
   renderStatsModal();
