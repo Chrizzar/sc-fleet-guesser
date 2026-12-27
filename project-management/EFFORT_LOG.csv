@@ -58,3 +58,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-002a,MP server core + round engine + host controls + tests,240,190 (est),79%,33/33 tests; 3 real bugs caught by the test harness (start routing, path depth, file URL)
 2026-12-27,PROJ-002b-e,MP frontend phase 1 (join/lobby/share/game/end modals),180,150 (est),83%,Verified vs scripts/mp-bot.js: lobby QR, round flow, tie scoring, scoreboard, session modal; fixed modal-close-on-roundStart and sessionEnd-close race
 2026-12-27,PROJ-002b-e,Style-2 verification + in-game kick modal,90,70 (est),78%,Bot log proves derangement swap; Players modal gives host kick control mid-round
+2026-12-27,PROJ-002a,MP tests: kick mid-round + join between rounds,60,30 (est),50%,34/34 suite green; covers WR-045 host powers + invite-anytime-between-rounds

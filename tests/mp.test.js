@@ -149,6 +149,41 @@ test("multiplayer: nickname gate, room codes, style 2 round, scoring, kick, sess
   dora.close();
 });
 
+test("multiplayer: kick mid-round ends the round; join allowed between rounds", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "KickHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 2, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "KickGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  const guestId = (await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2)).room.players.find((p) => p.nickname === "KickGuest").id;
+  // host guesses, then kicks the guest mid-round: round must end without them
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  host.send(JSON.stringify({ t: "kick", playerId: guestId }));
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  assert.equal(end.rows.length, 1, "kicked player excluded from reveal rows");
+  assert.equal(end.rows[0].playerId, hj.playerId);
+  const kickedRow = end.scoreboard.find((p) => p.playerId === guestId);
+  assert.equal(kickedRow.left, true, "scoreboard keeps the kicked player");
+  // joining is allowed between rounds (roundEnd phase)
+  const late = await connect();
+  const lm = messages(late);
+  late.send(JSON.stringify({ t: "join", code: hj.code, nickname: "LateJoiner" }));
+  assert.equal((await waitFor(lm, (m) => m.t === "joined")).code, hj.code);
+  host.send(JSON.stringify({ t: "stop" }));
+  host.close();
+  guest.close();
+  late.close();
+});
+
 test("multiplayer: style 1 same target for all, next round, host stop", async () => {
   const h1 = await connect();
   const m1 = messages(h1);
