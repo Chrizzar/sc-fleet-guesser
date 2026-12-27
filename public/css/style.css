@@ -316,6 +316,9 @@ table.board td {
    in Chromium builds without a hyphenation dictionary (verified 2026-12-27: the year
    column still rendered "Unrele ased"), so word fitting must come from column widths. */
 table.board td .val { font-size: 1.15rem; overflow-wrap: break-word; }
+/* Length..Release Year get a bigger type step (user feedback 2026-12-27);
+   the ≤1241 px query scales it back down so narrow windows still fit words */
+table.board td:nth-child(n+4) .val { font-size: 1.25rem; }
 
 /* White text with a black stroke for readability (stroke thickened per user feedback) */
 table.board td .val, table.board td .role-plain {
@@ -336,14 +339,10 @@ td .arrow {
   pointer-events: none;
   background-repeat: no-repeat;
   background-position: center;
-  /* One uniform arrow size EVERYWHERE (user feedback 2026-12-27: arrows must all be
-     the same size, never bigger than medium). Fixed 36 px height — the size the old
-     50% produced on standard rows — instead of 50%: percentage arrows scaled with the
-     row, and tall rows (the two-line "Pledge Not Available" cell, wrapped names at
-     narrow widths — measured up to 149 px at 900 px) drew arrows up to ~75 px, nearly
-     double the 36 px standard. Fixed px keeps every arrow identical across all rows
-     and viewports (UX pass 2 2026-12-27). */
-  background-size: auto 36px;
+  /* One uniform arrow size EVERYWHERE, fixed in px so tall rows can't scale it
+     (UX pass 2 2026-12-27). 48 px per user feedback 2026-12-27: bigger arrows in the
+     Length..Release Year boxes, still identical on every row and viewport. */
+  background-size: auto 48px;
 }
 td .arrow-up {
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 1.5 L22.5 13 H16.5 V22.5 H7.5 V13 H1.5 Z' fill='rgba(0,0,0,0.5)'/%3E%3C/svg%3E");
@@ -455,6 +454,7 @@ table.board td.ship-cell.red { border-color: var(--red); }
   .col-length, .col-value, .col-cargo, .col-crew, .col-year { width: 12.5%; }
   table.board td { padding: 12px 6px; } /* uniform narrow inset (Ship stays 0) */
   table.board td .val { font-size: 1rem; }
+  table.board td:nth-child(n+4) .val { font-size: 1.05rem; } /* keep the bigger step, scaled for narrow windows */
   table.board td.ship-cell .val { font-size: 1rem; }
   .role-plain { font-size: 0.9rem; }
 }
