@@ -27,6 +27,17 @@
 - PROJ-002d (new): scoreboard — per-round and session totals, includes players who left, visible to every player.
 - PROJ-002e (new): host controls — invite anytime, kick, stop game, round count, game-style choice.
 
+## Resolved defaults (DEC-027, AI-led 2026-12-27; user may override any of these)
+
+1. **Scoring:** fewest guesses wins the round, ties share the win; session score = round wins; scoreboard shows per-round guesses + wins.
+2. **Kahoot-style:** no per-guess timer (single-player pace); own feedback immediate; live "X of Y finished" counter; other players' rows revealed at round end.
+3. **Style 2:** every player incl. host picks a ship; derangement assignment (nobody guesses their own); a leaver mid-round = guess skipped, no reassignment.
+4. **Nicknames:** remembered in localStorage (`fg-nickname`); kicked players blocked for the session; voluntary leavers may rejoin while space exists.
+5. **Disconnects:** round continues for others; leaver's board frozen; unresolved at round end = 0-point round; session scoreboard keeps the leaver.
+6. **Between rounds:** leaderboard + reveal screen; host starts the next round; final screen = session scoreboard.
+
+Protocol contract: `docs/MP-PROTOCOL.md` (server-side feedback via `public/js/logic.js`).
+
 ## Open questions (answer before implementation starts)
 
 1. **Scoring per round:** fewest guesses wins the round (single-player rule)? Tie handling? Do scores accumulate as points or as raw guess counts?
