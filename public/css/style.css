@@ -265,7 +265,7 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); background:
 .guess-bar .suggestions { position: absolute; top: 46px; left: 0; z-index: 5; width: 100%; }
 
 .board-wrap { overflow-x: auto; margin-top: 16px; }
-table.board { border-collapse: separate; border-spacing: 6px; width: 100%; }
+table.board { border-collapse: separate; border-spacing: 9px; width: 100%; } /* roomier guess boxes (user feedback 2026-12-27) */
 table.board th {
   font-size: 0.85rem;
   padding: 8px;
@@ -285,7 +285,7 @@ table.board td {
 }
 
 /* Bigger column text (Role(s)/Length/Value/Cargo/Crew/Release Year) */
-table.board td .val { font-size: 1.15rem; }
+table.board td .val { font-size: 1.3rem; } /* larger cell text (user feedback 2026-12-27) */
 
 /* White text with a black stroke for readability (stroke thickened per user feedback) */
 table.board td .val, table.board td .role-plain {
@@ -358,7 +358,7 @@ table.board td.orange .role-plain { color: #201503; text-shadow: none; }
   z-index: 1;
   color: #fff;
   font-weight: 700;
-  font-size: 1.05rem;
+  font-size: 1.15rem;
 }
 
 /* Ship column: coloured hue around the border; image zoomed to fill the box;
