@@ -348,14 +348,17 @@ function renderHintsPopup() {
   }
   const revealed = state.hints.slice(0, state.hintIdx);
   const done = state.hintIdx >= state.hints.length;
+  // "No more hints." leads the dropdown once the last hint has been revealed
+  // (user feedback 2026-12-27); hints follow.
   hintPopEl.innerHTML =
     `<button class="hint-close" aria-label="${escapeHtml(t("closeLabel"))}">✕</button>` +
     `<strong>${escapeHtml(t("hintsAllTitle"))}</strong>` +
-    revealed.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("") +
-    (done ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "");
+    (done ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "") +
+    revealed.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("");
   const r = $("btnHint").getBoundingClientRect();
   hintPopEl.style.top = `${r.bottom + 8}px`; // below the icon (user feedback 2026-12-27)
-  hintPopEl.style.left = `${Math.max(8, Math.min(r.left - 60, window.innerWidth - 320))}px`;
+  // Left edge aligned with the bulb icon (user feedback 2026-12-27)
+  hintPopEl.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 340))}px`;
 }
 function hideHintsPopup() {
   hintPopEl?.classList.add("hidden");

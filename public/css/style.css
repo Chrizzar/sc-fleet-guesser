@@ -374,11 +374,12 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   border: 1px solid var(--cell-border);
   border-radius: 10px;
   padding: 10px 14px;
-  max-width: 300px;
+  min-width: 320px; /* wider box so the ✕ never clips text (user feedback 2026-12-27) */
+  max-width: 360px;
   font-size: 0.88rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
-.hint-pop strong { display: block; margin-bottom: 6px; color: #ffd65a; }
+.hint-pop strong { display: block; margin-bottom: 6px; color: #ffd65a; padding-right: 26px; }
 .hint-pop div { padding: 3px 0; }
 .hint-pop .hint-done { color: var(--muted); margin-top: 4px; }
 /* ✕ close button inside the hint popup (user feedback 2026-12-27) */

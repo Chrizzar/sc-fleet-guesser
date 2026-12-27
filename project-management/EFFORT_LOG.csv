@@ -15,3 +15,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-26,PROJ-010,WR-005 batch (UI + data),720,540 (est),75%,"Concept addendum required capturing a JS-rendered wiki grid and pulling per-ship infobox wikitext; role union touched 268 entries - single-source mapping kept it safe"
 2026-12-27,PROJ-011,WR-006 batch,480,300 (est),63%,"Popup-below + click-reveal removed the hover-all behavior cleanly; stats reshuffle touched HTML/i18n/app together - verified every box live"
 2026-12-27,PROJ-012,Hint bulb lit-state + popup close button,60,30 (est),50%,Lit state moved from click-handler to popup open/close so it cannot linger
+2026-12-27,PROJ-013,Hint popup alignment/width/order,45,20 (est),44%,Three CSS/JS one-liners; verified exhaust flow live
