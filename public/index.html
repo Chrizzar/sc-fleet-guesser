@@ -169,10 +169,15 @@
     <section id="screen-mp-game" class="screen hidden">
       <div class="game-head">
         <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">–</strong></div>
-        <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
-        <!-- Non-hosts get a way out mid-round (the server accepts leave in any phase;
-             without this, a guest could only close the tab — UX pass 2026-12-27) -->
-        <button id="btnMpGameLeave" class="ghost-btn hidden" data-i18n="mpLeave">Leave</button>
+        <div class="mp-head-actions">
+          <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
+          <!-- Host stop control beside Players (user request 2026-12-27); guarded by
+               the #mpStopModal confirmation, red hover like the kick button -->
+          <button id="btnMpStop" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
+          <!-- Non-hosts get a way out mid-round (the server accepts leave in any phase;
+               without this, a guest could only close the tab — UX pass 2026-12-27) -->
+          <button id="btnMpGameLeave" class="ghost-btn hidden" data-i18n="mpLeave">Leave</button>
+        </div>
         <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
@@ -185,7 +190,6 @@
         <input id="mpGuessSearch" class="search" type="text" autocomplete="off" list="mpGuessList" data-i18n-placeholder="searchBoth" />
         <datalist id="mpGuessList"></datalist>
         <button id="btnMpGuess" data-i18n="guessButton">Guess</button>
-        <button id="btnMpStop" class="roundbtn roundbtn-right hidden" data-i18n-title="mpStopTitle" title="Stop game" aria-label="Stop game">■</button>
       </div>
       <div class="board-wrap">
         <table id="mpBoard" class="board">
@@ -326,6 +330,19 @@
       <div class="btn-row end">
         <button id="btnResetCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
         <button id="btnResetConfirm" class="danger" data-i18n="resetConfirm">Reset, yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stop-game confirmation (host; user request 2026-12-27): mirrors the reset dialog's
+       structure, focus trap and cancel paths; ending a session affects every player -->
+  <div id="mpStopModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="mpStopTitle" aria-describedby="mpStopBody">
+    <div class="modal-panel">
+      <h3 id="mpStopTitle"><span class="warn-icon" aria-hidden="true">⚠️</span> <span data-i18n="mpStopConfirmTitle">Stop game?</span></h3>
+      <p class="subtitle" id="mpStopBody" data-i18n="mpStopConfirmBody">This ends the session for all players immediately. This cannot be undone.</p>
+      <div class="btn-row end">
+        <button id="btnMpStopCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
+        <button id="btnMpStopConfirm" class="danger" data-i18n="mpStopConfirmOk">Stop, yes</button>
       </div>
     </div>
   </div>

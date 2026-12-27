@@ -775,6 +775,8 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
    so the left/right edges align (it was 560 px against 584 px cards — a 24 px
    ragged edge on every window size) */
 #screen-mp-join > .filter-box { max-width: none; }
+/* Players + Stop Game sit together in the game head (user request 2026-12-27) */
+.mp-head-actions { display: flex; gap: 8px; align-items: center; }
 /* Host's in-game Players button: a real control, not a muted ghost — it is the only
    way to reach the kick list mid-game (WR-045 req 7) */
 .mp-players-btn {

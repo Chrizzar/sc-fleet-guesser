@@ -737,6 +737,10 @@ document.addEventListener("keydown", (e) => {
       closeConfirmReset();
       return;
     }
+    if (!$("mpStopModal").classList.contains("hidden")) {
+      closeMpStop();
+      return;
+    }
     // Multiplayer dialogs (UX pass 2026-12-27): players modal closes like the app's other
     // dismissible dialogs; the round modal closes guest-only (see mpDismissRoundModal)
     if (!$("mpPlayersModal").classList.contains("hidden")) {
@@ -799,6 +803,12 @@ document.addEventListener("click", (e) => {
     !e.target.closest("#confirmResetModal .modal-panel") &&
     !e.target.closest("#btnStatsReset")
   ) closeConfirmReset();
+  // Stop-game confirmation cancels on outside click as well (same trigger exemption)
+  if (
+    !$("mpStopModal").classList.contains("hidden") &&
+    !e.target.closest("#mpStopModal .modal-panel") &&
+    !e.target.closest("#btnMpStop")
+  ) closeMpStop();
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
   btn.addEventListener("click", async () => {
@@ -1207,7 +1217,31 @@ $("mpPlayersModal").addEventListener("click", (e) => {
 });
 $("btnMpLeave").addEventListener("click", mpLeaveRoom);
 $("btnMpGameLeave").addEventListener("click", mpLeaveRoom);
-$("btnMpStop").addEventListener("click", () => mpSend({ t: "stop" }));
+// Stop-game confirmation (user request 2026-12-27): same dialog pattern as the
+// reset-stats confirm — Cancel is the safe default, Tab trapped, Escape/outside-click
+// cancel, focus returns to the trigger on close.
+function openMpStop() {
+  $("mpStopModal").classList.remove("hidden");
+  $("btnMpStopCancel").focus();
+}
+function closeMpStop() {
+  $("mpStopModal").classList.add("hidden");
+  if (!$("btnMpStop").classList.contains("hidden")) $("btnMpStop").focus();
+}
+$("btnMpStop").addEventListener("click", openMpStop);
+$("btnMpStopCancel").addEventListener("click", closeMpStop);
+$("btnMpStopConfirm").addEventListener("click", () => {
+  closeMpStop();
+  mpSend({ t: "stop" });
+});
+$("mpStopModal").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const btns = [$("btnMpStopCancel"), $("btnMpStopConfirm")];
+  const idx = btns.indexOf(document.activeElement);
+  e.preventDefault();
+  const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;
+  btns[next].focus();
+});
 $("btnMpNext").addEventListener("click", () => {
   $("mpRoundModal").classList.add("hidden");
   mpSend({ t: "nextRound" });
