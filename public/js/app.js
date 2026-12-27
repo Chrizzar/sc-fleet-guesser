@@ -130,8 +130,11 @@ function startGame(f, exclude = null) {
   // Hints (optional, easier mode): up to 3 weak clues per game
   state.hints = state.filter.hints ? computeHints(state.target) : [];
   state.hintIdx = 0;
+  state.hintDoneShown = false;
   $("hintText").textContent = "";
   hideHintsPopup();
+  // How-to-play opens on every new game unless the player suppressed it (user feedback 2026-12-27)
+  if (!helpDismissed()) openHelp();
   $("btnHint").classList.toggle("hidden", !state.filter.hints);
   $("btnHint").classList.remove("lit");
   $("gamePoolCount").textContent = String(state.pool.length);
@@ -335,6 +338,7 @@ $("btnHint").addEventListener("click", () => {
     $("hintText").textContent = t(h.key)(h.arg);
   } else {
     $("hintText").textContent = t("hintDone");
+    state.hintDoneShown = true; // side text now shows it; popup follows on next render
   }
   renderHintsPopup();
   hintPopEl?.classList.remove("hidden");
@@ -351,14 +355,14 @@ function renderHintsPopup() {
     document.body.appendChild(hintPopEl);
   }
   const revealed = state.hints.slice(0, state.hintIdx);
-  const done = state.hintIdx >= state.hints.length;
-  // "No more hints." leads the dropdown once the last hint has been revealed
-  // (user feedback 2026-12-27); hints follow.
+  // "No more hints." stays at the BOTTOM and only appears once the side text beside
+  // the icon has shown it too (user feedback 2026-12-27, reverts the WR-008 top placement)
+  const done = state.hintDoneShown === true;
   hintPopEl.innerHTML =
     `<button class="hint-close" aria-label="${escapeHtml(t("closeLabel"))}">✕</button>` +
     `<strong>${escapeHtml(t("hintsAllTitle"))}</strong>` +
-    (done ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "") +
-    revealed.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("");
+    revealed.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("") +
+    (done ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "");
   const r = $("btnHint").getBoundingClientRect();
   hintPopEl.style.top = `${r.bottom + 8}px`; // below the icon (user feedback 2026-12-27)
   // Left edge aligned with the bulb icon (user feedback 2026-12-27)
@@ -536,6 +540,25 @@ function renderStatsModal() {
   }
 }
 
+// ---------- how-to-play modal (user feedback 2026-12-27) ----------
+const HELP_KEY = "fg-help-dismissed";
+function helpDismissed() {
+  try { return localStorage.getItem(HELP_KEY) === "1"; } catch { return false; }
+}
+function setHelpDismissed(v) {
+  try { v ? localStorage.setItem(HELP_KEY, "1") : localStorage.removeItem(HELP_KEY); } catch { /* ignore */ }
+}
+function openHelp() {
+  $("chkHelpNoAgain").checked = helpDismissed();
+  $("helpModal").classList.remove("hidden");
+}
+function closeHelp() {
+  $("helpModal").classList.add("hidden");
+}
+$("btnHelp").addEventListener("click", openHelp);
+$("btnHelpClose").addEventListener("click", closeHelp);
+$("chkHelpNoAgain").addEventListener("change", (e) => setHelpDismissed(e.target.checked));
+
 $("statStatsBtn").addEventListener("click", () => {
   renderStatsModal();
   $("statsModal").classList.remove("hidden");
@@ -545,7 +568,10 @@ $("statsModal").addEventListener("click", (e) => {
   if (e.target === $("statsModal")) $("statsModal").classList.add("hidden");
 });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") $("statsModal").classList.add("hidden");
+  if (e.key === "Escape") {
+    $("statsModal").classList.add("hidden");
+    closeHelp();
+  }
 });
 
 // ---------- post dropdown (Facebook / Instagram / X) ----------
@@ -556,6 +582,15 @@ $("btnPost").addEventListener("click", (e) => {
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".post-wrap")) $("postMenu").classList.add("hidden");
   if (!e.target.closest("#hintPop") && !e.target.closest("#btnHint")) hideHintsPopup();
+  // How-to-play closes on backdrop/outside click (and via its ✕); no dedicated bottom button.
+  // Only clicks inside the panel count as "inside"; game-start buttons are exempt because
+  // their click bubbles here after startGame() opened the modal.
+  if (
+    !e.target.closest(".modal-panel") &&
+    !e.target.closest("#btnHelp") &&
+    !e.target.closest("#btnFilterNext") &&
+    !e.target.closest("#btnPlayAgain")
+  ) closeHelp();
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
   btn.addEventListener("click", async () => {

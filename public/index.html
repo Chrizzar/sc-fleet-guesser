@@ -71,6 +71,7 @@
         <button id="btnGuess" data-i18n="guessButton">Guess</button>
         <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
         <span id="hintText" class="hint-text" aria-live="polite"></span>
+        <button id="btnHelp" class="roundbtn" data-i18n-title="helpTitle" title="How to Play">?</button>
       </div>
       <p id="guessMsg" class="error hidden"></p>
       <div class="board-wrap">
@@ -127,6 +128,32 @@
       </div>
     </section>
   </main>
+
+  <!-- How-to-play modal (opens on new games unless suppressed; ? button reopens) -->
+  <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel help-modal">
+      <button id="btnHelpClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
+      <h3 data-i18n="helpTitle">How to Play</h3>
+      <p class="subtitle" data-i18n="helpIntro">Guess the hidden Star Citizen ship or ground vehicle in as few guesses as possible.</p>
+      <div class="help-legend">
+        <span class="lg-green" data-i18n="helpCorrect">Correct</span>
+        <span class="lg-orange" data-i18n="helpClose">Close</span>
+        <span class="lg-red" data-i18n="helpIncorrect">Incorrect</span>
+      </div>
+      <ul>
+        <li data-i18n="helpB1">Type a name (or part of it) and press Enter or Guess; autocomplete suggests matches.</li>
+        <li data-i18n="helpB2">Green = correct value. Orange = close, with ↑/↓ arrows showing whether the hidden value is higher or lower. Red = wrong.</li>
+        <li data-i18n="helpB3">Every guess row shows the full stats: manufacturer, roles, length, value, cargo, crew and release year.</li>
+        <li data-i18n="helpB4">Click a ship's picture to open its page on starcitizen.tools.</li>
+        <li data-i18n="helpB5">The 💡 bulb gives optional hints. Before a game you can filter ships/vehicles, unreleased entries, special editions and manufacturer search.</li>
+        <li data-i18n="helpB6">Fewest guesses wins; your results are kept under Statistics.</li>
+      </ul>
+      <label class="help-noagain">
+        <input type="checkbox" id="chkHelpNoAgain" />
+        <span data-i18n="helpNoAgain">Don't show this again.</span>
+      </label>
+    </div>
+  </div>
 
   <!-- Statistics modal (opened by clicking Average Score) -->
   <div id="statsModal" class="modal hidden" role="dialog" aria-modal="true">

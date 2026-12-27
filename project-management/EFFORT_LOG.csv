@@ -17,3 +17,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-012,Hint bulb lit-state + popup close button,60,30 (est),50%,Lit state moved from click-handler to popup open/close so it cannot linger
 2026-12-27,PROJ-013,Hint popup alignment/width/order,45,20 (est),44%,Three CSS/JS one-liners; verified exhaust flow live
 2026-12-27,PROJ-014,Popup width + Scores label + full-cell ship link,45,25 (est),56%,Full-cell anchor needed an aria-label to keep the link accessible without visible text
+2026-12-27,PROJ-015,How-to-play modal + hint done-line order,120,80 (est),67%,"Backdrop-close needed a panel-scoped exclusion (first version excluded the whole modal and never closed); auto-open had to be exempted from the same outside-click handler"
