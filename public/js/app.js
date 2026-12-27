@@ -2,6 +2,7 @@
 // SP has NO ship pick: the system hides a random target (user requirement 2026-12-26).
 // (Multiplayer, PROJ-002, will add per-player picks — each player's pick becomes another player's target.)
 import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, computeHints, displayName, COLUMNS } from "./logic.js";
+import { qrcode } from "./vendor/qrcode.mjs"; // MIT, vendored: QR for room invites (PROJ-002c)
 import { STRINGS, setLang, getLang, t } from "./i18n.js";
 import { playCelebration, confettiActive } from "./confetti.js";
 
@@ -818,6 +819,330 @@ $("btnChangeSettings").addEventListener("click", () => show("screen-filter"));
 $("btnSinglePlayer").addEventListener("click", () => {
   updatePoolCount();
   show("screen-filter");
+});
+
+// ================= MULTIPLAYER (PROJ-002b/c/e, WR-045) =================
+// WebSocket client for the room server (src/mp.ts). Feedback rows reuse the
+// single-player board renderer (guessRow/cell) — the server sends the full entry.
+const mp = {
+  ws: null,
+  code: null,
+  playerId: null,
+  room: null,
+  pool: [],
+  active: false,
+  round: 0,
+};
+
+function mpSend(obj) {
+  if (mp.ws && mp.ws.readyState === WebSocket.OPEN) mp.ws.send(JSON.stringify(obj));
+}
+
+function mpJoinError(text) {
+  const el = $("mpJoinError");
+  el.textContent = text;
+  el.classList.remove("hidden");
+}
+
+function mpReset() {
+  mp.active = false;
+  mp.room = null;
+  try { mp.ws?.close(); } catch { /* ignore */ }
+  mp.ws = null;
+  $("mpRoundModal").classList.add("hidden");
+}
+
+function mpLeaveRoom() {
+  mpSend({ t: "leave" });
+  mpReset();
+  show("screen-mode");
+}
+
+function mpConnect(onOpen) {
+  mpReset();
+  const proto = location.protocol === "https:" ? "wss" : "ws";
+  mp.ws = new WebSocket(`${proto}://${location.host}/`);
+  mp.ws.onopen = () => onOpen?.();
+  mp.ws.onmessage = (ev) => {
+    let m;
+    try { m = JSON.parse(ev.data); } catch { return; }
+    mpHandle(m);
+  };
+  mp.ws.onclose = () => {
+    if (!mp.active) return;
+    mpReset();
+    mpJoinError(t("mpConnLost"));
+    show("screen-mp-join");
+  };
+}
+
+function mpIsHost() {
+  return !!mp.room && mp.room.hostId === mp.playerId;
+}
+function mpActiveCount() {
+  return (mp.room?.players ?? []).filter((p) => p.connected && !p.left).length;
+}
+
+function mpHandle(m) {
+  switch (m.t) {
+    case "joined":
+      mp.playerId = m.playerId;
+      mp.code = m.code;
+      mp.pool = m.pool ?? [];
+      mp.active = true;
+      try { localStorage.setItem("fg-nickname", $("mpNick").value.trim()); } catch { /* ignore */ }
+      renderLobby();
+      show("screen-mp-lobby");
+      return;
+    case "room":
+      mp.room = m.room;
+      if (!$("screen-mp-lobby").classList.contains("hidden")) renderLobby();
+      if (m.room.phase === "picking") mpShowPicking();
+      return;
+    case "roundStart":
+      mp.round = m.round;
+      if (m.pool?.length) mp.pool = m.pool;
+      // A new round always supersedes the round-end modal (host-driven or bot-driven)
+      $("mpRoundModal").classList.add("hidden");
+      $("mpBoardBody").innerHTML = "";
+      $("mpRoundLabel").textContent = `${mp.round}/${mp.room?.rounds ?? mp.round}`;
+      $("mpGuessSearch").value = "";
+      $("mpGuessSearch").disabled = false;
+      $("btnMpGuess").disabled = false;
+      $("mpPhaseMsg").textContent = t("mpGuessHint");
+      $("mpPickArea").classList.add("hidden");
+      $("mpGuessBar").classList.remove("hidden");
+      $("mpProgressLabel").textContent = `0/${mpActiveCount()}`;
+      fillMpDatalist("mpGuessList");
+      renderMpHead();
+      show("screen-mp-game");
+      return;
+    case "feedback":
+      $("mpBoardBody").prepend(guessRow({ entry: m.entry, fb: m.cols }, true));
+      $("mpGuessSearch").disabled = true;
+      $("btnMpGuess").disabled = true;
+      $("mpPhaseMsg").textContent = t("mpWaitingRound");
+      return;
+    case "progress":
+      $("mpProgressLabel").textContent = `${m.finished}/${m.total}`;
+      return;
+    case "roundEnd":
+      mpShowEnd(m, false);
+      return;
+    case "sessionEnd":
+      // Deactivate first: the host may close the socket right after, and the
+      // close handler must not replace the final scoreboard with an error.
+      mp.active = false;
+      mpShowEnd(m, true);
+      return;
+    case "kicked":
+      mpReset();
+      mpJoinError(t("mpKicked"));
+      show("screen-mp-join");
+      return;
+    case "error":
+      if (m.code === "kicked") return; // victim socket is closed by the server
+      mpJoinError(m.message ?? "Error");
+      return;
+    default:
+      return;
+  }
+}
+
+function renderMpHead() {
+  const tr = $("mpBoardHead");
+  tr.innerHTML = "";
+  for (const col of COLUMNS) {
+    const th = document.createElement("th");
+    th.textContent = t(`columns.${col}`);
+    tr.appendChild(th);
+  }
+}
+
+function fillMpDatalist(id) {
+  const dl = $(id);
+  dl.innerHTML = "";
+  for (const e of mp.pool) {
+    const opt = document.createElement("option");
+    opt.value = e.name;
+    dl.appendChild(opt);
+  }
+}
+
+function mpShowPicking() {
+  $("mpPhaseMsg").textContent = t("mpPickHint");
+  $("mpPickArea").classList.remove("hidden");
+  $("mpGuessBar").classList.add("hidden");
+  $("mpPickSearch").value = "";
+  fillMpDatalist("mpPickList");
+  renderMpHead();
+  show("screen-mp-game");
+}
+
+function renderLobby() {
+  const r = mp.room;
+  if (!r) return;
+  $("mpRoomCode").textContent = r.code;
+  const link = `${location.origin}/?mp=${r.code}`;
+  $("mpJoinLink").textContent = link;
+  try {
+    const qr = qrcode(0, "M");
+    qr.addData(link);
+    qr.make();
+    $("mpQr").innerHTML = qr.createSvgTag(4, 2, "QR join link");
+  } catch {
+    $("mpQr").innerHTML = "";
+  }
+  const list = $("mpPlayerList");
+  list.innerHTML = "";
+  for (const p of r.players) {
+    const li = document.createElement("li");
+    li.className = p.left ? "mp-player left" : "mp-player";
+    const name = document.createElement("span");
+    name.textContent = `${p.nickname}${p.host ? " ★" : ""}${p.left ? " †" : ""}`;
+    li.appendChild(name);
+    if (mpIsHost() && p.id !== mp.playerId && !p.left) {
+      const kick = document.createElement("button");
+      kick.className = "ghost-btn";
+      kick.textContent = t("mpKick");
+      kick.addEventListener("click", () => mpSend({ t: "kick", playerId: p.id }));
+      li.appendChild(kick);
+    }
+    list.appendChild(li);
+  }
+  const host = mpIsHost();
+  $("btnMpStart").classList.toggle("hidden", !host);
+  $("btnMpStart").disabled = host && mpActiveCount() < 2;
+  $("mpLobbyHint").textContent = host
+    ? (mpActiveCount() >= 2 ? "" : t("mpWaitingPlayers"))
+    : t("mpWaitingHost");
+}
+
+function mpShowEnd(m, session) {
+  const r = mp.room;
+  const nameOf = (id) => r?.players.find((p) => p.id === id)?.nickname ?? "?";
+  $("mpRoundTitle").textContent = t(session ? "mpSessionOver" : "mpRoundOver");
+  const endHead = $("mpEndHead");
+  const endBody = $("mpEndBody");
+  endHead.innerHTML = "";
+  endBody.innerHTML = "";
+  $("mpEndTable").classList.toggle("hidden", session);
+  if (!session) {
+    for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", ""]) {
+      const th = document.createElement("th");
+      th.textContent = label ? t(label) : "";
+      endHead.appendChild(th);
+    }
+    for (const row of m.rows ?? []) {
+      const entry = mp.pool.find((p) => p.id === row.shipId);
+      const tr = document.createElement("tr");
+      for (const c of [nameOf(row.playerId), entry ? displayName(entry) : row.shipId ?? "—", row.guesses ?? "—", row.won ? "★" : ""]) {
+        const td = document.createElement("td");
+        td.textContent = String(c);
+        tr.appendChild(td);
+      }
+      endBody.appendChild(tr);
+    }
+  }
+  const scoreHead = $("mpScoreHead");
+  const scoreBody = $("mpScoreBody");
+  scoreHead.innerHTML = "";
+  scoreBody.innerHTML = "";
+  for (const label of ["mpColsPlayer", "mpColsGuesses", "mpColsWins", ""]) {
+    const th = document.createElement("th");
+    th.textContent = t(label);
+    scoreHead.appendChild(th);
+  }
+  for (const p of m.scoreboard ?? []) {
+    const tr = document.createElement("tr");
+    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, p.guesses, p.wins, ""]) {
+      const td = document.createElement("td");
+      td.textContent = String(c ?? "");
+      tr.appendChild(td);
+    }
+    scoreBody.appendChild(tr);
+  }
+  $("btnMpNext").classList.toggle("hidden", session || !mpIsHost());
+  $("mpRoundModal").classList.remove("hidden");
+}
+
+$("btnMultiPlayer").addEventListener("click", () => {
+  $("mpJoinError").classList.add("hidden");
+  try { $("mpNick").value = localStorage.getItem("fg-nickname") ?? ""; } catch { /* ignore */ }
+  const invited = new URLSearchParams(location.search).get("mp");
+  if (invited) $("mpCode").value = invited.toUpperCase();
+  show("screen-mp-join");
+});
+$("btnMpBack").addEventListener("click", () => show("screen-mode"));
+
+$("btnMpCreate").addEventListener("click", () => {
+  const nick = $("mpNick").value.trim();
+  if (!nick) return mpJoinError(t("mpNeedNick"));
+  const rounds = Math.min(20, Math.max(1, Number($("mpRounds").value) || 1));
+  mpConnect(() =>
+    mpSend({
+      t: "create",
+      nickname: nick,
+      settings: {
+        ships: $("mpShips").checked,
+        vehicles: $("mpVehicles").checked,
+        includeUnreleased: $("mpUnreleased").checked,
+        mfrSearch: $("mpMfr").checked,
+        hints: $("mpHints").checked,
+        special: $("mpSpecial").checked,
+        rounds,
+        style: $("mpStyle2").checked ? 2 : 1,
+      },
+    })
+  );
+});
+
+$("btnMpJoin").addEventListener("click", () => {
+  const nick = $("mpNick").value.trim();
+  if (!nick) return mpJoinError(t("mpNeedNick"));
+  const code = $("mpCode").value.trim().toUpperCase();
+  if (code.length !== 6) return mpJoinError(t("mpCodeNeeded"));
+  mpConnect(() => mpSend({ t: "join", code, nickname: nick }));
+});
+
+$("btnMpCopyCode").addEventListener("click", async () => {
+  const link = $("mpJoinLink").textContent;
+  try {
+    await navigator.clipboard.writeText(link);
+    $("btnMpCopyCode").textContent = t("mpCopied");
+    setTimeout(() => { $("btnMpCopyCode").textContent = t("mpCopy"); }, 1500);
+  } catch { /* clipboard unavailable on http */ }
+});
+
+$("btnMpStart").addEventListener("click", () => mpSend({ t: "start" }));
+$("btnMpLeave").addEventListener("click", mpLeaveRoom);
+$("btnMpStop").addEventListener("click", () => mpSend({ t: "stop" }));
+$("btnMpNext").addEventListener("click", () => {
+  $("mpRoundModal").classList.add("hidden");
+  mpSend({ t: "nextRound" });
+});
+$("btnMpEndLeave").addEventListener("click", mpLeaveRoom);
+
+$("btnMpPick").addEventListener("click", () => {
+  const q = $("mpPickSearch").value.trim().toLowerCase();
+  const entry = mp.pool.find((e) => e.name.toLowerCase() === q);
+  if (!entry) {
+    $("mpPhaseMsg").textContent = t("mpNotFound");
+    return;
+  }
+  mpSend({ t: "pick", shipId: entry.id });
+  $("mpPhaseMsg").textContent = t("mpPickDone");
+  $("mpPickArea").classList.add("hidden");
+});
+
+$("btnMpGuess").addEventListener("click", () => {
+  const q = $("mpGuessSearch").value.trim().toLowerCase();
+  const entry = mp.pool.find((e) => e.name.toLowerCase() === q);
+  if (!entry) {
+    $("mpPhaseMsg").textContent = t("mpNotFound");
+    return;
+  }
+  mpSend({ t: "guess", shipId: entry.id });
 });
 
 // ---------- boot ----------

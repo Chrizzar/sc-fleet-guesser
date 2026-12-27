@@ -752,6 +752,24 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .confetti-btn:hover { transform: scale(1.15); }
 .confetti-btn.left { transform: scaleX(-1); } /* left one turned left */
 .confetti-btn.left:hover { transform: scaleX(-1) scale(1.15); }
+/* Multiplayer screens (WR-045 / PROJ-002b-e) */
+.mp-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; margin-top: 16px; }
+.mp-card { background: var(--panel); border: 1px solid var(--cell-border); border-radius: 12px; padding: 18px; }
+.mp-card h3 { margin: 0 0 10px; }
+.mp-style { display: grid; gap: 6px; margin-bottom: 10px; }
+.mp-filters { margin: 10px 0; }
+.mp-rounds { width: 80px; }
+.mp-code { width: 130px; text-transform: uppercase; letter-spacing: 0.25em; }
+.mp-lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+.mp-code-big { font-size: 2.2rem; letter-spacing: 0.35em; margin: 4px 0; color: var(--accent); }
+.mp-qr { margin: 10px 0; }
+.mp-qr svg { width: 168px; height: 168px; }
+.mp-players { list-style: none; margin: 0 0 10px; padding: 0; display: grid; gap: 6px; }
+.mp-player { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: var(--panel2); border-radius: 8px; padding: 6px 10px; }
+.mp-player.left { opacity: 0.55; }
+.mp-player .ghost-btn { padding: 2px 8px; font-size: 0.75rem; }
+.mp-pick { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+
 /* Stats modal: only the TABLE scrolls (panel itself stays put), with the same
    blue scrollbar + scroll shadows as the search dropdown (user request 2026-12-27) */
 #statsModal .modal-panel { overflow: hidden; }

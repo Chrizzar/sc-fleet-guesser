@@ -56,3 +56,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-002,Multiplayer spec capture (WR-045),60,20 (est),33%,Spec doc + backlog tasks 002c-e + DEC-026; no implementation per user instruction
 2026-12-27,PROJ-002a,MP build setup (goal, todos, DEC-027/028),60,20 (est),33%,AI-led kickoff; defaults for the six WR-045 open questions recorded
 2026-12-27,PROJ-002a,MP server core + round engine + host controls + tests,240,190 (est),79%,33/33 tests; 3 real bugs caught by the test harness (start routing, path depth, file URL)
+2026-12-27,PROJ-002b-e,MP frontend phase 1 (join/lobby/share/game/end modals),180,150 (est),83%,Verified vs scripts/mp-bot.js: lobby QR, round flow, tie scoring, scoreboard, session modal; fixed modal-close-on-roundStart and sessionEnd-close race

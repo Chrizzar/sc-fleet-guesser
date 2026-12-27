@@ -34,10 +34,10 @@
           <span class="mode-title" data-i18n="singlePlayer">Single-Player</span>
           <span class="mode-desc" data-i18n="singlePlayerDesc">Play instantly — no room code needed</span>
         </button>
-        <div class="mode-card disabled" title="PROJ-002">
+        <button id="btnMultiPlayer" class="mode-card">
           <span class="mode-title" data-i18n="multiPlayer">Multi-Player</span>
-          <span class="mode-desc"><span data-i18n="multiPlayerDesc">2–8 players join via room code</span> — <em data-i18n="soon">coming soon</em></span>
-        </div>
+          <span class="mode-desc" data-i18n="multiPlayerDesc">2–8 players join via room code</span>
+        </button>
       </div>
     </section>
 
@@ -103,6 +103,100 @@
           </colgroup>
           <thead><tr id="boardHead"></tr></thead>
           <tbody id="boardBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- SCREEN: multiplayer join (nickname gate + create/join; WR-045) -->
+    <section id="screen-mp-join" class="screen hidden">
+      <h2 data-i18n="mpJoinTitle">Multiplayer</h2>
+      <div class="filter-box">
+        <label for="mpNick" data-i18n="mpNickname">Nickname</label>
+        <input id="mpNick" class="search" type="text" maxlength="16" autocomplete="off" />
+        <p id="mpJoinError" class="error hidden"></p>
+      </div>
+      <div class="mp-cards">
+        <div class="mp-card">
+          <h3 data-i18n="mpHostTitle">Host a room</h3>
+          <div class="mp-style">
+            <label><input type="radio" name="mpStyle" id="mpStyle1" checked /> <span data-i18n="mpStyle1">Everybody guesses the same ship</span></label>
+            <label><input type="radio" name="mpStyle" id="mpStyle2" /> <span data-i18n="mpStyle2">Each player picks a ship for someone else</span></label>
+          </div>
+          <div class="filter-box mp-filters">
+            <label><input type="checkbox" id="mpShips" checked /> <span data-i18n="ships">Ships</span></label>
+            <label><input type="checkbox" id="mpVehicles" checked /> <span data-i18n="groundVehicles">Ground Vehicles</span></label>
+            <label><input type="checkbox" id="mpMfr" /> <span data-i18n="mfrSearch">Manufacturer search (easier)</span></label>
+            <label><input type="checkbox" id="mpHints" /> <span data-i18n="hintsLabel">Hints (easier)</span></label>
+            <label><input type="checkbox" id="mpUnreleased" /> <span data-i18n="includeUnreleased">Include Unreleased (harder)</span></label>
+            <label><input type="checkbox" id="mpSpecial" /> <span data-i18n="specialLabel">Special editions (harder)</span></label>
+          </div>
+          <label for="mpRounds" data-i18n="mpRounds">Rounds</label>
+          <input id="mpRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+          <div class="btn-row"><button id="btnMpCreate" data-i18n="mpCreate">Create room</button></div>
+        </div>
+        <div class="mp-card">
+          <h3 data-i18n="mpJoinRoomTitle">Join with a code</h3>
+          <input id="mpCode" class="search mp-code" type="text" maxlength="6" autocomplete="off" placeholder="ABCDEF" />
+          <div class="btn-row"><button id="btnMpJoin" class="secondary" data-i18n="mpJoin">Join room</button></div>
+        </div>
+      </div>
+      <div class="btn-row"><button id="btnMpBack" class="secondary" data-i18n="back">Back</button></div>
+    </section>
+
+    <!-- SCREEN: multiplayer lobby (share + players + host start) -->
+    <section id="screen-mp-lobby" class="screen hidden">
+      <div class="mp-lobby-grid">
+        <div class="mp-card">
+          <h3 data-i18n="mpRoomCode">Room code</h3>
+          <p id="mpRoomCode" class="mp-code-big">------</p>
+          <p id="mpJoinLink" class="share-link"></p>
+          <div id="mpQr" class="mp-qr" aria-hidden="true"></div>
+          <div class="btn-row"><button id="btnMpCopyCode" class="secondary" data-i18n="mpCopy">Copy invite</button></div>
+        </div>
+        <div class="mp-card">
+          <h3 data-i18n="mpPlayers">Players</h3>
+          <ul id="mpPlayerList" class="mp-players"></ul>
+          <p id="mpLobbyHint" class="subtitle"></p>
+          <div class="btn-row">
+            <button id="btnMpStart" data-i18n="mpStart">Start game</button>
+            <button id="btnMpLeave" class="secondary" data-i18n="mpLeave">Leave</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: multiplayer round (Kahoot-style; WR-045) -->
+    <section id="screen-mp-game" class="screen hidden">
+      <div class="game-head">
+        <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">1/3</strong></div>
+        <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
+      </div>
+      <p id="mpPhaseMsg" class="subtitle"></p>
+      <div id="mpPickArea" class="mp-pick hidden">
+        <input id="mpPickSearch" class="search" type="text" autocomplete="off" list="mpPickList" />
+        <datalist id="mpPickList"></datalist>
+        <button id="btnMpPick" data-i18n="mpPickGive">Give this ship</button>
+      </div>
+      <div class="guess-bar hidden" id="mpGuessBar">
+        <input id="mpGuessSearch" class="search" type="text" autocomplete="off" list="mpGuessList" />
+        <datalist id="mpGuessList"></datalist>
+        <button id="btnMpGuess" data-i18n="guessButton">Guess</button>
+        <button id="btnMpStop" class="roundbtn roundbtn-right hidden" data-i18n-title="mpStopTitle" title="Stop game" aria-label="Stop game">■</button>
+      </div>
+      <div class="board-wrap">
+        <table id="mpBoard" class="board">
+          <colgroup>
+            <col class="col-ship" />
+            <col class="col-mfr" />
+            <col class="col-roles" />
+            <col class="col-length" />
+            <col class="col-value" />
+            <col class="col-cargo" />
+            <col class="col-crew" />
+            <col class="col-year" />
+          </colgroup>
+          <thead><tr id="mpBoardHead"></tr></thead>
+          <tbody id="mpBoardBody"></tbody>
         </table>
       </div>
     </section>
@@ -228,6 +322,28 @@
       <div class="btn-row end">
         <button id="btnResetCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
         <button id="btnResetConfirm" class="danger" data-i18n="resetConfirm">Reset, yes</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Multiplayer round-end / session-end modal (reveal + scoreboard; WR-045 req 10) -->
+  <div id="mpRoundModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpRoundTitle">
+    <div class="modal-panel">
+      <h3 id="mpRoundTitle" data-i18n="mpRoundOver">Round over</h3>
+      <table class="stats-table" id="mpEndTable">
+        <thead><tr id="mpEndHead"></tr></thead>
+        <tbody id="mpEndBody"></tbody>
+      </table>
+      <h3 data-i18n="mpScoreboard">Scoreboard</h3>
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead><tr id="mpScoreHead"></tr></thead>
+          <tbody id="mpScoreBody"></tbody>
+        </table>
+      </div>
+      <div class="btn-row end">
+        <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
+        <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
       </div>
     </div>
   </div>

@@ -119,6 +119,17 @@ function scoreboard(r: Room) {
   }));
 }
 
+// Minimal client-facing pool (id + names) so autocomplete and style-2 picks work
+// without shipping full stat blocks on every broadcast (MP-PROTOCOL).
+function minimalPool(r: Room) {
+  return r.pool.map((e: any) => ({
+    id: e.id,
+    name: e.name,
+    manufacturer: e.manufacturer,
+    manufacturerCode: e.manufacturerCode,
+  }));
+}
+
 // Derangement: nobody guesses their own pick (DEC-027 rule 3).
 function derange(players: Player[], assignments: Record<string, string>): Record<string, string> {
   const ids = players.map((p) => p.id);
@@ -178,7 +189,7 @@ async function beginRound(r: Room): Promise<void> {
   if (r.settings.style === 1) {
     r.target = logic.pickTarget(r.pool, null);
     r.phase = "guessing";
-    broadcast(r, { t: "roundStart", round: r.round, assignments: null });
+    broadcast(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r) });
   } else {
     r.phase = "picking";
     broadcastRoom(r);
@@ -197,7 +208,7 @@ function maybeAssignStyle2(r: Room): void {
   for (const p of active(r)) picks[p.id] = p.pick as string;
   r.assignments = derange(active(r), picks);
   r.phase = "guessing";
-  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments });
+  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, pool: minimalPool(r) });
 }
 
 async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; room?: Room }): Promise<void> {
@@ -228,6 +239,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           shipId: msg.shipId,
           guesses: me.guesses,
           won: fb.won,
+          entry: guessEntry, // full dataset entry so the client can render the row
           cols: {
             ship: fb.ship,
             manufacturer: fb.manufacturer,
@@ -319,7 +331,8 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       rooms.set(code, room);
       conn.player = player;
       conn.room = room;
-      send(ws, { t: "joined", playerId: player.id, code });
+      room.pool = await loadPool(room.settings);
+      send(ws, { t: "joined", playerId: player.id, code, pool: minimalPool(room) });
       broadcastRoom(room);
       return;
     }
@@ -343,7 +356,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       room.players.push(player);
       conn.player = player;
       conn.room = room;
-      send(ws, { t: "joined", playerId: player.id, code: room.code });
+      send(ws, { t: "joined", playerId: player.id, code: room.code, pool: minimalPool(room) });
       broadcastRoom(room);
       return;
     }

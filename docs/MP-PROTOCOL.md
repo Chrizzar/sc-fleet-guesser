@@ -24,10 +24,10 @@ All messages are JSON objects with a `t` (type) field. Feedback is computed **se
 | t | Fields | Notes |
 |---|---|---|
 | `room` | `room{code, hostId, phase, round, rounds, settings, players[{id, nickname, connected, wins, left}]}` | Broadcast on every roster/settings/phase change |
-| `joined` | `playerId`, `code` | To the joining client only |
+| `joined` | `playerId`, `code`, `pool[{id,name,manufacturer,manufacturerCode}]` | To the joining client only |
 | `error` | `code`, `message` | e.g. room full, bad code, kicked |
-| `roundStart` | `round`, `assignments{playerId→shipId}` (style 2) or `null` (style 1) | Target itself is NEVER sent |
-| `feedback` | `shipId`, `cols{length,cost,cargo,crew,year,roles,ship,manufacturer states+dirs}`, `won` | Private to the guessing client |
+| `roundStart` | `round`, `assignments{playerId→shipId}` (style 2) or `null` (style 1), `pool[...]` | Target itself is NEVER sent |
+| `feedback` | `shipId`, `entry` (full guessed dataset entry), `cols{length,cost,cargo,crew,year,roles,ship,manufacturer states+dirs}`, `won`, `guesses` | Private to the guessing client; entry lets the client render the row |
 | `progress` | `finished`, `total` | Broadcast; Kahoot-style live counter |
 | `roundEnd` | `rows[{playerId, shipId, guesses, won}]`, `scoreboard[{playerId, nickname, wins, guesses, left}]` | Reveal after everyone guessed/round timeout |
 | `sessionEnd` | `scoreboard[...]` | Includes players who left (WR-045 req 10) |
