@@ -588,6 +588,18 @@ $("btnHelp").addEventListener("click", openHelp);
 $("btnHelpClose").addEventListener("click", closeHelp);
 $("chkHelpNoAgain").addEventListener("change", (e) => setHelpDismissed(e.target.checked));
 
+// ---------- cookie / storage disclosure (user request 2026-12-27) ----------
+const COOKIE_KEY = "fg-cookie-dismissed";
+function showCookieNotice() {
+  $("cookieNotice").classList.remove("hidden");
+}
+function dismissCookieNotice() {
+  $("cookieNotice").classList.add("hidden");
+  try { localStorage.setItem(COOKIE_KEY, "1"); } catch { /* ignore */ }
+}
+$("btnCookieOk").addEventListener("click", dismissCookieNotice);
+$("btnCookie").addEventListener("click", showCookieNotice);
+
 // ---------- current-game settings modal (gear button, user feedback 2026-12-27) ----------
 function renderSettingsModal() {
   const f = state.filter;
@@ -721,6 +733,8 @@ async function boot() {
   }
   document.title = `${t("title")} — Star Citizen`;
   applyLang();
+  // First visit: show the storage disclosure once (best practice, user request)
+  try { if (!localStorage.getItem(COOKIE_KEY)) showCookieNotice(); } catch { showCookieNotice(); }
   show("screen-mode");
 }
 

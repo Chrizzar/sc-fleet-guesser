@@ -392,6 +392,25 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 }
 .footer-right { margin-left: auto; text-align: right; }
 
+/* Storage disclosure card, bottom-left just above the footer (user request 2026-12-27) */
+.cookie-notice {
+  position: fixed;
+  left: 14px;
+  bottom: 48px;
+  max-width: 400px;
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 12px;
+  padding: 14px 16px;
+  display: flex;
+  gap: 12px;
+  z-index: 950;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.cookie-icon { font-size: 1.7rem; line-height: 1; }
+.cookie-body strong { font-size: 0.95rem; }
+.cookie-body p { margin: 6px 0 10px; color: var(--muted); font-size: 0.85rem; }
+
 /* Hint bulb button + hint text (user feature 2026-12-26) */
 .bulb {
   background: var(--panel2);

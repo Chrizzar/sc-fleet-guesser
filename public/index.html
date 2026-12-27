@@ -76,7 +76,8 @@
         <button id="btnGuess" data-i18n="guessButton">Guess</button>
         <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
         <span id="hintText" class="hint-text" aria-live="polite"></span>
-        <button id="btnStatsOpen" class="roundbtn roundbtn-right" data-i18n-title="statsTitle" title="Statistics" aria-label="Statistics">
+        <button id="btnCookie" class="roundbtn roundbtn-right" data-i18n-title="cookieTitle" title="Cookies & storage" aria-label="Cookies & storage">🍪</button>
+        <button id="btnStatsOpen" class="roundbtn" data-i18n-title="statsTitle" title="Statistics" aria-label="Statistics">
           <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
             <path d="M4 19.5 H20 V21 H4 Z" />
             <rect x="5.5" y="11.5" width="4" height="7" />
@@ -199,6 +200,16 @@
         <tbody id="statsBody"></tbody>
       </table>
       <p id="statsConfetti" class="stats-easter"></p>
+    </div>
+  </div>
+
+  <!-- Storage disclosure (cookie best practice; user request 2026-12-27) -->
+  <div id="cookieNotice" class="cookie-notice hidden" role="dialog" aria-labelledby="cookieTitleText">
+    <span class="cookie-icon" aria-hidden="true">🍪</span>
+    <div class="cookie-body">
+      <strong id="cookieTitleText" data-i18n="cookieTitle">Cookies &amp; storage</strong>
+      <p data-i18n="cookieNotice">This game keeps your stats, settings and progress only in your browser's local storage — no cookies, no tracking, no third-party data. Everything stays on your device and you can clear it anytime in your browser settings.</p>
+      <button id="btnCookieOk" class="secondary" data-i18n="cookieOk">OK, got it</button>
     </div>
   </div>
 
