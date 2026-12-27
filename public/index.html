@@ -169,6 +169,7 @@
     <section id="screen-mp-game" class="screen hidden">
       <div class="game-head">
         <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">1/3</strong></div>
+        <button id="btnMpPlayers" class="ghost-btn hidden" data-i18n="mpPlayers">Players</button>
         <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
@@ -345,6 +346,15 @@
         <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
         <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
       </div>
+    </div>
+  </div>
+
+  <!-- In-game player list (host kick control, WR-045 "kick at any time") -->
+  <div id="mpPlayersModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel">
+      <button id="btnMpPlayersClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
+      <h3 data-i18n="mpPlayers">Players</h3>
+      <ul id="mpPlayersList" class="mp-players"></ul>
     </div>
   </div>
 

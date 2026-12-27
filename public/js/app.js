@@ -915,6 +915,7 @@ function mpHandle(m) {
       $("mpProgressLabel").textContent = `0/${mpActiveCount()}`;
       fillMpDatalist("mpGuessList");
       renderMpHead();
+      $("btnMpPlayers").classList.toggle("hidden", !mpIsHost());
       show("screen-mp-game");
       return;
     case "feedback":
@@ -970,6 +971,7 @@ function fillMpDatalist(id) {
 }
 
 function mpShowPicking() {
+  $("btnMpPlayers").classList.toggle("hidden", !mpIsHost());
   $("mpPhaseMsg").textContent = t("mpPickHint");
   $("mpPickArea").classList.remove("hidden");
   $("mpGuessBar").classList.add("hidden");
@@ -977,6 +979,31 @@ function mpShowPicking() {
   fillMpDatalist("mpPickList");
   renderMpHead();
   show("screen-mp-game");
+}
+
+// Shared player list (lobby + in-game modal); kick buttons for the host only.
+function mpRenderPlayers(listEl) {
+  const r = mp.room;
+  if (!r) return;
+  listEl.innerHTML = "";
+  for (const p of r.players) {
+    const li = document.createElement("li");
+    li.className = p.left ? "mp-player left" : "mp-player";
+    const name = document.createElement("span");
+    name.textContent = `${p.nickname}${p.host ? " ★" : ""}${p.left ? " †" : ""}`;
+    li.appendChild(name);
+    if (mpIsHost() && p.id !== mp.playerId && !p.left) {
+      const kick = document.createElement("button");
+      kick.className = "ghost-btn";
+      kick.textContent = t("mpKick");
+      kick.addEventListener("click", () => {
+        mpSend({ t: "kick", playerId: p.id });
+        mpRenderPlayers($("mpPlayersList"));
+      });
+      li.appendChild(kick);
+    }
+    listEl.appendChild(li);
+  }
 }
 
 function renderLobby() {
@@ -993,23 +1020,9 @@ function renderLobby() {
   } catch {
     $("mpQr").innerHTML = "";
   }
-  const list = $("mpPlayerList");
-  list.innerHTML = "";
-  for (const p of r.players) {
-    const li = document.createElement("li");
-    li.className = p.left ? "mp-player left" : "mp-player";
-    const name = document.createElement("span");
-    name.textContent = `${p.nickname}${p.host ? " ★" : ""}${p.left ? " †" : ""}`;
-    li.appendChild(name);
-    if (mpIsHost() && p.id !== mp.playerId && !p.left) {
-      const kick = document.createElement("button");
-      kick.className = "ghost-btn";
-      kick.textContent = t("mpKick");
-      kick.addEventListener("click", () => mpSend({ t: "kick", playerId: p.id }));
-      li.appendChild(kick);
-    }
-    list.appendChild(li);
-  }
+  mpRenderPlayers($("mpPlayerList"));
+  // The in-game player modal stays live while open (host can kick at any time)
+  if (!$("mpPlayersModal").classList.contains("hidden")) mpRenderPlayers($("mpPlayersList"));
   const host = mpIsHost();
   $("btnMpStart").classList.toggle("hidden", !host);
   $("btnMpStart").disabled = host && mpActiveCount() < 2;
@@ -1115,6 +1128,11 @@ $("btnMpCopyCode").addEventListener("click", async () => {
 });
 
 $("btnMpStart").addEventListener("click", () => mpSend({ t: "start" }));
+$("btnMpPlayers").addEventListener("click", () => {
+  mpRenderPlayers($("mpPlayersList"));
+  $("mpPlayersModal").classList.remove("hidden");
+});
+$("btnMpPlayersClose").addEventListener("click", () => $("mpPlayersModal").classList.add("hidden"));
 $("btnMpLeave").addEventListener("click", mpLeaveRoom);
 $("btnMpStop").addEventListener("click", () => mpSend({ t: "stop" }));
 $("btnMpNext").addEventListener("click", () => {
