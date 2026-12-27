@@ -582,6 +582,8 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   text-align: left;
 }
 .stats-table th { color: var(--muted); font-size: 0.78rem; text-transform: uppercase; }
+/* Easter-egg line: total confetti replay clicks (user feedback 2026-12-27) */
+.stats-easter { margin: 12px 0 0; color: var(--muted); font-size: 0.8rem; }
 
 /* Confetti celebration overlay */
 .confetti-canvas {

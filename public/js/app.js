@@ -545,6 +545,8 @@ function renderStatsModal() {
     th.textContent = t(key);
     head.appendChild(th);
   }
+  // Easter egg: total "Confetti again" clicks (user feedback 2026-12-27)
+  $("statsConfetti").textContent = t("statsConfetti")(s.confettiClicks || 0);
   const body = $("statsBody");
   body.innerHTML = "";
   const locale = getLang() === "da" ? "da-DK" : "en-GB";
@@ -623,8 +625,12 @@ $("btnSettingsClose").addEventListener("click", closeSettings);
 // ---------- confetti replay buttons on the results screen (user feedback 2026-12-27) ----------
 // Up to 3 concurrent celebrations; old ones are never removed early — each runs out its
 // own lifetime, and clicks are ignored while 3 are active (wait for them to fade).
+// Total clicks are counted for the statistics easter egg (user feedback 2026-12-27).
 for (const id of ["btnConfettiLeft", "btnConfettiRight"]) {
   $(id).addEventListener("click", () => {
+    const stats = loadStats();
+    stats.confettiClicks = (stats.confettiClicks || 0) + 1;
+    saveStats(stats);
     if (confettiActive() < 3) playCelebration();
   });
 }
