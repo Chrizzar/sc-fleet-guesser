@@ -82,3 +82,4 @@ PROJ-015,,Epic,2026-12-27,WR-010 how-to-play + hint done-line order,Done,AI Proj
 PROJ-016,,Epic,2026-12-27,WR-011 icon centering in round buttons,Done,AI Project Lead,Low,30,?? and ? centered via flex in .bulb/.roundbtn,DELEGATED AI-LED
 PROJ-017,,Epic,2026-12-27,WR-012 lang centering + help wording + settings gear,Done,AI Project Lead,High,60,Lang label centered; helpB2 reworded; gear button opens current-game settings modal,DELEGATED AI-LED
 PROJ-018,,Epic,2026-12-27,WR-013 lang dropdown styling + suggestion auto-scroll,Done,AI Project Lead,High,60,Custom styled language menu with checkmark; suggestions scrollIntoView on keyboard nav,DELEGATED AI-LED; auto-scroll pending manual confirm (headless key quirk)
+PROJ-019,,Epic,2026-12-27,WR-014 menu width + blue scrollbar,Done,AI Project Lead,High,30,Lang menu width matches button; suggestions scrollbar themed blue (webkit + firefox),DELEGATED AI-LED
