@@ -45,3 +45,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-040,Arrow bump + label rewrite,30,10 (est),33%,td min-height keeps the 56px arrow inside every row incl. shortest ones
 2026-12-27,PROJ-041,Filter order + fallback sizing + pledge feedback,60,40 (est),67%,One test encoded the old neutral-pledge rule; rewritten to the new red/green intent
 2026-12-27,PROJ-042,User data overrides into pipeline,60,30 (est),50%,Overrides table in fetch-data.mjs so re-runs keep the corrections; regenerated 308 entries
+2026-12-27,PROJ-043,Arrow + caret size tweaks,20,5 (est),25%,Two-value CSS change
