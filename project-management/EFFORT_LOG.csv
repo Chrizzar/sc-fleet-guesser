@@ -66,3 +66,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-002,User-facing multiplayer guide (docs/MULTIPLAYER-GUIDE.md),30,10 (est),33%,Join/host/rounds/scoring/leavers documented; deploy still pending user GitHub+Render steps
 2026-12-27,PROJ-005,deploy.mjs one-command deploy script (GH+Render APIs, dry-run mode),60,25 (est),42%,Dry-run verified; waits on user tokens per DEC-029 handoff
 2026-12-27,PROJ-005,Pushed main to github.com/Chrizzar/sc-fleet-guesser (repo created empty/public per DEC-029),60,15 (est),25%,Token used in push URL only; remote config scrubbed to public URL; upstream set; remote head == 64f2059 == local
+2026-12-27,PROJ-005,HOSTED DEPLOY LIVE: sc-ship-guesser.onrender.com verified end-to-end,60,25 (est),42%,HTTP 200 + 308 entries + WS room create (AS9G5B) + browser render of hosted frontend; blueprint auto-deploy armed for future pushes

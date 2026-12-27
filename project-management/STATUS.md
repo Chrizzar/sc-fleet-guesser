@@ -24,9 +24,10 @@ Last updated: 2026-12-27 (round 13 of the multiplayer goal). Verified at this co
   `engines: node >=20` pinned.
 
 ## Blocked / waiting on user
-- **Hosted deploy**: needs (1) GitHub classic token (`repo` scope) or `gh auth login`,
-  (2) optional Render API key; then run `scripts/deploy.mjs` or the 3-click dashboard
-  path. Step-by-step instructions were delivered 2026-12-27 (round 9).
+- (none) — hosted deploy DONE 2026-12-27: repo github.com/Chrizzar/sc-fleet-guesser,
+  Render blueprint `sc-fleet-guesser` → service `sc-ship-guesser` LIVE at
+  https://sc-ship-guesser.onrender.com (HTTP 200, 308 entries, WS room create verified,
+  frontend renders in browser). User to revoke the GitHub token when convenient.
 
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass · PROJ-052 MP suggestion-dropdown parity with SP
