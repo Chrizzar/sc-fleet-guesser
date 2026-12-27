@@ -20,3 +20,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-015,How-to-play modal + hint done-line order,120,80 (est),67%,"Backdrop-close needed a panel-scoped exclusion (first version excluded the whole modal and never closed); auto-open had to be exempted from the same outside-click handler"
 2026-12-27,PROJ-016,Center glyphs in round buttons,30,10 (est),33%,Flex centering beats line-height for emoji/text glyph metrics
 2026-12-27,PROJ-017,Lang centering + help wording + settings gear modal,60,35 (est),58%,Gear modal reuses the modal/outside-click pattern; filter values rendered live from state.filter
+2026-12-27,PROJ-018,Styled language dropdown + suggestion auto-scroll,60,40 (est),67%,Custom dropdown replaces native select cleanly; synthetic-arrow repetition unreliable in headless so scroll-follow verified by code review + earlier-session keyboard nav

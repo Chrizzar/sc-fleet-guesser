@@ -62,10 +62,34 @@ function updatePlaceholder() {
   $("guessSearch").placeholder = t(key);
 }
 
-$("langSelect").addEventListener("change", (e) => {
-  setLang(e.target.value);
-  applyLang();
+// ---------- custom language dropdown (replaces the native select) ----------
+function syncLangWidget() {
+  $("langBtnLabel").textContent = getLang() === "da" ? "Dansk" : "English";
+  for (const b of document.querySelectorAll("#langMenu button")) {
+    b.classList.toggle("active", b.dataset.lang === getLang());
+  }
+}
+$("langBtn").addEventListener("click", (e) => {
+  e.stopPropagation();
+  const hidden = $("langMenu").classList.toggle("hidden");
+  $("langBtn").setAttribute("aria-expanded", String(!hidden));
 });
+for (const b of document.querySelectorAll("#langMenu button")) {
+  b.addEventListener("click", () => {
+    setLang(b.dataset.lang);
+    applyLang();
+    syncLangWidget();
+    $("langMenu").classList.add("hidden");
+    $("langBtn").setAttribute("aria-expanded", "false");
+  });
+}
+document.addEventListener("click", (e) => {
+  if (!e.target.closest(".lang-widget")) {
+    $("langMenu").classList.add("hidden");
+    $("langBtn").setAttribute("aria-expanded", "false");
+  }
+});
+syncLangWidget();
 
 // ---------- screens ----------
 function show(screenId) {
@@ -311,6 +335,9 @@ function moveSuggestion(delta) {
   if (!items.length) return;
   activeSuggestion = (activeSuggestion + delta + items.length) % items.length;
   items.forEach((el, i) => el.classList.toggle("active", i === activeSuggestion));
+  // Auto-scroll the list when the keyboard selection leaves the visible area
+  // (user feedback 2026-12-27)
+  items[activeSuggestion].scrollIntoView({ block: "nearest" });
 }
 
 function acceptActiveSuggestion() {

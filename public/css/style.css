@@ -45,14 +45,50 @@ body {
 }
 .brand h1 { font-size: 1.1rem; margin: 0; }
 
-.lang-select {
+/* Custom language dropdown (nicer than the native select; user feedback 2026-12-27) */
+.lang-widget { position: relative; }
+.lang-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   background: var(--panel2);
   color: var(--text);
   border: 1px solid var(--cell-border);
-  border-radius: 6px;
-  padding: 6px 10px;
-  text-align: center; /* center the label horizontally (user feedback 2026-12-27) */
+  border-radius: 8px;
+  padding: 7px 12px;
+  min-width: 120px;
+  font-weight: 600;
 }
+.lang-btn:hover { border-color: var(--accent); background: #1a2440; }
+.lang-caret { font-size: 0.8rem; color: var(--accent); }
+.lang-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  right: 0;
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 8px;
+  min-width: 140px;
+  z-index: 40;
+  overflow: hidden;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+}
+.lang-menu button {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  padding: 9px 14px;
+  font-weight: 600;
+}
+.lang-menu button:hover { background: var(--panel2); }
+.lang-menu button.active { background: rgba(79, 163, 227, 0.22); color: var(--accent); }
+.lang-menu button.active::before { content: "✓"; font-size: 0.85rem; }
 
 main { flex: 1; width: min(1200px, 96vw); margin: 0 auto; padding: 24px 8px; }
 

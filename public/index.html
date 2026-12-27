@@ -13,10 +13,15 @@
       <span class="brand-mark">SC</span>
       <h1 data-i18n="title">Star Citizen Ship Guesser</h1>
     </div>
-    <select id="langSelect" class="lang-select" aria-label="Language">
-      <option value="en">English</option>
-      <option value="da">Dansk</option>
-    </select>
+    <span class="lang-widget">
+      <button id="langBtn" class="lang-btn" aria-haspopup="true" aria-expanded="false">
+        <span id="langBtnLabel">English</span><span class="lang-caret">▾</span>
+      </button>
+      <span id="langMenu" class="lang-menu hidden" role="menu">
+        <button data-lang="en" role="menuitem">English</button>
+        <button data-lang="da" role="menuitem">Dansk</button>
+      </span>
+    </span>
   </header>
 
   <main id="app">
