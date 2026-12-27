@@ -30,3 +30,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-025,Confetti click counter easter egg,45,25 (est),56%,Counter stored in existing stats object; snapshot confirmed two concurrent canvases this run
 2026-12-27,PROJ-026,Tiered easter egg + stats button in guesser state,60,35 (est),58%,Inline SVG icon keeps the button dependency-free; tiers unit-tested at boundaries
 2026-12-27,PROJ-027,Stats icon redesign + roundbtn padding fix,45,40 (est),89%,"Root cause: global button padding 10px 18px + border-box left ~6px content width, flex-shrinking the 22px SVG to a sliver; isolated via minimal test pages before fixing"
+2026-12-27,PROJ-028,Stats button design consistency,30,15 (est),50%,Blue variant from previous request removed per new direction; symbol stays white on dark circle

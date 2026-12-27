@@ -446,9 +446,9 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
    circle; reset it and keep the svg at its intrinsic size */
 .roundbtn { padding: 0; }
 .roundbtn svg { display: block; flex: 0 0 auto; }
-/* Statistics button: blue circle with white bar-chart symbol (user feedback 2026-12-27) */
-.btn-stats { background: var(--accent); border-color: var(--accent); color: #fff; }
-.btn-stats:hover { background: var(--accent); border-color: var(--accent); color: #fff; filter: brightness(1.12); }
+/* Statistics button keeps the same dark-circle design as the gear/help buttons;
+   only its bar-chart symbol differs (user feedback 2026-12-27) */
+#btnStatsOpen svg { color: #fff; }
 
 /* How-to-play modal content */
 .help-modal h3 { margin-top: 0; }
