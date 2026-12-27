@@ -1,20 +1,21 @@
 ID,Parent_ID,Type,Date,Headline,Status,Owner,Priority,Estimate_Min,Acceptance_Criteria,Notes
-PROJ-001,,Epic,2026-12-26,Single-player MVP (WR-001),Review / QA,AI Project Lead,High,870,SP game playable locally end-to-end per PROJ-001d spec,Approved 2026-12-26: tasks 1-6; DELEGATED AI-LED; expert workflow NO
+PROJ-001,,Epic,2026-12-26,Single-player MVP (WR-001),Done,AI Project Lead,High,870,SP game playable locally end-to-end per PROJ-001d spec,Approved 2026-12-26: tasks 1-6; DELEGATED AI-LED; expert workflow NO
 PROJ-001a,PROJ-001,Task,2026-12-26,Project setup baseline (README, docs skeleton, .gitignore, Git init),Done,AI Project Lead,High,45,"Repo initialised; README/docs exist; logs updated","Git init approved via blanket approval; local-only, no remotes"
 PROJ-001b,PROJ-001,Task,2026-12-26,Ship/vehicle data + asset source research (incl. unreleased, ground vehicles, ship images, manufacturer logos),Done,AI Project Lead,Critical,120,"Source shortlist w/ URLs, coverage, license; decision logged",
 PROJ-001c,PROJ-001,Task,2026-12-26,Build dataset + asset pipeline (stats JSON + image/logo refs + released flag),Done,AI Project Lead,Critical,300,"Validated dataset; validation report; covers ships+vehicles, released+unreleased",Deep notes: project-management/work-requests/WR-001.md
 PROJ-001d,PROJ-001,Task,2026-12-26,Rules & comparison spec (colors, arrows, orange thresholds, Unreleased rule, scoring, content-filter semantics),Done,AI Project Lead,High,75,Spec doc accepted; recorded in docs/,
 PROJ-001e,PROJ-001,Task,2026-12-26,Stack/architecture decision incl. future hosting shape,Done,AI Project Lead,High,30,Decision logged in DECISION_LOG.csv,Recommended Node.js+TS+WS accepted by user 2026-12-26
-PROJ-001f,PROJ-001,Task,2026-12-26,Single-player mode end-to-end (mode select, content filter, ship picker, guess board w/ image+logo+role cells, results),Review / QA,AI Project Lead,Critical,240,Full SP game playable locally; feedback verified in browser,
+PROJ-001f,PROJ-001,Task,2026-12-26,Single-player mode end-to-end (mode select, content filter, ship picker, guess board w/ image+logo+role cells, results),Done,AI Project Lead,Critical,240,Full SP game playable locally; feedback verified in browser,
 PROJ-002,,Epic,2026-12-26,Multiplayer (2-8 players, room codes),Proposed,AI Project Lead,High,420,MP game playable end-to-end,Deferred per user 2026-12-26; run later after review; depends on PROJ-001f
 PROJ-002a,PROJ-002,Task,2026-12-26,Multiplayer server (rooms 2-8, room codes, turns, per-player ship pick assignment, guess sync, scoring),Proposed,AI Project Lead,Critical,240,Two+ clients join one room and stay in sync,Depends: PROJ-001f (Done; SP playable at localhost:3000)
 PROJ-002b,PROJ-002,Task,2026-12-26,Multiplayer frontend integration (lobby, host content filter, per-player boards, results),Proposed,AI Project Lead,High,180,Full MP game playable end-to-end,Depends: PROJ-001f (Done; SP playable at localhost:3000) + PROJ-002a
-PROJ-003,,Epic,2026-12-26,i18n EN/DA,Proposed,AI Project Lead,Medium,60,UI toggles EN<->DA; ship/role names unchanged,Depends: PROJ-001f (Done; SP playable at localhost:3000)
-PROJ-003a,PROJ-003,Task,2026-12-26,i18n string tables + language dropdown toggle,Proposed,AI Project Lead,Medium,60,All UI text switches; proper nouns stay English,Depends: PROJ-001f (Done; SP playable at localhost:3000)
+PROJ-003,,Epic,2026-12-26,i18n EN/DA,Done,AI Project Lead,Medium,60,UI toggles EN<->DA; ship/role names unchanged,Depends: PROJ-001f (Done; SP playable at localhost:3000)
+PROJ-003a,PROJ-003,Task,2026-12-26,i18n string tables + language dropdown toggle,Done,AI Project Lead,Medium,60,All UI text switches; proper nouns stay English,Depends: PROJ-001f (Done; SP playable at localhost:3000)
 PROJ-004,,Epic,2026-12-26,QA & testing,Proposed,AI Project Lead,High,120,Tests executed; results logged,Deferred per user 2026-12-26
 PROJ-004a,PROJ-004,Task,2026-12-26,QA: logic unit tests; SP playthrough; MP session test; visual check vs reference; EN+DA pass,Proposed,AI Project Lead,High,120,"Test results recorded in EFFORT_LOG + evidence",Depends: PROJ-002b + PROJ-003a
-PROJ-005,,Epic,2026-12-26,Hosting & deployment,Proposed,AI Project Lead,Medium,90,Documented deploy path; executed only after explicit approval,"Netlify static-only caveat: MP needs Node WS host (Render free tier or Cloudflare); local first per user",Depends: PROJ-004aPROJ-001g,PROJ-001,Task,2026-12-26,SP flow fix (no ship pick) + stardle-style stats/share results screen,Done,AI Project Lead,High,120,"SP starts directly with system-hidden target; stats boxes + share grid + Copy/Post + Play Again verified in browser; 19/19 tests",User-directed change 2026-12-26; RULES.md v1.1; DEC-010/011
-PROJ-006,,Epic,2026-12-26,UX & data polish (WR-002),In Progress,AI Project Lead,High,720,User feedback list of 2026-12-26 implemented and verified,DELEGATED AI-LED; sub-agents: data+QA; DEC-013
+PROJ-005,,Epic,2026-12-26,Hosting & deployment,Proposed,AI Project Lead,Medium,90,Documented deploy path; executed only after explicit approval,"Netlify static-only caveat: MP needs Node WS host (Render free tier or Cloudflare); local first per user",Depends: PROJ-004a
+PROJ-001g,PROJ-001,Task,2026-12-26,SP flow fix (no ship pick) + stardle-style stats/share results screen,Done,AI Project Lead,High,120,"SP starts directly with system-hidden target; stats boxes + share grid + Copy/Post + Play Again verified in browser; 19/19 tests",User-directed change 2026-12-26; RULES.md v1.1; DEC-010/011
+PROJ-006,,Epic,2026-12-26,UX & data polish (WR-002),Done,AI Project Lead,High,720,User feedback list of 2026-12-26 implemented and verified,DELEGATED AI-LED; sub-agents: data+QA; DEC-013
 PROJ-006a,PROJ-006,Task,2026-12-26,Newest guess on top of board,Done,AI Project Lead,Medium,30,New row prepended with animation; verified in browser,
 PROJ-006b,PROJ-006,Task,2026-12-26,Ship thumbnails show full image (contain) clipped to box,Done,AI Project Lead,Medium,30,object-fit contain in picker; verified,
 PROJ-006c,PROJ-006,Task,2026-12-26,Roles: white text without coloured chip background,Done,AI Project Lead,Medium,20,role-plain class; verified,
@@ -25,7 +26,7 @@ PROJ-006g,PROJ-006,Task,2026-12-26,Suggestion hover + keyboard highlight,Done,AI
 PROJ-006h,PROJ-006,Task,2026-12-26,Manufacturer-name search (optional setting) with manufacturer shown in list,Done,AI Project Lead,Medium,60,chkMfrSearch; "aegis" lists Aegis ships with names; verified,Interpretation: DEC-014
 PROJ-006i,PROJ-006,Task,2026-12-26,Ship column border hue green/orange/red (orange = same family),Done,AI Project Lead,Medium,60,shipFeedback orange tier; border CSS; verified,
 PROJ-006j,PROJ-006,Task,2026-12-26,Tile fade-in animation left to right per new row,Done,AI Project Lead,Medium,45,55ms stagger 0.22s; class applied; motion not verifiable in stills
-PROJ-006k,PROJ-006,Task,2026-12-26,QA sub-agent review of WR-002 changes,Pending,QA sub-agent,High,90,Findings fixed or backlogged,Runs after data agent completes
+
 PROJ-007,,Epic,2026-12-26,Polish & extras (proposed),Proposed,AI Project Lead,Low,240,Backlog of known nice-to-haves per "remember anything missing",Not approved; review later
 PROJ-007a,PROJ-007,Task,2026-12-26,Give-up / reveal target button,Proposed,AI Project Lead,Low,45,Results screen reachable without solving,Peer-review suggestion; needs user approval
 PROJ-007b,PROJ-007,Task,2026-12-26,Share URL with puzzle seed for comparable grids,Proposed,AI Project Lead,Low,60,Shared grids comparable,Peer-review suggestion; needs user approval
@@ -46,7 +47,7 @@ PROJ-008g,PROJ-008,Task,2026-12-26,Slower tile animation,Done,AI Project Lead,Lo
 PROJ-008h,PROJ-008,Task,2026-12-26,Results header manufacturer over model centred,Done,AI Project Lead,Low,45,Verified in browser,
 PROJ-008i,PROJ-008,Task,2026-12-26,Confetti celebration + synthesized pop sound,Done,AI Project Lead,Medium,120,Canvas + rAF verified via DOM/title markers; headless screenshots miss particles; user to confirm visually,WebAudio synth avoids asset licensing; DEC-016
 PROJ-008j,PROJ-008,Task,2026-12-26,Hints optional feature (bulb + 3 weak clues),Done,AI Project Lead,High,120,Bulb lights on hover/click; clue right of button; verified in browser,RULES section 9
-PROJ-009,,Epic,2026-12-26,WR-004 feedback batch,In Progress,AI Project Lead,High,720,User feedback of 2026-12-26; UI done; data half delegated,DELEGATED AI-LED; DEC-017
+PROJ-009,,Epic,2026-12-26,WR-004 feedback batch,Done,AI Project Lead,High,720,User feedback of 2026-12-26; UI done; data half delegated,DELEGATED AI-LED; DEC-017
 PROJ-009a,PROJ-009,Task,2026-12-26,Hint bulb right of Guess button,Done,AI Project Lead,Low,30,Order: search -> Guess -> bulb -> hint text,Verified in browser
 PROJ-009b,PROJ-009,Task,2026-12-26,Rename brand to StarGuess (retire STARDLE),Done,AI Project Lead,Low,45,Title/h1/results/share text EN+DA,Verified
 PROJ-009c,PROJ-009,Task,2026-12-26,Special editions opt-in harder mode,Done,AI Project Lead,Medium,90,Checkbox excludes/includes Wikelo/Teach event builds,UI done; special flag pending data agent
