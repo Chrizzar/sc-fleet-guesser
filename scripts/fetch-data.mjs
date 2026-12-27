@@ -247,6 +247,8 @@ function mapRecord(rec) {
     releaseYear: unreleased ? null : deriveReleaseYear(rec),
     image: null, // filled in step 4
     logo: null,  // filled in step 5
+    // starcitizen.tools vehicle page for the ship-name link (user feedback 2026-12-27)
+    wikiUrl: rec.curated_data?.page_url ?? null,
     source: { api: "api.star-citizen.wiki", page: rec.curated_data?.page_url ?? null },
   };
 }
