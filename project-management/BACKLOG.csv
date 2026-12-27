@@ -68,3 +68,10 @@ PROJ-010e,PROJ-010,Task,2026-12-26,Input messages + dynamic placeholder,Done,AI 
 PROJ-010f,PROJ-010,Task,2026-12-26,Role union (career+role) and show all tokens,Done,Data sub-agent + lead,High,180,UTV Transporter/Passenger; Mustang 3 tokens; cell shows all,Commit pending
 PROJ-010g,PROJ-010,Task,2026-12-26,Concept/unreleased coverage from starcitizen.tools infoboxes,Done,Data sub-agent,Critical,240,25 addendum entries; unreleased 14 to 39; sources cited,Commit pending
 PROJ-010h,PROJ-010,Task,2026-12-26,Bigger detail text in cells,Done,AI Project Lead,Low,30,val 1.15rem role 1.05rem,Commit b62675a
+PROJ-011,,Epic,2026-12-27,WR-006 feedback batch,Done,AI Project Lead,High,480,Hints-on-click below icon; stats reshuffle; Fleet Guesser rename; ship links; hover states; margins,DELEGATED AI-LED; DEC-020
+PROJ-011a,PROJ-011,Task,2026-12-27,Hints: click-to-reveal popup below bulb, no strike-through, Done end message,Done,AI Project Lead,Medium,90,Verified live: 3 clicks reveal 3 hints; popup below; No more hints. muted,Commit pending
+PROJ-011b,PROJ-011,Task,2026-12-27,DA hintDone wording fix,Done,AI Project Lead,Low,15,Der er ikke flere hints,Commit pending
+PROJ-011c,PROJ-011,Task,2026-12-27,Results: Unique Guesses box -> STATISTICS button; modal gains Unique Guesses column; Total Games Played,Done,AI Project Lead,Medium,60,Verified in browser,Commit pending
+PROJ-011d,PROJ-011,Task,2026-12-27,Ship names link to starcitizen.tools pages,Done,AI Project Lead,Medium,60,wikiUrl from curated page_url; anchor verified,Commit pending
+PROJ-011e,PROJ-011,Task,2026-12-27,Rename to Fleet Guesser,Done,AI Project Lead,Low,30,i18n + title tag,Commit pending
+PROJ-011f,PROJ-011,Task,2026-12-27,Button hover states + title-case labels + post menu left + tile margins,Done,AI Project Lead,Medium,60,Verified menu alignment; CSS hover rules,Commit pending

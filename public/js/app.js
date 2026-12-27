@@ -131,6 +131,7 @@ function startGame(f, exclude = null) {
   state.hints = state.filter.hints ? computeHints(state.target) : [];
   state.hintIdx = 0;
   $("hintText").textContent = "";
+  hideHintsPopup();
   $("btnHint").classList.toggle("hidden", !state.filter.hints);
   $("btnHint").classList.remove("lit");
   $("gamePoolCount").textContent = String(state.pool.length);
@@ -195,7 +196,14 @@ function guessRow(g, animate = false) {
   const shipTd = document.createElement("td");
   shipTd.className = `ship-cell ${fb.ship.state}`;
   shipTd.style.cssText = bg;
-  shipTd.innerHTML = `<span class="shade"></span><span class="val">${escapeHtml(entry.name)}</span>`;
+  // Ship name links to the starcitizen.tools vehicle page when known (user feedback 2026-12-27)
+  const nameHtml = `<span class="val">${escapeHtml(entry.name)}</span>`;
+  const wikiUrl = typeof entry.wikiUrl === "string" && entry.wikiUrl.startsWith("https://starcitizen.tools/")
+    ? entry.wikiUrl
+    : null;
+  shipTd.innerHTML =
+    `<span class="shade"></span>` +
+    (wikiUrl ? `<a class="ship-link" href="${escapeHtml(wikiUrl)}" target="_blank" rel="noopener">${nameHtml}</a>` : nameHtml);
   tr.appendChild(stagger(shipTd));
 
   // Manufacturer (mfr-cell class required for logo sizing/light filter — QA H1)
@@ -313,44 +321,43 @@ $("guessSearch").addEventListener("keydown", (e) => {
 });
 $("btnGuess").addEventListener("click", submitGuess);
 
-// ---------- hints (bulb button; lights up on hover/click, clue shown to the right) ----------
+// ---------- hints (bulb button) ----------
+// Clicking the bulb reveals the next hint and shows the popup BELOW the icon; revealed
+// hints stay visible (no strike-through); once exhausted the popup adds "No more hints."
+// (user feedback 2026-12-27).
 $("btnHint").addEventListener("click", () => {
-  if (state.hintIdx >= state.hints.length) {
+  if (state.hintIdx < state.hints.length) {
+    const h = state.hints[state.hintIdx++];
+    $("hintText").textContent = t(h.key)(h.arg);
+    $("btnHint").classList.add("lit");
+  } else {
     $("hintText").textContent = t("hintDone");
-    return;
   }
-  const h = state.hints[state.hintIdx++];
-  $("hintText").textContent = t(h.key)(h.arg);
-  $("btnHint").classList.add("lit");
+  renderHintsPopup();
+  hintPopEl?.classList.remove("hidden");
 });
 
-// Hovering (or focusing) the bulb shows ALL hints for this game in a popup
-// (user feedback 2026-12-26); already-revealed hints are struck through.
 let hintPopEl = null;
-function showHintsPopup() {
-  if (!state.hints.length) return;
+function renderHintsPopup() {
   if (!hintPopEl) {
     hintPopEl = document.createElement("div");
+    hintPopEl.id = "hintPop";
     hintPopEl.className = "hint-pop hidden";
     document.body.appendChild(hintPopEl);
   }
-  const r = $("btnHint").getBoundingClientRect();
+  const revealed = state.hints.slice(0, state.hintIdx);
+  const done = state.hintIdx >= state.hints.length;
   hintPopEl.innerHTML =
     `<strong>${escapeHtml(t("hintsAllTitle"))}</strong>` +
-    state.hints
-      .map((h, i) => `<div class="${i < state.hintIdx ? "used" : ""}">${escapeHtml(t(h.key)(h.arg))}</div>`)
-      .join("");
-  hintPopEl.style.top = `${r.top - 10}px`;
-  hintPopEl.style.left = `${Math.max(8, Math.min(r.left - 40, window.innerWidth - 320))}px`;
-  hintPopEl.classList.remove("hidden");
+    revealed.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("") +
+    (done ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "");
+  const r = $("btnHint").getBoundingClientRect();
+  hintPopEl.style.top = `${r.bottom + 8}px`; // below the icon (user feedback 2026-12-27)
+  hintPopEl.style.left = `${Math.max(8, Math.min(r.left - 60, window.innerWidth - 320))}px`;
 }
 function hideHintsPopup() {
   hintPopEl?.classList.add("hidden");
 }
-$("btnHint").addEventListener("mouseenter", showHintsPopup);
-$("btnHint").addEventListener("mouseleave", hideHintsPopup);
-$("btnHint").addEventListener("focus", showHintsPopup);
-$("btnHint").addEventListener("blur", hideHintsPopup);
 
 function submitGuess() {
   const raw = $("guessSearch").value.trim();
@@ -412,7 +419,13 @@ function showResults() {
   stats.totalGuesses += n;
   for (const g of state.guesses) if (!stats.unique.includes(g.entry.id)) stats.unique.push(g.entry.id);
   stats.runs = Array.isArray(stats.runs) ? stats.runs : [];
-  stats.runs.unshift({ date: new Date().toISOString(), ship: state.target.name, guesses: n, hints: state.hintIdx });
+  stats.runs.unshift({
+    date: new Date().toISOString(),
+    ship: state.target.name,
+    guesses: n,
+    hints: state.hintIdx,
+    unique: new Set(state.guesses.map((g) => g.entry.id)).size, // distinct ships this round
+  });
   stats.runs = stats.runs.slice(0, 100);
   saveStats(stats);
 
@@ -421,11 +434,11 @@ function showResults() {
   $("resultsModel").textContent = state.target.name;
   $("resultsSubtitle").textContent = t("solvedIn")(n);
 
-  // Stat boxes
+  // Stat boxes (Unique Guesses box replaced by the Statistics button; the round's own
+  // guess count is shown in the Guesses box — user feedback 2026-12-27)
   $("statPlayed").textContent = String(stats.played);
   $("statAvg").textContent = String(Math.round(stats.totalGuesses / stats.played));
   $("statGuesses").textContent = String(n);
-  $("statUnique").textContent = String(stats.unique.length);
 
   // Share card: headline, coloured grid (visual), link
   const headline = t("shareHeadline")(state.target.name, n);
@@ -481,7 +494,7 @@ function renderStatsModal() {
   $("statsSummary").textContent = t("statsSummary")(s.played, Math.round(s.totalGuesses / Math.max(1, s.played)), best);
   const head = $("statsHead");
   head.innerHTML = "";
-  for (const key of ["statsColDate", "statsColShip", "statsColGuesses", "statsColHints"]) {
+  for (const key of ["statsColDate", "statsColShip", "statsColGuesses", "statsColHints", "statsUnique"]) {
     const th = document.createElement("th");
     th.textContent = t(key);
     head.appendChild(th);
@@ -497,6 +510,7 @@ function renderStatsModal() {
       r.ship,
       String(r.guesses),
       String(r.hints ?? 0),
+      String(r.unique ?? r.guesses ?? 0),
     ];
     for (const c of cells) {
       const td = document.createElement("td");
@@ -507,7 +521,7 @@ function renderStatsModal() {
   }
 }
 
-$("statAvgBtn").addEventListener("click", () => {
+$("statStatsBtn").addEventListener("click", () => {
   renderStatsModal();
   $("statsModal").classList.remove("hidden");
 });
@@ -526,6 +540,7 @@ $("btnPost").addEventListener("click", (e) => {
 });
 document.addEventListener("click", (e) => {
   if (!e.target.closest(".post-wrap")) $("postMenu").classList.add("hidden");
+  if (!e.target.closest("#hintPop") && !e.target.closest("#btnHint")) hideHintsPopup();
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
   btn.addEventListener("click", async () => {

@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Star Guesser — Star Citizen</title>
+  <title>Fleet Guesser — Star Citizen</title>
   <link rel="icon" type="image/svg+xml" href="favicon.svg" />
   <link rel="stylesheet" href="css/style.css" />
 </head>
@@ -92,12 +92,12 @@
 
         <div class="stats-boxes">
           <div class="stat"><span class="stat-label" data-i18n="statsPlayed">Total Played</span><span class="stat-value" id="statPlayed">0</span></div>
-          <button class="stat stat-click" id="statAvgBtn" title="Open statistics">
-            <span class="stat-label" data-i18n="statsAvg">Average Score</span>
-            <span class="stat-value" id="statAvg">0</span>
-          </button>
+          <div class="stat"><span class="stat-label" data-i18n="statsAvg">Average Score</span><span class="stat-value" id="statAvg">0</span></div>
           <div class="stat"><span class="stat-label" data-i18n="statsGuesses">Guesses</span><span class="stat-value" id="statGuesses">0</span></div>
-          <div class="stat"><span class="stat-label" data-i18n="statsUnique">Unique Guesses</span><span class="stat-value" id="statUnique">0</span></div>
+          <button class="stat stat-click" id="statStatsBtn" title="Open statistics">
+            <span class="stat-label" data-i18n="statsButton">Statistics</span>
+            <span class="stat-value" data-i18n="statsOpen">Open</span>
+          </button>
         </div>
 
         <div class="share-card">
