@@ -329,12 +329,13 @@ $("btnHint").addEventListener("click", () => {
   if (state.hintIdx < state.hints.length) {
     const h = state.hints[state.hintIdx++];
     $("hintText").textContent = t(h.key)(h.arg);
-    $("btnHint").classList.add("lit");
   } else {
     $("hintText").textContent = t("hintDone");
   }
   renderHintsPopup();
   hintPopEl?.classList.remove("hidden");
+  // Bulb stays lit only while the popup is open (user feedback 2026-12-27)
+  $("btnHint").classList.add("lit");
 });
 
 let hintPopEl = null;
@@ -348,6 +349,7 @@ function renderHintsPopup() {
   const revealed = state.hints.slice(0, state.hintIdx);
   const done = state.hintIdx >= state.hints.length;
   hintPopEl.innerHTML =
+    `<button class="hint-close" aria-label="${escapeHtml(t("closeLabel"))}">✕</button>` +
     `<strong>${escapeHtml(t("hintsAllTitle"))}</strong>` +
     revealed.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("") +
     (done ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "");
@@ -357,7 +359,13 @@ function renderHintsPopup() {
 }
 function hideHintsPopup() {
   hintPopEl?.classList.add("hidden");
+  // Bulb turns off when the popup is closed (user feedback 2026-12-27)
+  $("btnHint")?.classList.remove("lit");
 }
+// ✕ inside the popup closes it (outside-click close keeps working via the document handler)
+document.addEventListener("click", (e) => {
+  if (e.target.closest?.(".hint-close")) hideHintsPopup();
+});
 
 function submitGuess() {
   const raw = $("guessSearch").value.trim();

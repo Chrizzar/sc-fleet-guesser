@@ -75,3 +75,4 @@ PROJ-011c,PROJ-011,Task,2026-12-27,Results: Unique Guesses box -> STATISTICS but
 PROJ-011d,PROJ-011,Task,2026-12-27,Ship names link to starcitizen.tools pages,Done,AI Project Lead,Medium,60,wikiUrl from curated page_url; anchor verified,Commit pending
 PROJ-011e,PROJ-011,Task,2026-12-27,Rename to Fleet Guesser,Done,AI Project Lead,Low,30,i18n + title tag,Commit pending
 PROJ-011f,PROJ-011,Task,2026-12-27,Button hover states + title-case labels + post menu left + tile margins,Done,AI Project Lead,Medium,60,Verified menu alignment; CSS hover rules,Commit pending
+PROJ-012,,Epic,2026-12-27,WR-007 hint popup polish,Done,AI Project Lead,High,60,Bulb lit only while popup open; off on close; X close button in popup,DELEGATED AI-LED; DEC-021
