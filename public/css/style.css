@@ -392,17 +392,23 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 }
 .footer-right { margin-left: auto; text-align: right; }
 
-/* Storage disclosure: corner button + card, bottom-left above the footer (user request 2026-12-27) */
+/* Storage disclosure: corner button + card, bottom-left above the footer (user request 2026-12-27).
+   Spacing sits on a 14 px margin grid (user feedback 2026-12-27): the footer is 41 px tall, so
+   the round button's bottom edge is 41 + 14 = 55 px from the viewport bottom — the same 14 px
+   gap as its left edge — and the card stacks 14 px above the 42 px button (55 + 42 + 14 = 111). */
 .cookie-btn {
   position: fixed;
   left: 14px;
-  bottom: 48px;
+  bottom: 55px;
   z-index: 951;
+  /* Emoji glyphs carry their own line-box padding; line-height:1 + the flex centring from
+     .roundbtn keeps the 🍪 optically centred in the circle (user feedback 2026-12-27) */
+  line-height: 1;
 }
 .cookie-notice {
   position: fixed;
   left: 14px;
-  bottom: 96px;
+  bottom: 111px;
   max-width: 400px;
   background: var(--panel);
   border: 1px solid var(--cell-border);
@@ -414,9 +420,17 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .cookie-icon { font-size: 1.7rem; line-height: 1; }
-.cookie-body { position: relative; padding-right: 26px; }
+/* padding-right reserves the 26 px the corner ✕ (right:8 + 34 px wide − 16 px card padding)
+   reaches into the body, so long titles never run under it */
+.cookie-body { padding-right: 26px; }
 .cookie-body strong { font-size: 0.95rem; }
 .cookie-body p { margin: 6px 0 10px; color: var(--muted); font-size: 0.85rem; }
+/* The in-card ✕ has no background, so the global hover-brightness is invisible; give it a
+   visible hover surface like the rest of the app */
+.cookie-notice .modal-close:hover { background: var(--panel2); border-radius: 8px; }
+/* "OK, got it" matches the card's type scale instead of the global 0.95rem/10px-18px button
+   (user feedback 2026-12-27: it was oversized inside the card) */
+#btnCookieOk { font-size: 0.85rem; padding: 6px 12px; }
 
 /* Hint bulb button + hint text (user feature 2026-12-26) */
 .bulb {

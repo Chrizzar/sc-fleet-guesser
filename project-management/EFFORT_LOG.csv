@@ -34,3 +34,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-029,Stats icon hover color,15,5 (est),33%,Id-specificity rule was overriding hover recolor; folded into shared .roundbtn rules
 2026-12-27,PROJ-030,Storage disclosure + cookie button,60,40 (est),67%,Notice reuses panel styling; dismissal persisted like help suppression
 2026-12-27,PROJ-031,Cookie control relocation + close controls,45,30 (est),67%,Corner button reuses roundbtn styling; outside-click mirrors existing modal handler pattern
+2026-12-27,PROJ-032,UX specialist critique + cookie-card fixes,90,70 (est),78%,Sub-agent found 2 extra flaws (hover feedback, dead CSS) beyond user complaints; contrast warnings dismissed with measured 9.6:1

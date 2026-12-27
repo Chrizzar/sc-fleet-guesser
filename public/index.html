@@ -207,11 +207,13 @@
   <div id="cookieNotice" class="cookie-notice hidden" role="dialog" aria-labelledby="cookieTitleText">
     <span class="cookie-icon" aria-hidden="true">🍪</span>
     <div class="cookie-body">
-      <button id="btnCookieClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
       <strong id="cookieTitleText" data-i18n="cookieTitle">Cookies &amp; storage</strong>
       <p data-i18n="cookieNotice">This game keeps your stats, settings and progress only in your browser's local storage — no cookies, no tracking, no third-party data. Everything stays on your device and you can clear it anytime in your browser settings.</p>
       <button id="btnCookieOk" class="secondary" data-i18n="cookieOk">OK, got it</button>
     </div>
+    <!-- ✕ is a direct child of the fixed card so it pins to the card's true top-right corner
+         (user feedback 2026-12-27: it used to anchor inside .cookie-body instead) -->
+    <button id="btnCookieClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
   </div>
 
   <footer class="footer">
