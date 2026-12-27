@@ -62,13 +62,9 @@ body {
 }
 .lang-btn:hover { border-color: var(--accent); background: #1a2440; }
 .lang-caret { font-size: 1.05rem; color: var(--accent); display: inline-block; transition: transform 0.2s ease; } /* bigger caret (user feedback 2026-12-27) */
-/* Caret bounces up and down while the language menu is open (pointed up), and settles
-   back down when closed (user feedback 2026-12-27) */
-#langBtn[aria-expanded="true"] .lang-caret { animation: caretBounce 0.9s ease-in-out infinite; }
-@keyframes caretBounce {
-  0%, 100% { transform: translateY(0) rotate(180deg); }
-  50% { transform: translateY(-3px) rotate(180deg); }
-}
+/* Caret points down when closed and up when opened, with a smooth 0.2s turn
+   (user feedback 2026-12-27: simple state flip, no bounce) */
+#langBtn[aria-expanded="true"] .lang-caret { transform: rotate(180deg); }
 .lang-menu {
   position: absolute;
   top: calc(100% + 6px);
