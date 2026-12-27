@@ -4,6 +4,9 @@
   "private": true,
   "type": "module",
   "description": "Star Citizen ship/vehicle guessing game (stardle-style). Data & ship images: api.star-citizen.wiki / starcitizen.tools (credit required, non-commercial fan use).",
+  "engines": {
+    "node": ">=20"
+  },
   "scripts": {
     "fetch-data": "node scripts/fetch-data.mjs",
     "validate-data": "node scripts/validate-data.mjs",
