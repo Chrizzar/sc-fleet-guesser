@@ -1,7 +1,7 @@
 // app.js — single-player flow: mode → filter → guess → stats/share results.
 // SP has NO ship pick: the system hides a random target (user requirement 2026-12-26).
 // (Multiplayer, PROJ-002, will add per-player picks — each player's pick becomes another player's target.)
-import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, computeHints, COLUMNS } from "./logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, buildShareGrid, buildShareText, computeHints, displayName, COLUMNS } from "./logic.js";
 import { STRINGS, setLang, getLang, t } from "./i18n.js";
 import { playCelebration, confettiActive } from "./confetti.js";
 
@@ -228,7 +228,9 @@ function guessRow(g, animate = false) {
   shipTd.className = `ship-cell ${fb.ship.state}`;
   shipTd.style.cssText = bg;
   // Ship name links to the starcitizen.tools vehicle page when known (user feedback 2026-12-27)
-  const nameHtml = `<span class="val">${escapeHtml(entry.name)}</span>`;
+  // Cell shows the ship name only — manufacturer prefix stripped (user feedback 2026-12-27)
+  const shownName = displayName(entry);
+  const nameHtml = `<span class="val">${escapeHtml(shownName)}</span>`;
   const wikiUrl = typeof entry.wikiUrl === "string" && entry.wikiUrl.startsWith("https://starcitizen.tools/")
     ? entry.wikiUrl
     : null;
@@ -237,7 +239,7 @@ function guessRow(g, animate = false) {
     `<span class="shade"></span>` +
     nameHtml +
     (wikiUrl
-      ? `<a class="ship-link" href="${escapeHtml(wikiUrl)}" target="_blank" rel="noopener" aria-label="${escapeHtml(entry.name)} on starcitizen.tools"></a>`
+      ? `<a class="ship-link" href="${escapeHtml(wikiUrl)}" target="_blank" rel="noopener" aria-label="${escapeHtml(shownName)} on starcitizen.tools"></a>`
       : "");
   tr.appendChild(stagger(shipTd));
 

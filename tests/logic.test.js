@@ -1,7 +1,7 @@
 // logic.test.js — unit tests for guess feedback rules (docs/RULES.md §4)
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, computeHints, COLUMNS } from "../public/js/logic.js";
+import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, computeHints, displayName, COLUMNS } from "../public/js/logic.js";
 import { STRINGS } from "../public/js/i18n.js";
 
 // Defaults first, then overrides (spread preserves explicit nulls and extra keys like special/uexPrice)
@@ -173,6 +173,26 @@ test("shipFeedback: event-variant words do not create false oranges (QA M2)", ()
   const c = mk({ name: "Carrack", manufacturer: "Anvil Aerospace" });
   const d = mk({ name: "Carrack Expedition", manufacturer: "Anvil Aerospace" });
   assert.equal(shipFeedback(c, d).state, "orange");
+});
+
+test("shipFeedback: manufacturer prefix is not a series signal (user 2026-12-27)", () => {
+  // real data shape: formal manufacturer name + code prefix inside the name
+  const freelancer = mk({ name: "MISC Freelancer", manufacturer: "Musashi Industrial and Starflight Concern", manufacturerCode: "MISC" });
+  const dur = mk({ name: "MISC Freelancer DUR", manufacturer: "Musashi Industrial and Starflight Concern", manufacturerCode: "MISC" });
+  const pelican = mk({ name: "MISC Pelican", manufacturer: "Musashi Industrial and Starflight Concern", manufacturerCode: "MISC" });
+  const mako = mk({ name: "MISC Reliant Mako", manufacturer: "Musashi Industrial and Starflight Concern", manufacturerCode: "MISC" });
+  assert.equal(shipFeedback(freelancer, dur).state, "orange"); // same series, different model
+  assert.equal(shipFeedback(pelican, freelancer).state, "red"); // different series, same mfr
+  assert.equal(shipFeedback(mako, freelancer).state, "red");
+  assert.equal(shipFeedback(freelancer, freelancer).state, "green");
+});
+
+test("displayName: ship cell shows the ship name without the manufacturer prefix", () => {
+  assert.equal(
+    displayName(mk({ name: "MISC Freelancer DUR", manufacturer: "Musashi Industrial and Starflight Concern", manufacturerCode: "MISC" })),
+    "Freelancer DUR"
+  );
+  assert.equal(displayName(mk({ name: "100i", manufacturer: "Origin Manufacturing" })), "100i");
 });
 
 test("cargo: 0 is a real value, cell gets colour (not neutral)", () => {

@@ -47,3 +47,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-042,User data overrides into pipeline,60,30 (est),50%,Overrides table in fetch-data.mjs so re-runs keep the corrections; regenerated 308 entries
 2026-12-27,PROJ-043,Arrow + caret size tweaks,20,5 (est),25%,Two-value CSS change
 2026-12-27,PROJ-044,Caret bounce animation,20,5 (est),25%,Pure CSS keyframes keyed on aria-expanded (already toggled by app)
+2026-12-27,PROJ-045,Ship series border + cell label fixes,90,70 (est),78%,Root cause: names carry manufacturer CODE prefix while manufacturer field holds formal name; both excluded now

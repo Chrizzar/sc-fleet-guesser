@@ -61,14 +61,35 @@ const nameTokens = (s) =>
     .split(/[^a-z0-9]+/)
     .filter((t) => t.length >= 4 && !/^\d+$/.test(t) && !VARIANT_WORDS.has(t));
 
-/** Ship identity feedback: green = exact; orange = same family (same manufacturer + shared name
- *  token, e.g. "Mustang Alpha" vs "Mustang Beta"); red = otherwise. (User feedback 2026-12-26.) */
+/** Ship identity feedback: green = exact; orange = same SERIES (same manufacturer plus a
+ *  shared model token, e.g. "Freelancer" vs "Freelancer DUR", "Mustang Alpha" vs
+ *  "Mustang Beta"); red = otherwise. Manufacturer words inside names ("MISC Freelancer")
+ *  are not series signals — user feedback 2026-12-27: Pelican / Reliant Mako must stay
+ *  red against a Freelancer target even though they share the manufacturer. */
 export function shipFeedback(guess, target) {
   if (guess.id === target.id) return { state: "green", dir: null };
   const sameMfr = guess.manufacturer === target.manufacturer && guess.manufacturer !== "Unknown";
-  const sharedToken = nameTokens(guess.name).some((t) => nameTokens(target.name).includes(t));
+  // Names carry the manufacturer CODE as a prefix ("MISC Freelancer") while the
+  // manufacturer field holds the formal name — exclude code and name words both.
+  const seriesTokens = (e) => {
+    const code = String(e.manufacturerCode ?? "").toLowerCase();
+    const mfr = String(e.manufacturer ?? "").toLowerCase();
+    return nameTokens(e.name).filter((t) => t !== code && !mfr.includes(t));
+  };
+  const sharedToken = seriesTokens(guess).some((t) => seriesTokens(target).includes(t));
   if (sameMfr && sharedToken) return { state: "orange", dir: null };
   return { state: "red", dir: null };
+}
+
+/** Ship name without the manufacturer prefix ("MISC Freelancer DUR" -> "Freelancer DUR"):
+ *  the ship column shows the ship name only (user feedback 2026-12-27). */
+export function displayName(entry) {
+  const name = String(entry?.name ?? "");
+  const low = name.toLowerCase();
+  for (const pre of [String(entry?.manufacturer ?? "").trim(), String(entry?.manufacturerCode ?? "").trim()]) {
+    if (pre && low.startsWith(`${pre.toLowerCase()} `)) return name.slice(pre.length + 1);
+  }
+  return name;
 }
 
 /** Compare a guess against the target; returns per-column feedback per RULES.md §4. */
