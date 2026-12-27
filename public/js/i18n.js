@@ -19,7 +19,7 @@ export const STRINGS = {
     hintDone: "No more hints.",
     closeLabel: "Close",
     statsButton: "Statistics",
-    statsOpen: "Open",
+    statsScores: "Scores",
     hintType: (v) => (v === "vehicle" ? "It's a ground vehicle." : "It's a ship."),
     hintMfrFirst: (c) => `Manufacturer starts with "${c}".`,
     hintLength: (b) =>
@@ -108,7 +108,7 @@ export const STRINGS = {
     hintDone: "Der er ikke flere hints.",
     closeLabel: "Luk",
     statsButton: "Statistik",
-    statsOpen: "Åbn",
+    statsScores: "Scores",
     hintType: (v) => (v === "vehicle" ? "Det er et køretøj." : "Det er et skib."),
     hintMfrFirst: (c) => `Producenten starter med "${c}".`,
     hintLength: (b) =>

@@ -77,3 +77,4 @@ PROJ-011e,PROJ-011,Task,2026-12-27,Rename to Fleet Guesser,Done,AI Project Lead,
 PROJ-011f,PROJ-011,Task,2026-12-27,Button hover states + title-case labels + post menu left + tile margins,Done,AI Project Lead,Medium,60,Verified menu alignment; CSS hover rules,Commit pending
 PROJ-012,,Epic,2026-12-27,WR-007 hint popup polish,Done,AI Project Lead,High,60,Bulb lit only while popup open; off on close; X close button in popup,DELEGATED AI-LED; DEC-021
 PROJ-013,,Epic,2026-12-27,WR-008 hint popup alignment polish,Done,AI Project Lead,High,45,Popup left edge aligned to bulb; wider box (no X clipping); No-more-hints leads dropdown,DELEGATED AI-LED; DEC-022
+PROJ-014,,Epic,2026-12-27,WR-009 popup width/scores label/cell-wide links,Done,AI Project Lead,High,45,Popup width follows widest sentence; Scores under Statistics box; ship link covers whole cell,DELEGATED AI-LED; DEC-023

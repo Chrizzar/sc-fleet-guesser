@@ -201,9 +201,13 @@ function guessRow(g, animate = false) {
   const wikiUrl = typeof entry.wikiUrl === "string" && entry.wikiUrl.startsWith("https://starcitizen.tools/")
     ? entry.wikiUrl
     : null;
+  // Invisible overlay anchor so the entire cell is clickable (user feedback 2026-12-27)
   shipTd.innerHTML =
     `<span class="shade"></span>` +
-    (wikiUrl ? `<a class="ship-link" href="${escapeHtml(wikiUrl)}" target="_blank" rel="noopener">${nameHtml}</a>` : nameHtml);
+    nameHtml +
+    (wikiUrl
+      ? `<a class="ship-link" href="${escapeHtml(wikiUrl)}" target="_blank" rel="noopener" aria-label="${escapeHtml(entry.name)} on starcitizen.tools"></a>`
+      : "");
   tr.appendChild(stagger(shipTd));
 
   // Manufacturer (mfr-cell class required for logo sizing/light filter — QA H1)

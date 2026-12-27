@@ -312,9 +312,14 @@ table.board td.ship-cell {
   width: 1%;
 }
 table.board td.ship-cell .val { white-space: nowrap; }
-/* Ship name links to the starcitizen.tools page (user feedback 2026-12-27) */
-.ship-link { color: inherit; text-decoration: none; }
-.ship-link:hover .val { text-decoration: underline; filter: brightness(1.2); }
+/* Ship cell links to the starcitizen.tools page; the link covers the WHOLE cell
+   (user feedback 2026-12-27), not just the name text */
+.ship-link {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+}
+.ship-cell:has(.ship-link:hover) .val { text-decoration: underline; filter: brightness(1.2); }
 table.board td.ship-cell.green { border-color: var(--green); }
 table.board td.ship-cell.orange { border-color: var(--orange); }
 table.board td.ship-cell.red { border-color: var(--red); }
@@ -374,8 +379,11 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   border: 1px solid var(--cell-border);
   border-radius: 10px;
   padding: 10px 14px;
-  min-width: 320px; /* wider box so the ✕ never clips text (user feedback 2026-12-27) */
-  max-width: 360px;
+  /* Width follows the widest sentence (+ small margin), capped for safety
+     (user feedback 2026-12-27) */
+  width: max-content;
+  min-width: 200px;
+  max-width: min(420px, 92vw);
   font-size: 0.88rem;
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
