@@ -300,7 +300,10 @@ function suggest(query) {
   // keeps its fixed size and scrolls, so a long list never enlarges the dropdown.
   return state.pool.filter(
     (e) =>
-      (e.name.toLowerCase().includes(q) || (matchMfr && e.manufacturer.toLowerCase().includes(q))) &&
+      // Manufacturer search also understands the manufacturer CODE ("RSI" finds
+      // Roberts Space Industries ships — user request 2026-12-27)
+      (e.name.toLowerCase().includes(q) ||
+        (matchMfr && (e.manufacturer.toLowerCase().includes(q) || String(e.manufacturerCode ?? "").toLowerCase().includes(q)))) &&
       !state.guesses.some((g) => g.entry.id === e.id)
   );
 }
