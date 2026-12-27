@@ -1,6 +1,8 @@
 // fetch-data.mjs — builds data/ships.json from the Star Citizen Wiki API.
 // Source: https://api.star-citizen.wiki (credit required for public use; non-commercial fan use).
 // Also downloads ship thumbnails and manufacturer logos into public/.
+// Image fallback chain (WR-006): wiki API images -> FleetYards dataset (rsi-ship-matrix)
+// -> starcitizen.tools page og:image -> null (reported with reason in fetch-report.json).
 // Usage: node scripts/fetch-data.mjs [--no-images]
 
 import { mkdir, writeFile } from "node:fs/promises";
@@ -293,28 +295,33 @@ function tokenSetOf(s) {
   return [...new Set(toks)].sort().join("+");
 }
 
-// ---- 3a2. Length-gap secondary source (WR-004) ----
-// FleetYards-derived dataset (has a length for ships the wiki API reports as
-// sizes.length 0, e.g. MOTH / Javelin). Matched by normalized name; the caller
-// retries with the base name (special-edition suffix tokens stripped).
+// ---- 3a2. FleetYards-derived secondary index (WR-004 length gaps, WR-006 images) ----
+// FleetYards-derived dataset (rsi-ship-matrix): has a length for ships the wiki
+// API reports as sizes.length 0 (e.g. MOTH / Javelin) AND image URLs (api.
+// fleetyards.net redirect links, verified downloadable as webp) for ships the
+// wiki API has no images for (e.g. Odyssey, Hull D/E, Kraken, G12 rovers).
+// Matched by normalized name; the caller retries with the base name
+// (special-edition suffix tokens stripped).
 const FLEETYARDS_URL = "https://raw.githubusercontent.com/meoiswa/rsi-ship-matrix/main/data/ships.json";
-async function fetchLengthIndex() {
+async function fetchFleetYardsIndex() {
+  const lengths = new Map();
+  const images = new Map();
   try {
     const list = await getJson(FLEETYARDS_URL);
-    const m = new Map();
     for (const s of Array.isArray(list) ? list : []) {
       const k = norm2(s.name);
-      if (k && typeof s.length === "number" && s.length > 0 && !m.has(k)) m.set(k, s.length);
+      if (!k) continue;
+      if (typeof s.length === "number" && s.length > 0 && !lengths.has(k)) lengths.set(k, s.length);
+      if (typeof s.image === "string" && s.image.startsWith("http") && !images.has(k)) images.set(k, s.image);
     }
-    process.stdout.write(`  FleetYards length index: ${m.size} ships\n`);
-    return m;
+    process.stdout.write(`  FleetYards index: ${lengths.size} lengths, ${images.size} images\n`);
   } catch (err) {
-    process.stdout.write(`  FleetYards length source unavailable: ${err.message}\n`);
-    return new Map();
+    process.stdout.write(`  FleetYards source unavailable: ${err.message}\n`);
   }
+  return { lengths, images };
 }
 
-function enrichEntries(inScope, entries, lengthIndex) {
+function enrichEntries(inScope, entries, fy) {
   const byKey = new Map(), byName = new Map(), byTokens = new Map();
   const push = (m, k, r) => { if (!m.has(k)) m.set(k, []); m.get(k).push(r); };
   for (const r of inScope) {
@@ -344,10 +351,8 @@ function enrichEntries(inScope, entries, lengthIndex) {
         if (c.sizes?.length > 0) { e.lengthM = c.sizes.length; lenFix++; break; }
       }
       if (e.lengthM === null) {
-        const fyExact = lengthIndex.get(norm2(e.name));
-        const fyBase = base ? lengthIndex.get(norm2(base)) : undefined;
-        const fy = fyExact ?? fyBase;
-        if (typeof fy === "number" && fy > 0) { e.lengthM = fy; lenFix++; }
+        const fyLen = fy.lengths.get(norm2(e.name)) ?? (base ? fy.lengths.get(norm2(base)) : undefined);
+        if (typeof fyLen === "number" && fyLen > 0) { e.lengthM = fyLen; lenFix++; }
       }
     }
     if (!e.unreleased && e.releaseYear === null) {
@@ -374,6 +379,14 @@ function enrichEntries(inScope, entries, lengthIndex) {
     const urls = [...keyUrls];
     for (const c of candidates) for (const u of imageUrlsOf(c)) if (!urls.includes(u)) urls.push(u);
     if (keyUrls.length === 0 && urls.length > 0) imgFix++; // saved by base-model fallback
+    // WR-006 (user feedback 2026-12-27): when the wiki API offers no image at all
+    // (own record, same-key variants, base model), fall back to the FleetYards
+    // dataset's image URL (exact normalized name, then base name). Tried only
+    // after all wiki-API candidates, keeping wiki images preferred.
+    if (urls.length === 0) {
+      const fyUrl = fy.images.get(norm2(e.name)) ?? (base ? fy.images.get(norm2(base)) : undefined);
+      if (fyUrl) { urls.push(fyUrl); e._imgOrigin = "fleetyards"; }
+    }
     e._imgUrls = urls;
   }
   process.stdout.write(`  enrichment: +${costFix} cost, +${yearFix} releaseYear (variants), +${yearPatch} releaseYear (patch table), +${lenFix} length, +${imgFix} image candidates\n`);
@@ -477,6 +490,18 @@ function mergeConceptAddendum(entries) {
 }
 
 // ---- 4. Download ship thumbnails ----
+// File extension: prefer the fetched content-type (several sources serve webp
+// bytes under a .jpg/.png URL, e.g. FleetYards redirects and starcitizen.tools
+// og:image thumbnails); fall back to the URL extension, then .webp. Naming
+// convention stays `${entry.id}${ext}`.
+function extFor(url, contentType) {
+  const t = String(contentType ?? "").toLowerCase();
+  if (t.includes("webp")) return ".webp";
+  if (t.includes("png")) return ".png";
+  if (t.includes("jpeg") || t.includes("jpg")) return ".jpg";
+  return (/\.(webp|png|jpe?g)/i.exec(new URL(url).pathname)?.[0] ?? ".webp").toLowerCase();
+}
+
 async function downloadThumbs(entries) {
   if (!WITH_IMAGES) return entries;
   await mkdir(IMG_DIR, { recursive: true });
@@ -485,30 +510,108 @@ async function downloadThumbs(entries) {
   const worker = async () => {
     while (queue.length) {
       const e = queue.shift();
-      // Try every candidate URL (own record, same-key variants, base-model variants)
-      // until one downloads successfully.
+      // Try every candidate URL (own record, same-key variants, base-model
+      // variants, FleetYards) until one downloads successfully.
       let saved = null;
       for (const url of e._imgUrls) {
         try {
-          const ext = (/\.(webp|png|jpe?g)/i.exec(new URL(url).pathname)?.[0] ?? ".webp").toLowerCase();
-          const dest = path.join(IMG_DIR, `${e.id}${ext}`);
-          if (!existsSync(dest)) {
-            const res = await fetch(url, { headers: { "User-Agent": UA } });
-            if (!res.ok) throw new Error(`HTTP ${res.status}`);
-            await writeFile(dest, Buffer.from(await res.arrayBuffer()));
+          // Re-run friendly: if any convention-named file for this entry already
+          // exists on disk, reuse it instead of downloading again.
+          const already = [".webp", ".png", ".jpg"]
+            .map((x) => path.join(IMG_DIR, `${e.id}${x}`))
+            .find((p) => existsSync(p));
+          if (already) {
+            saved = `images/ships/${path.basename(already)}`;
+            break;
           }
+          const res = await fetch(url, { headers: { "User-Agent": UA } });
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const ext = extFor(url, res.headers.get("content-type"));
+          const dest = path.join(IMG_DIR, `${e.id}${ext}`);
+          await writeFile(dest, Buffer.from(await res.arrayBuffer()));
           saved = `images/ships/${e.id}${ext}`;
           break;
         } catch {
           // this candidate URL failed; try the next one
         }
       }
-      if (saved) { e.image = saved; ok++; } else { fail++; e.image = null; }
+      if (saved) {
+        e.image = saved;
+        if (!e._imgOrigin) e._imgOrigin = "wiki-api";
+        ok++;
+      } else { fail++; e.image = null; }
       await new Promise((r) => setTimeout(r, 60));
     }
   };
   await Promise.all(Array.from({ length: 4 }, worker));
   process.stdout.write(`  images: ${ok} ok, ${fail} failed\n`);
+  return entries;
+}
+
+// ---- 4b. starcitizen.tools og:image fallback (WR-006, user feedback 2026-12-27) ----
+// Last-resort image source for entries that still have no image after the wiki
+// API and FleetYards attempts: fetch the ship's starcitizen.tools page HTML and
+// take its og:image meta tag (media.starcitizen.tools URLs have worked before).
+// Page URL: the entry's curated wiki page when known, else constructed from the
+// ship name. Politely: sequential with a 700 ms delay, UA header, only for
+// entries that are still imageless.
+// Alias table: ships with no dedicated starcitizen.tools page or image anywhere
+// but which are visually a special edition of a documented base ship — use the
+// base ship's page image. "F7 Hornet Mk Wikelo" is a Wikelo-contract special of
+// the F7A Hornet Mk II (wiki API images: [], not in FleetYards, no dedicated
+// starcitizen.tools page as of 2026-12-27), so the F7A Mk II og:image stands in.
+const OG_PAGE_ALIAS = { [norm2("F7 Hornet Mk Wikelo")]: "F7A_Hornet_Mk_II" };
+
+async function fetchOgImageFallback(entries) {
+  if (!WITH_IMAGES) return entries;
+  const targets = entries.filter((e) => !e.image);
+  if (!targets.length) return entries;
+  await mkdir(IMG_DIR, { recursive: true });
+  let ok = 0;
+  for (const e of targets) {
+    const alias = OG_PAGE_ALIAS[norm2(e.name)];
+    const p = e.wikiUrl ?? e.source?.page ?? null;
+    // Candidate page URLs, tried in order: alias page, curated wiki page,
+    // constructed from the full name, then constructed from the name with a
+    // leading manufacturer-code token stripped ("MISC PELICAN" -> "Pelican";
+    // starcitizen.tools titles those pages without the prefix).
+    const pageUrls = [];
+    if (alias) {
+      pageUrls.push(`https://starcitizen.tools/${alias}`);
+    } else {
+      if (p && /starcitizen\.tools/i.test(p)) pageUrls.push(p);
+      pageUrls.push(`https://starcitizen.tools/${encodeURIComponent(String(e.name).replace(/ /g, "_"))}`);
+      const m = /^\s*([A-Z]{2,5})\s+(.+)$/.exec(String(e.name));
+      if (m) pageUrls.push(`https://starcitizen.tools/${encodeURIComponent(m[2].replace(/ /g, "_"))}`);
+    }
+    for (const pageUrl of pageUrls) {
+      try {
+        const res = await fetch(pageUrl, { headers: { "User-Agent": UA, Accept: "text/html" } });
+        if (!res.ok) continue;
+        const html = await res.text();
+        const m =
+          /<meta[^>]+property=["']og:image["'][^>]+content=["']([^"']+)/.exec(html) ??
+          /<meta[^>]+content=["']([^"']+)["'][^>]+property=["']og:image["']/.exec(html);
+        const og = m?.[1] ?? null;
+        if (og && /^https?:\/\//.test(og) && !/sitelogo|resources\/assets/i.test(og)) {
+          const imgRes = await fetch(og, { headers: { "User-Agent": UA } });
+          if (imgRes.ok) {
+            const ext = extFor(og, imgRes.headers.get("content-type"));
+            const dest = path.join(IMG_DIR, `${e.id}${ext}`);
+            if (!existsSync(dest)) {
+              await writeFile(dest, Buffer.from(await imgRes.arrayBuffer()));
+            }
+            e.image = `images/ships/${e.id}${ext}`;
+            e._imgOrigin = alias ? "starcitizen.tools og:image (base-ship alias)" : "starcitizen.tools og:image";
+            ok++;
+            break;
+          }
+        }
+      } catch { /* try next candidate page */ }
+      await new Promise((r) => setTimeout(r, 700)); // be polite to starcitizen.tools
+    }
+  }
+  process.stdout.write(`  og:image fallback: +${ok} images from starcitizen.tools pages (${targets.length} tried)\n`);
   return entries;
 }
 
@@ -598,15 +701,23 @@ async function main() {
   process.stdout.write(`After dedupe/filter: ${entries.length}\n`);
 
   // Fill gaps from same-key variant records and base ship models (plus the
-  // FleetYards length index for length gaps), then download thumbnails
-  // (trying every candidate URL per entry).
-  const lengthIndex = await fetchLengthIndex();
-  entries = enrichEntries(inScope, entries, lengthIndex);
+  // FleetYards length/image indexes), then download thumbnails (trying every
+  // candidate URL per entry), then the starcitizen.tools og:image fallback for
+  // anything still imageless, then logos.
+  const fy = await fetchFleetYardsIndex();
   // WR-005: add researched concept/unreleased ships that the wiki API lacks.
+  // Merged BEFORE enrichment so the FleetYards image/length fallbacks below also
+  // apply to addendum entries (source order: wiki API -> FleetYards -> og:image).
   entries = mergeConceptAddendum(entries);
+  entries = enrichEntries(inScope, entries, fy);
   entries = await downloadThumbs(entries);
+  entries = await fetchOgImageFallback(entries);
   entries = await fetchLogos(entries);
-  for (const e of entries) { delete e._imgUrls; delete e._key; }
+  // WR-006: capture fallback provenance for the report before stripping temps.
+  const imageFallbackSources = entries
+    .filter((e) => e.image && e._imgOrigin && e._imgOrigin !== "wiki-api")
+    .map((e) => ({ name: e.name, source: e._imgOrigin }));
+  for (const e of entries) { delete e._imgUrls; delete e._key; delete e._imgOrigin; }
 
   await mkdir(DATA_DIR, { recursive: true });
   await writeFile(path.join(DATA_DIR, "ships.json"), JSON.stringify({ generated: new Date().toISOString(), source: "api.star-citizen.wiki", count: entries.length, entries }, null, 1));
@@ -618,6 +729,11 @@ async function main() {
     unreleased: entries.filter((e) => e.unreleased).length,
     missingImage: entries.filter((e) => !e.image).length,
     missingImageNames: entries.filter((e) => !e.image).map((e) => e.name),
+    missingImageReasons: entries
+      .filter((e) => !e.image)
+      .map((e) => `${e.name}: no usable image in wiki API (incl. images[] beyond [0] / curated_data), FleetYards dataset, or starcitizen.tools page og:image`),
+    // WR-006: which fallback source supplied each non-wiki-API image.
+    imageFallbackSources,
     missingLogoManufacturers: [...new Set(entries.filter((e) => !e.logo).map((e) => e.manufacturer))],
     missingReleaseYear: entries.filter((e) => !e.unreleased && !e.releaseYear).map((e) => e.name),
     missingCost: entries.filter((e) => e.costUSD === null).length,
