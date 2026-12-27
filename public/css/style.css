@@ -552,22 +552,28 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 .modal-head h3 { margin: 0; }
 .modal-head .modal-close { position: static; }
 
-/* Confetti replay buttons at the top corners of the results screen (user feedback 2026-12-27) */
+/* Confetti replay buttons flanking the results heading, vertically centred with it
+   (user feedback 2026-12-27) */
+.results-top {
+  display: flex;
+  align-items: center; /* vertical centring within the heading box */
+  justify-content: space-between;
+  gap: 8px;
+}
+.results-head { flex: 1; min-width: 0; }
 .confetti-btn {
-  position: absolute;
-  top: 0;
   background: none;
   border: none;
-  font-size: 2.2rem;
+  font-size: 2.8rem; /* a little bigger */
   line-height: 1;
   padding: 4px;
   filter: none;
   transition: transform 0.15s;
+  flex: 0 0 auto;
 }
 .confetti-btn:hover { transform: scale(1.15); }
-.confetti-btn.left { left: 0; transform: scaleX(-1); } /* left one turned left */
+.confetti-btn.left { transform: scaleX(-1); } /* left one turned left */
 .confetti-btn.left:hover { transform: scaleX(-1) scale(1.15); }
-.confetti-btn.right { right: 0; } /* right one keeps its natural right-tilted orientation */
 .stats-table { width: 100%; border-collapse: collapse; margin-top: 12px; }
 .stats-table th, .stats-table td {
   padding: 7px 8px;

@@ -91,13 +91,17 @@
     <!-- SCREEN: results (stardle-style stats + share card) -->
     <section id="screen-results" class="screen hidden">
       <div class="results-panel">
-        <button id="btnConfettiLeft" class="confetti-btn left" data-i18n-title="confettiReplay" title="Confetti again" aria-label="Confetti again">🎉</button>
-        <button id="btnConfettiRight" class="confetti-btn right" data-i18n-title="confettiReplay" title="Confetti again" aria-label="Confetti again">🎉</button>
-        <h2 id="resultsShipName" class="results-ship-name">
-          <span id="resultsMfr" class="results-mfr"></span>
-          <span id="resultsModel" class="results-model"></span>
-        </h2>
-        <p id="resultsSubtitle" class="subtitle"></p>
+        <div class="results-top">
+          <button id="btnConfettiLeft" class="confetti-btn left" data-i18n-title="confettiReplay" title="Confetti again" aria-label="Confetti again">🎉</button>
+          <div class="results-head">
+            <h2 id="resultsShipName" class="results-ship-name">
+              <span id="resultsMfr" class="results-mfr"></span>
+              <span id="resultsModel" class="results-model"></span>
+            </h2>
+            <p id="resultsSubtitle" class="subtitle"></p>
+          </div>
+          <button id="btnConfettiRight" class="confetti-btn right" data-i18n-title="confettiReplay" title="Confetti again" aria-label="Confetti again">🎉</button>
+        </div>
 
         <div class="stats-boxes">
           <div class="stat"><span class="stat-label" data-i18n="statsPlayed">Total Played</span><span class="stat-value" id="statPlayed">0</span></div>
