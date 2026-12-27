@@ -2,6 +2,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { buildPool, pickTarget, compareGuess, displayValue, roleColor, buildShareGrid, buildShareText, shipFeedback, computeHints, COLUMNS } from "../public/js/logic.js";
+import { STRINGS } from "../public/js/i18n.js";
 
 // Defaults first, then overrides (spread preserves explicit nulls and extra keys like special/uexPrice)
 const mk = (o) => ({
@@ -218,6 +219,22 @@ test("compareGuess: cost compares via uexPrice when no pledge price", () => {
   const b = mk({ name: "B", costUSD: null, uexPrice: 200 });
   assert.equal(compareGuess(a, b).cost.state, "red");
   assert.equal(compareGuess(a, b).cost.dir, "up");
+});
+
+test("confetti easter-egg tiers change only at high thresholds", () => {
+  const f = STRINGS.en.statsConfetti;
+  assert.ok(f(3).endsWith("times."));
+  assert.ok(f(9).endsWith("times."));
+  assert.ok(f(10).includes("warming up"));
+  assert.ok(f(24).includes("warming up"));
+  assert.ok(f(25).includes("party enthusiast"));
+  assert.ok(f(49).includes("party enthusiast"));
+  assert.ok(f(50).includes("celebration engineer"));
+  assert.ok(f(100).includes("fears you"));
+  assert.ok(f(250).includes("legend"));
+  const da = STRINGS.da.statsConfetti;
+  assert.ok(da(30).includes("festentusiast"));
+  assert.ok(da(9).endsWith("gange."));
 });
 
 test("roleColor is deterministic", () => {

@@ -81,7 +81,16 @@ export const STRINGS = {
     statsColGuesses: "Guesses",
     statsColHints: "Hints",
     statsSummary: (played, avg, best) => `${played} game${played === 1 ? "" : "s"} played · average ${avg} · best ${best}`,
-    statsConfetti: (n) => `🎉 Confetti replayed ${n} time${n === 1 ? "" : "s"} — a party enthusiast, huh?`,
+    // Tiered easter-egg lines; thresholds are high on purpose (user feedback 2026-12-27)
+    statsConfetti: (n) => {
+      const base = `🎉 Confetti replayed ${n} time${n === 1 ? "" : "s"}`;
+      if (n >= 250) return `${base} — legend of the fleet. CIG salutes you.`;
+      if (n >= 100) return `${base} — the confetti itself fears you.`;
+      if (n >= 50) return `${base} — certified celebration engineer!`;
+      if (n >= 25) return `${base} — a party enthusiast, huh?`;
+      if (n >= 10) return `${base} — warming up.`;
+      return `${base}.`;
+    },
     statsPlayed: "Total Games Played",
     statsAvg: "Average Score",
     statsGuesses: "Guesses",
@@ -187,7 +196,15 @@ export const STRINGS = {
     statsColGuesses: "Gæt",
     statsColHints: "Hints",
     statsSummary: (played, avg, best) => `${played} spil · gennemsnit ${avg} · bedst ${best}`,
-    statsConfetti: (n) => `🎉 Konfetti genvalgt ${n} gang${n === 1 ? "" : "e"} — festentusiast, ikke?`,
+    statsConfetti: (n) => {
+      const base = `🎉 Konfetti genvalgt ${n} gang${n === 1 ? "" : "e"}`;
+      if (n >= 250) return `${base} — flåtens legende. CIG hilser dig.`;
+      if (n >= 100) return `${base} — selve konfetten frygter dig.`;
+      if (n >= 50) return `${base} — certificeret fest-ingeniør!`;
+      if (n >= 25) return `${base} — festentusiast, ikke?`;
+      if (n >= 10) return `${base} — varmer op.`;
+      return `${base}.`;
+    },
     statsPlayed: "Antal spil",
     statsAvg: "Gennemsnit",
     statsGuesses: "Gæt",

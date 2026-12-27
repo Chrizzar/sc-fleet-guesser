@@ -442,6 +442,7 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 /* First of the right-hand round buttons pushes the pair to the play-area edge */
 .roundbtn-right { margin-left: auto; }
 .roundbtn:hover { border-color: var(--accent); color: var(--accent); }
+.roundbtn svg { display: block; }
 
 /* How-to-play modal content */
 .help-modal h3 { margin-top: 0; }

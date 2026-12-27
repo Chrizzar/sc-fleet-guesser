@@ -635,10 +635,14 @@ for (const id of ["btnConfettiLeft", "btnConfettiRight"]) {
   });
 }
 
-$("statStatsBtn").addEventListener("click", () => {
+function openStatsModal() {
   renderStatsModal();
   $("statsModal").classList.remove("hidden");
-});
+}
+$("statStatsBtn").addEventListener("click", openStatsModal);
+// Stats button in the guesser state (left of the gear), same behaviour as the
+// results-screen Statistics button (user feedback 2026-12-27)
+$("btnStatsOpen").addEventListener("click", openStatsModal);
 $("btnStatsClose").addEventListener("click", () => $("statsModal").classList.add("hidden"));
 $("statsModal").addEventListener("click", (e) => {
   if (e.target === $("statsModal")) $("statsModal").classList.add("hidden");

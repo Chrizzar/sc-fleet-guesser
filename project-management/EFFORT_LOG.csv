@@ -28,3 +28,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-023,Stats close row + confetti replay buttons + cap,60,40 (est),67%,Snapshot tool truncates element lists (~15) so multi-canvas coexistence not enumerable headless; cap logic verified by inspection
 2026-12-27,PROJ-024,Confetti button size + vertical centering,30,15 (est),50%,Flex row with heading block gives exact vertical centring
 2026-12-27,PROJ-025,Confetti click counter easter egg,45,25 (est),56%,Counter stored in existing stats object; snapshot confirmed two concurrent canvases this run
+2026-12-27,PROJ-026,Tiered easter egg + stats button in guesser state,60,35 (est),58%,Inline SVG icon keeps the button dependency-free; tiers unit-tested at boundaries
