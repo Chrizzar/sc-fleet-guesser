@@ -149,7 +149,7 @@
         <div class="mp-card">
           <h3 data-i18n="mpRoomCode">Room code</h3>
           <p id="mpRoomCode" class="mp-code-big">------</p>
-          <p id="mpJoinLink" class="share-link"></p>
+          <a id="mpJoinLink" class="share-link" target="_blank" rel="noopener"></a>
           <div id="mpQr" class="mp-qr" aria-hidden="true"></div>
           <div class="btn-row"><button id="btnMpCopyCode" class="secondary" data-i18n="mpCopy">Copy invite</button></div>
         </div>
@@ -168,18 +168,21 @@
     <!-- SCREEN: multiplayer round (Kahoot-style; WR-045) -->
     <section id="screen-mp-game" class="screen hidden">
       <div class="game-head">
-        <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">1/3</strong></div>
-        <button id="btnMpPlayers" class="ghost-btn hidden" data-i18n="mpPlayers">Players</button>
+        <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">–</strong></div>
+        <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
+        <!-- Non-hosts get a way out mid-round (the server accepts leave in any phase;
+             without this, a guest could only close the tab — UX pass 2026-12-27) -->
+        <button id="btnMpGameLeave" class="ghost-btn hidden" data-i18n="mpLeave">Leave</button>
         <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
       <div id="mpPickArea" class="mp-pick hidden">
-        <input id="mpPickSearch" class="search" type="text" autocomplete="off" list="mpPickList" />
+        <input id="mpPickSearch" class="search" type="text" autocomplete="off" list="mpPickList" data-i18n-placeholder="mpPickSearch" />
         <datalist id="mpPickList"></datalist>
         <button id="btnMpPick" data-i18n="mpPickGive">Give this ship</button>
       </div>
       <div class="guess-bar hidden" id="mpGuessBar">
-        <input id="mpGuessSearch" class="search" type="text" autocomplete="off" list="mpGuessList" />
+        <input id="mpGuessSearch" class="search" type="text" autocomplete="off" list="mpGuessList" data-i18n-placeholder="searchBoth" />
         <datalist id="mpGuessList"></datalist>
         <button id="btnMpGuess" data-i18n="guessButton">Guess</button>
         <button id="btnMpStop" class="roundbtn roundbtn-right hidden" data-i18n-title="mpStopTitle" title="Stop game" aria-label="Stop game">■</button>
@@ -331,10 +334,12 @@
   <div id="mpRoundModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpRoundTitle">
     <div class="modal-panel">
       <h3 id="mpRoundTitle" data-i18n="mpRoundOver">Round over</h3>
-      <table class="stats-table" id="mpEndTable">
-        <thead><tr id="mpEndHead"></tr></thead>
-        <tbody id="mpEndBody"></tbody>
-      </table>
+      <div class="stats-table-wrap" id="mpEndWrap">
+        <table class="stats-table" id="mpEndTable">
+          <thead><tr id="mpEndHead"></tr></thead>
+          <tbody id="mpEndBody"></tbody>
+        </table>
+      </div>
       <h3 data-i18n="mpScoreboard">Scoreboard</h3>
       <div class="stats-table-wrap">
         <table class="stats-table">
@@ -342,6 +347,8 @@
           <tbody id="mpScoreBody"></tbody>
         </table>
       </div>
+      <!-- † legend: the scoreboard marks leavers with † (WR-045 req 10); explained here -->
+      <p id="mpLeftLegend" class="mp-left-legend hidden" data-i18n="mpLeftMark">† = left the session</p>
       <div class="btn-row end">
         <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
         <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
@@ -350,10 +357,10 @@
   </div>
 
   <!-- In-game player list (host kick control, WR-045 "kick at any time") -->
-  <div id="mpPlayersModal" class="modal hidden" role="dialog" aria-modal="true">
+  <div id="mpPlayersModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpPlayersTitle">
     <div class="modal-panel">
       <button id="btnMpPlayersClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
-      <h3 data-i18n="mpPlayers">Players</h3>
+      <h3 id="mpPlayersTitle" data-i18n="mpPlayers">Players</h3>
       <ul id="mpPlayersList" class="mp-players"></ul>
     </div>
   </div>

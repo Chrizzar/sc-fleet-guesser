@@ -152,7 +152,6 @@ button.secondary { background: var(--panel2); color: var(--text); border: 1px so
 /* Hover feedback so buttons read as interactable (user feedback 2026-12-27) */
 button:hover:not(:disabled) { filter: brightness(1.15); }
 button.secondary:hover:not(:disabled) { border-color: var(--accent); background: #1a2440; }
-.lang-select:hover { border-color: var(--accent); background: #1a2440; }
 .btn-row { display: flex; gap: 12px; margin-top: 18px; }
 
 /* Search + suggestions */
@@ -363,11 +362,8 @@ td .arrow-down {
 }
 td .val { position: relative; z-index: 1; }
 
-td.ship-cell {
-  text-align: left;
-  background-size: cover;
-  background-position: center;
-}
+/* (background-size/position live in the consolidated ship-cell rule further down) */
+td.ship-cell { text-align: left; }
 td.ship-cell .shade {
   position: absolute;
   inset: 0;
@@ -757,6 +753,9 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-card { background: var(--panel); border: 1px solid var(--cell-border); border-radius: 12px; padding: 18px; }
 .mp-card h3 { margin: 0 0 10px; }
 .mp-style { display: grid; gap: 6px; margin-bottom: 10px; }
+/* Radios match the checkbox size/accent next to them (UA default 13 px read as
+   undersized inside the filter rows — UX pass 2026-12-27) */
+.mp-style input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .mp-filters { margin: 10px 0; }
 .mp-rounds { width: 80px; }
 .mp-code { width: 130px; text-transform: uppercase; letter-spacing: 0.25em; }
@@ -769,6 +768,27 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-player.left { opacity: 0.55; }
 .mp-player .ghost-btn { padding: 2px 8px; font-size: 0.75rem; }
 .mp-pick { display: flex; gap: 10px; align-items: center; margin: 10px 0; flex-wrap: wrap; }
+/* Disabled input feedback (multiplayer: locked after a guess until the round ends —
+   the button already dims via button:disabled, the input must read as locked too) */
+.search:disabled { opacity: 0.55; cursor: not-allowed; }
+/* Join screen: the nickname box spans the same width as the two-card row below it,
+   so the left/right edges align (it was 560 px against 584 px cards — a 24 px
+   ragged edge on every window size) */
+#screen-mp-join > .filter-box { max-width: none; }
+/* Host's in-game Players button: a real control, not a muted ghost — it is the only
+   way to reach the kick list mid-game (WR-045 req 7) */
+.mp-players-btn {
+  background: var(--panel2);
+  border: 1px solid var(--cell-border);
+  color: var(--text);
+  font-size: 0.85rem;
+  font-weight: 600;
+  padding: 6px 14px;
+  border-radius: 8px;
+}
+.mp-players-btn:hover:not(:disabled) { border-color: var(--accent); background: #1a2440; }
+/* † leaver legend under the round/session scoreboard */
+.mp-left-legend { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
 
 /* Stats modal: only the TABLE scrolls (panel itself stays put), with the same
    blue scrollbar + scroll shadows as the search dropdown (user request 2026-12-27) */

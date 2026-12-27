@@ -737,6 +737,16 @@ document.addEventListener("keydown", (e) => {
       closeConfirmReset();
       return;
     }
+    // Multiplayer dialogs (UX pass 2026-12-27): players modal closes like the app's other
+    // dismissible dialogs; the round modal closes guest-only (see mpDismissRoundModal)
+    if (!$("mpPlayersModal").classList.contains("hidden")) {
+      closeMpPlayers();
+      return;
+    }
+    if (!$("mpRoundModal").classList.contains("hidden")) {
+      mpDismissRoundModal();
+      return;
+    }
     $("statsModal").classList.add("hidden");
     closeHelp();
     closeSettings();
@@ -832,6 +842,7 @@ const mp = {
   pool: [],
   active: false,
   round: 0,
+  lastEndSession: false, // true while the round modal shows the session-end scoreboard
 };
 
 function mpSend(obj) {
@@ -847,9 +858,17 @@ function mpJoinError(text) {
 function mpReset() {
   mp.active = false;
   mp.room = null;
+  mp.lastEndSession = false;
   try { mp.ws?.close(); } catch { /* ignore */ }
   mp.ws = null;
   $("mpRoundModal").classList.add("hidden");
+  $("mpPlayersModal").classList.add("hidden");
+  $("btnMpGameLeave").classList.add("hidden");
+  // Previous-room state must not leak into the next room (live QA 2026-12-27: the old
+  // board rows, round label and finished-counter stayed visible while joining a new room)
+  $("mpBoardBody").innerHTML = "";
+  $("mpRoundLabel").textContent = "–";
+  $("mpProgressLabel").textContent = "0/0";
 }
 
 function mpLeaveRoom() {
@@ -916,6 +935,11 @@ function mpHandle(m) {
       fillMpDatalist("mpGuessList");
       renderMpHead();
       $("btnMpPlayers").classList.toggle("hidden", !mpIsHost());
+      // Host-only Stop game button (WR-045 req 7). It used to stay hidden forever — no
+      // code ever revealed it, so the host could not stop a session (live QA 2026-12-27).
+      $("btnMpStop").classList.toggle("hidden", !mpIsHost());
+      // Non-hosts: voluntary leave during the round (mirrors the lobby's Leave)
+      $("btnMpGameLeave").classList.toggle("hidden", mpIsHost());
       show("screen-mp-game");
       return;
     case "feedback":
@@ -971,11 +995,19 @@ function fillMpDatalist(id) {
 }
 
 function mpShowPicking() {
+  // A new round's pick phase supersedes the round-end modal. Without this, a host (or bot)
+  // that advances rounds quickly leaves the pick UI — and the guest — trapped behind a
+  // modal with no close affordance (live QA deadlock, 2026-12-27).
+  $("mpRoundModal").classList.add("hidden");
   $("btnMpPlayers").classList.toggle("hidden", !mpIsHost());
+  $("btnMpGameLeave").classList.toggle("hidden", mpIsHost());
   $("mpPhaseMsg").textContent = t("mpPickHint");
   $("mpPickArea").classList.remove("hidden");
   $("mpGuessBar").classList.add("hidden");
   $("mpPickSearch").value = "";
+  // Round header must reflect the NEW room/round, not the previous session's leftovers
+  $("mpRoundLabel").textContent = `${Math.max(1, mp.room?.round ?? 1)}/${mp.room?.rounds ?? "?"}`;
+  $("mpProgressLabel").textContent = `0/${mpActiveCount()}`;
   fillMpDatalist("mpPickList");
   renderMpHead();
   show("screen-mp-game");
@@ -1011,7 +1043,10 @@ function renderLobby() {
   if (!r) return;
   $("mpRoomCode").textContent = r.code;
   const link = `${location.origin}/?mp=${r.code}`;
-  $("mpJoinLink").textContent = link;
+  // Clickable anchor (was plain text — users could only copy it)
+  const linkEl = $("mpJoinLink");
+  linkEl.href = link;
+  linkEl.textContent = link;
   try {
     const qr = qrcode(0, "M");
     qr.addData(link);
@@ -1033,13 +1068,16 @@ function renderLobby() {
 
 function mpShowEnd(m, session) {
   const r = mp.room;
+  mp.lastEndSession = session;
   const nameOf = (id) => r?.players.find((p) => p.id === id)?.nickname ?? "?";
   $("mpRoundTitle").textContent = t(session ? "mpSessionOver" : "mpRoundOver");
   const endHead = $("mpEndHead");
   const endBody = $("mpEndBody");
   endHead.innerHTML = "";
   endBody.innerHTML = "";
-  $("mpEndTable").classList.toggle("hidden", session);
+  $("mpEndWrap").classList.toggle("hidden", session);
+  // † leaver legend only when the scoreboard actually contains leavers
+  $("mpLeftLegend").classList.toggle("hidden", !(m.scoreboard ?? []).some((p) => p.left));
   if (!session) {
     for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", ""]) {
       const th = document.createElement("th");
@@ -1077,20 +1115,34 @@ function mpShowEnd(m, session) {
   }
   $("btnMpNext").classList.toggle("hidden", session || !mpIsHost());
   $("mpRoundModal").classList.remove("hidden");
+  // Focus enters the dialog (same pattern as the reset confirmation): the primary action
+  // gets focus so keyboard/screen-reader users land on the meaningful choice
+  ($("btnMpNext").classList.contains("hidden") ? $("btnMpEndLeave") : $("btnMpNext")).focus();
 }
 
 $("btnMultiPlayer").addEventListener("click", () => {
   $("mpJoinError").classList.add("hidden");
   try { $("mpNick").value = localStorage.getItem("fg-nickname") ?? ""; } catch { /* ignore */ }
+  // The room code is session-specific: prefill from an invite link, otherwise start clean
+  // (a stale code from a dead room used to sit in the box — UX pass 2026-12-27)
   const invited = new URLSearchParams(location.search).get("mp");
-  if (invited) $("mpCode").value = invited.toUpperCase();
+  $("mpCode").value = invited ? invited.toUpperCase() : "";
   show("screen-mp-join");
 });
 $("btnMpBack").addEventListener("click", () => show("screen-mode"));
 
+// The gate error must not linger after the user fixes the input (live QA 2026-12-27)
+for (const id of ["mpNick", "mpCode"]) {
+  $(id).addEventListener("input", () => $("mpJoinError").classList.add("hidden"));
+}
+
 $("btnMpCreate").addEventListener("click", () => {
   const nick = $("mpNick").value.trim();
-  if (!nick) return mpJoinError(t("mpNeedNick"));
+  if (!nick) {
+    mpJoinError(t("mpNeedNick"));
+    $("mpNick").focus();
+    return;
+  }
   const rounds = Math.min(20, Math.max(1, Number($("mpRounds").value) || 1));
   mpConnect(() =>
     mpSend({
@@ -1112,9 +1164,17 @@ $("btnMpCreate").addEventListener("click", () => {
 
 $("btnMpJoin").addEventListener("click", () => {
   const nick = $("mpNick").value.trim();
-  if (!nick) return mpJoinError(t("mpNeedNick"));
+  if (!nick) {
+    mpJoinError(t("mpNeedNick"));
+    $("mpNick").focus();
+    return;
+  }
   const code = $("mpCode").value.trim().toUpperCase();
-  if (code.length !== 6) return mpJoinError(t("mpCodeNeeded"));
+  if (code.length !== 6) {
+    mpJoinError(t("mpCodeNeeded"));
+    $("mpCode").focus();
+    return;
+  }
   mpConnect(() => mpSend({ t: "join", code, nickname: nick }));
 });
 
@@ -1128,16 +1188,52 @@ $("btnMpCopyCode").addEventListener("click", async () => {
 });
 
 $("btnMpStart").addEventListener("click", () => mpSend({ t: "start" }));
-$("btnMpPlayers").addEventListener("click", () => {
+// In-game player modal: focus moves to the ✕ on open and returns to the host's Players
+// button on close (matches the reset-confirmation dialog's focus pattern)
+function openMpPlayers() {
   mpRenderPlayers($("mpPlayersList"));
   $("mpPlayersModal").classList.remove("hidden");
+  $("btnMpPlayersClose").focus();
+}
+function closeMpPlayers() {
+  $("mpPlayersModal").classList.add("hidden");
+  if (!$("btnMpPlayers").classList.contains("hidden")) $("btnMpPlayers").focus();
+}
+$("btnMpPlayers").addEventListener("click", openMpPlayers);
+$("btnMpPlayersClose").addEventListener("click", closeMpPlayers);
+// Backdrop click closes the players modal, like every other dismissible dialog in the app
+$("mpPlayersModal").addEventListener("click", (e) => {
+  if (e.target === $("mpPlayersModal")) closeMpPlayers();
 });
-$("btnMpPlayersClose").addEventListener("click", () => $("mpPlayersModal").classList.add("hidden"));
 $("btnMpLeave").addEventListener("click", mpLeaveRoom);
+$("btnMpGameLeave").addEventListener("click", mpLeaveRoom);
 $("btnMpStop").addEventListener("click", () => mpSend({ t: "stop" }));
 $("btnMpNext").addEventListener("click", () => {
   $("mpRoundModal").classList.add("hidden");
   mpSend({ t: "nextRound" });
+});
+// The round modal is an acknowledgement, not a trap — but dismissal is guest-only:
+//  - guests get Escape/backdrop close so they can look at the board behind it (the
+//    original deadlock: a fast host/bot started the next round behind an unclosable modal)
+//  - the host must keep it: "Next round" inside it is the host's ONLY progression control
+//  - session-end stays up for everyone: "Leave" inside it is the only way out of the game
+// A new round also auto-hides it (mpShowPicking / roundStart), for every role.
+function mpDismissRoundModal() {
+  if (mp.lastEndSession || mpIsHost()) return;
+  $("mpRoundModal").classList.add("hidden");
+}
+$("mpRoundModal").addEventListener("click", (e) => {
+  if (e.target === $("mpRoundModal")) mpDismissRoundModal();
+});
+// Tab stays inside the round modal, cycling its visible footer buttons (confirm-dialog pattern)
+$("mpRoundModal").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const btns = [$("btnMpNext"), $("btnMpEndLeave")].filter((b) => !b.classList.contains("hidden"));
+  if (!btns.length) return;
+  const idx = btns.indexOf(document.activeElement);
+  e.preventDefault();
+  const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;
+  btns[next].focus();
 });
 $("btnMpEndLeave").addEventListener("click", mpLeaveRoom);
 
