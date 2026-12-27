@@ -354,6 +354,10 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   padding: 0;
   font-size: 1.2rem;
   line-height: 1;
+  /* Center the glyph horizontally AND vertically in the circle (user feedback 2026-12-27) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   filter: grayscale(1) opacity(0.55);
   transition: filter 0.15s, box-shadow 0.15s;
   flex: 0 0 auto;
@@ -381,6 +385,10 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   color: var(--text);
   font-size: 1.15rem;
   font-weight: 800;
+  /* Center the glyph horizontally AND vertically in the circle (user feedback 2026-12-27) */
+  display: flex;
+  align-items: center;
+  justify-content: center;
   margin-left: auto; /* align to the right edge of the play area */
   flex: 0 0 auto;
 }
