@@ -51,6 +51,7 @@ body {
   border: 1px solid var(--cell-border);
   border-radius: 6px;
   padding: 6px 10px;
+  text-align: center; /* center the label horizontally (user feedback 2026-12-27) */
 }
 
 main { flex: 1; width: min(1200px, 96vw); margin: 0 auto; padding: 24px 8px; }
@@ -389,9 +390,10 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   display: flex;
   align-items: center;
   justify-content: center;
-  margin-left: auto; /* align to the right edge of the play area */
   flex: 0 0 auto;
 }
+/* First of the right-hand round buttons pushes the pair to the play-area edge */
+.roundbtn-right { margin-left: auto; }
 .roundbtn:hover { border-color: var(--accent); color: var(--accent); }
 
 /* How-to-play modal content */

@@ -559,6 +559,40 @@ $("btnHelp").addEventListener("click", openHelp);
 $("btnHelpClose").addEventListener("click", closeHelp);
 $("chkHelpNoAgain").addEventListener("change", (e) => setHelpDismissed(e.target.checked));
 
+// ---------- current-game settings modal (gear button, user feedback 2026-12-27) ----------
+function renderSettingsModal() {
+  const f = state.filter;
+  const rows = [
+    ["ships", f.ships],
+    ["groundVehicles", f.vehicles],
+    ["includeUnreleased", f.includeUnreleased],
+    ["mfrSearch", f.mfrSearch],
+    ["hintsLabel", f.hints],
+    ["specialLabel", f.special],
+  ];
+  const body = $("settingsBody");
+  body.innerHTML = "";
+  for (const [key, on] of rows) {
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td");
+    tdName.textContent = t(key);
+    const tdVal = document.createElement("td");
+    tdVal.textContent = on ? t("settingsOn") : t("settingsOff");
+    tdVal.style.color = on ? "var(--green)" : "var(--muted)";
+    tr.append(tdName, tdVal);
+    body.appendChild(tr);
+  }
+}
+function openSettings() {
+  renderSettingsModal();
+  $("settingsModal").classList.remove("hidden");
+}
+function closeSettings() {
+  $("settingsModal").classList.add("hidden");
+}
+$("btnSettings").addEventListener("click", openSettings);
+$("btnSettingsClose").addEventListener("click", closeSettings);
+
 $("statStatsBtn").addEventListener("click", () => {
   renderStatsModal();
   $("statsModal").classList.remove("hidden");
@@ -571,6 +605,7 @@ document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     $("statsModal").classList.add("hidden");
     closeHelp();
+    closeSettings();
   }
 });
 
@@ -588,9 +623,13 @@ document.addEventListener("click", (e) => {
   if (
     !e.target.closest(".modal-panel") &&
     !e.target.closest("#btnHelp") &&
+    !e.target.closest("#btnSettings") &&
     !e.target.closest("#btnFilterNext") &&
     !e.target.closest("#btnPlayAgain")
-  ) closeHelp();
+  ) {
+    closeHelp();
+    closeSettings();
+  }
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
   btn.addEventListener("click", async () => {

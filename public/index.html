@@ -71,6 +71,7 @@
         <button id="btnGuess" data-i18n="guessButton">Guess</button>
         <button id="btnHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
         <span id="hintText" class="hint-text" aria-live="polite"></span>
+        <button id="btnSettings" class="roundbtn roundbtn-right" data-i18n-title="settingsTitle" title="Game settings">⚙</button>
         <button id="btnHelp" class="roundbtn" data-i18n-title="helpTitle" title="How to Play">?</button>
       </div>
       <p id="guessMsg" class="error hidden"></p>
@@ -128,6 +129,17 @@
       </div>
     </section>
   </main>
+
+  <!-- Current-game settings modal (gear button) -->
+  <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
+    <div class="modal-panel help-modal">
+      <button id="btnSettingsClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
+      <h3 data-i18n="settingsTitle">Game settings</h3>
+      <table class="stats-table" id="settingsTable">
+        <tbody id="settingsBody"></tbody>
+      </table>
+    </div>
+  </div>
 
   <!-- How-to-play modal (opens on new games unless suppressed; ? button reopens) -->
   <div id="helpModal" class="modal hidden" role="dialog" aria-modal="true">
