@@ -12,6 +12,7 @@ All messages are JSON objects with a `t` (type) field. Feedback is computed **se
 |---|---|---|
 | `create` | `nickname`, `settings{ships, vehicles, includeUnreleased, mfrSearch, hints, special, rounds, style}` | Creates room; sender becomes host |
 | `join` | `code`, `nickname` | Nickname required (WR-045 req 8); 2–8 players |
+| `start` | – | Host only; begins round 1 from the lobby (needs ≥2 players) |
 | `pick` | `shipId` | Style 2 only; server assigns derangement after all picked |
 | `guess` | `shipId` | One guess per player per round |
 | `kick` | `playerId` | Host only |

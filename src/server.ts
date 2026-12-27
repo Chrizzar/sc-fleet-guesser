@@ -1,8 +1,8 @@
-// server.ts — static file server for the single-player game (PROJ-001f).
-// Multiplayer WebSocket layer will be added in PROJ-002.
+// server.ts — static file server (single-player) + multiplayer WebSocket layer (PROJ-002a).
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
 import path from "node:path";
+import { attachMultiplayer } from "./mp.js";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const PORT = Number(process.env.PORT ?? 3000);
@@ -60,6 +60,8 @@ const server = createServer(async (req, res) => {
   }
 });
 
+attachMultiplayer(server);
+
 server.listen(PORT, () => {
-  console.log(`SC Ship Guesser running at http://localhost:${PORT}`);
+  console.log(`SC Ship Guesser running at http://localhost:${PORT} (static + multiplayer ws)`);
 });
