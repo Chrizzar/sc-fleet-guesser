@@ -1,5 +1,5 @@
 {
- "generated": "2026-12-27T15:47:07.366Z",
+ "generated": "2026-12-27T18:37:15.252Z",
  "source": "api.star-citizen.wiki",
  "count": 308,
  "entries": [
@@ -650,7 +650,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Arrastra"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Arrastra"
   },
   {
    "id": "anvl-arrow",
@@ -1205,7 +1206,7 @@
     "Pathfinder"
    ],
    "lengthM": 16,
-   "costUSD": null,
+   "costUSD": 45,
    "special": false,
    "uexPrice": null,
    "cargoSCU": 4,
@@ -1377,7 +1378,7 @@
    "releaseYear": 2012,
    "image": "images/ships/drak-caterpillar-pirate.png",
    "logo": "logos/drake-interplanetary.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Caterpillar_Pirate",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -1457,7 +1458,7 @@
    "releaseYear": null,
    "image": "images/ships/drak-command-module-collector-industrial.webp",
    "logo": "logos/drake-interplanetary.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Caterpillar_Command_Module",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -1566,7 +1567,7 @@
    "releaseYear": 2014,
    "image": "images/ships/rsi-constellation-taurus-gs.jpg",
    "logo": "logos/roberts-space-industries.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Constellation_Taurus",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -1704,7 +1705,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Crucible"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Crucible"
   },
   {
    "id": "argo-csv-cargo",
@@ -2162,7 +2164,7 @@
    "releaseYear": 2017,
    "image": "images/ships/drak-dragonfly.jpg",
    "logo": "logos/drake-interplanetary.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Dragonfly",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -2189,7 +2191,7 @@
    "releaseYear": null,
    "image": "images/ships/drak-dragonfly-pink.jpg",
    "logo": "logos/drake-interplanetary.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Dragonfly_Star_Kitten",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -2216,7 +2218,7 @@
    "releaseYear": 2017,
    "image": "images/ships/drak-dragonfly-yellow.png",
    "logo": "logos/drake-interplanetary.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Dragonfly_Yellowjacket",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -2246,7 +2248,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/E1_Spirit"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/E1_Spirit"
   },
   {
    "id": "aegs-eclipse",
@@ -2298,7 +2301,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Endeavor"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Endeavor"
   },
   {
    "id": "expanse",
@@ -2323,7 +2327,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Expanse"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Expanse"
   },
   {
    "id": "anvl-hornet-f7-mk2-collector-mod",
@@ -2915,7 +2920,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/G12"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/G12"
   },
   {
    "id": "g12a",
@@ -2940,7 +2946,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/G12a"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/G12a"
   },
   {
    "id": "g12r",
@@ -2965,7 +2972,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/G12r"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/G12r"
   },
   {
    "id": "rsi-galaxy-temp-cargo",
@@ -2988,7 +2996,7 @@
    "releaseYear": 2022,
    "image": "images/ships/rsi-galaxy-temp-cargo.webp",
    "logo": "logos/roberts-space-industries.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Galaxy",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -3018,7 +3026,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Genesis_Starliner"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Genesis_Starliner"
   },
   {
    "id": "anvl-gladiator",
@@ -3554,10 +3563,10 @@
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2026,
    "image": "images/ships/anvl-auxilia.webp",
    "logo": "logos/anvil-aerospace.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Auxilia",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -3722,7 +3731,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Hull_D"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Hull_D"
   },
   {
    "id": "hull-e",
@@ -3748,7 +3758,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Hull_E"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Hull_E"
   },
   {
    "id": "anvl-hurricane",
@@ -4123,7 +4134,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Kraken"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Kraken"
   },
   {
    "id": "kraken-privateer",
@@ -4150,7 +4162,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Kraken_Privateer"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Kraken_Privateer"
   },
   {
    "id": "krig-l21-wolf",
@@ -4310,7 +4323,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Legionnaire"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Legionnaire"
   },
   {
    "id": "anvl-liberator",
@@ -4438,10 +4452,10 @@
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2026,
    "image": "images/ships/orig-m60.webp",
    "logo": "logos/origin-jumpworks.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/M60",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -4632,7 +4646,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Merchantman"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Merchantman"
   },
   {
    "id": "crus-star-runner",
@@ -4760,10 +4775,10 @@
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2026,
    "image": "images/ships/grin-mfc.png",
    "logo": "logos/greycat-industrial.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/MFC",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -5033,7 +5048,7 @@
    "releaseYear": null,
    "image": "images/ships/misc-raptor-cargo.webp",
    "logo": "logos/musashi-industrial-and-starflight-concern.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Pelican",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -5131,17 +5146,17 @@
     "Cleaning"
    ],
    "lengthM": 3.5,
-   "costUSD": null,
+   "costUSD": 50,
    "special": false,
    "uexPrice": null,
    "cargoSCU": 2,
    "crewMin": 1,
    "crewMax": 1,
    "unreleased": false,
-   "releaseYear": null,
+   "releaseYear": 2026,
    "image": "images/ships/misc-raptor.webp",
    "logo": "logos/musashi-industrial-and-starflight-concern.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Raptor",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -5875,7 +5890,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Nautilus"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Nautilus"
   },
   {
    "id": "cnou-nomad",
@@ -5953,7 +5969,7 @@
    "releaseYear": 2018,
    "image": "images/ships/xian-nox.png",
    "logo": "logos/aopoa.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Nox",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -5980,7 +5996,7 @@
    "releaseYear": 2018,
    "image": "images/ships/xian-nox-kue.png",
    "logo": "logos/aopoa.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Nox_Kue",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -6036,7 +6052,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Odin"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Odin"
   },
   {
    "id": "odyssey",
@@ -6061,7 +6078,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Odyssey"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Odyssey"
   },
   {
    "id": "orion",
@@ -6088,7 +6106,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Orion"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Orion"
   },
   {
    "id": "krig-p52-merlin",
@@ -6247,7 +6266,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Pioneer"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Pioneer"
   },
   {
    "id": "drak-pitbull",
@@ -6484,7 +6504,7 @@
    "releaseYear": 2024,
    "image": "images/ships/mrai-pulse.png",
    "logo": "logos/mirai.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Pulse",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -6511,7 +6531,7 @@
    "releaseYear": 2024,
    "image": "images/ships/mrai-pulse-lx.png",
    "logo": "logos/mirai.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Pulse_LX",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -6622,7 +6642,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Ranger_CV"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Ranger_CV"
   },
   {
    "id": "ranger-rc",
@@ -6648,7 +6669,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Ranger_RC"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Ranger_RC"
   },
   {
    "id": "ranger-tr",
@@ -6674,7 +6696,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Ranger_TR"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Ranger_TR"
   },
   {
    "id": "misc-razor",
@@ -7753,7 +7776,7 @@
    "releaseYear": 2017,
    "image": "images/ships/rsi-ursa-rover-survey.webp",
    "logo": "logos/roberts-space-industries.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/Ursa",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -8056,7 +8079,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Vulcan"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Vulcan"
   },
   {
    "id": "drak-vulture",
@@ -8106,7 +8130,7 @@
    "releaseYear": 2023,
    "image": "images/ships/orig-x1.png",
    "logo": "logos/origin-jumpworks.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/X1",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -8133,7 +8157,7 @@
    "releaseYear": 2023,
    "image": "images/ships/orig-x1-force.png",
    "logo": "logos/origin-jumpworks.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/X1_Force",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -8160,7 +8184,7 @@
    "releaseYear": 2023,
    "image": "images/ships/orig-x1-velocity.png",
    "logo": "logos/origin-jumpworks.svg",
-   "wikiUrl": null,
+   "wikiUrl": "https://starcitizen.tools/X1_Velocity",
    "source": {
     "api": "api.star-citizen.wiki",
     "page": null
@@ -8298,7 +8322,8 @@
    "source": {
     "api": "starcitizen.tools",
     "page": "https://starcitizen.tools/Zeus_Mk_II_MR"
-   }
+   },
+   "wikiUrl": "https://starcitizen.tools/Zeus_Mk_II_MR"
   }
  ]
 }

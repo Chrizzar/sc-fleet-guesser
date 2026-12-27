@@ -621,6 +621,77 @@ async function fetchOgImageFallback(entries) {
 // exact slug → alphanumeric-equal ("Grey's Market" → greys-market) → prefix in
 // either direction ("Banu Souli" → banu, "Tumbril Land Systems" → tumbril) →
 // alias table ("Musashi Industrial and Starflight Concern" → MISC).
+// User-provided real-data corrections keyed by entry id (file received 2026-12-27:
+// "I found some data missing in the ship json file. I found some of the real data.").
+// Fields exactly as supplied: wikiUrl fixes, a pledge price for the C8 Pisces,
+// researched 2026 release years, and confirmed-null crew/cargo/price fields.
+const USER_DATA_OVERRIDES = {
+  arrastra: { wikiUrl: "https://starcitizen.tools/Arrastra" },
+  "anvl-c8-pisces": { costUSD: 45 },
+  "drak-caterpillar-pirate": { wikiUrl: "https://starcitizen.tools/Caterpillar_Pirate" },
+  "drak-command-module-collector-industrial": { costUSD: null, wikiUrl: "https://starcitizen.tools/Caterpillar_Command_Module" },
+  "rsi-constellation-taurus-gs": { wikiUrl: "https://starcitizen.tools/Constellation_Taurus" },
+  crucible: { wikiUrl: "https://starcitizen.tools/Crucible" },
+  "drak-dragonfly": { wikiUrl: "https://starcitizen.tools/Dragonfly" },
+  "drak-dragonfly-pink": { wikiUrl: "https://starcitizen.tools/Dragonfly_Star_Kitten" },
+  "drak-dragonfly-yellow": { wikiUrl: "https://starcitizen.tools/Dragonfly_Yellowjacket" },
+  "e1-spirit": { wikiUrl: "https://starcitizen.tools/E1_Spirit" },
+  endeavor: { wikiUrl: "https://starcitizen.tools/Endeavor" },
+  expanse: { wikiUrl: "https://starcitizen.tools/Expanse" },
+  "anvl-hornet-f7a-mk1": { costUSD: null },
+  g12: { wikiUrl: "https://starcitizen.tools/G12" },
+  g12a: { wikiUrl: "https://starcitizen.tools/G12a" },
+  g12r: { wikiUrl: "https://starcitizen.tools/G12r" },
+  "rsi-galaxy-temp-cargo": { wikiUrl: "https://starcitizen.tools/Galaxy" },
+  "genesis-starliner": { wikiUrl: "https://starcitizen.tools/Genesis_Starliner" },
+  "anvl-auxilia": { releaseYear: 2026, wikiUrl: "https://starcitizen.tools/Auxilia" },
+  "hull-d": { wikiUrl: "https://starcitizen.tools/Hull_D" },
+  "hull-e": { wikiUrl: "https://starcitizen.tools/Hull_E" },
+  kraken: { crewMin: null, wikiUrl: "https://starcitizen.tools/Kraken" },
+  "kraken-privateer": { wikiUrl: "https://starcitizen.tools/Kraken_Privateer" },
+  legionnaire: { cargoSCU: null, wikiUrl: "https://starcitizen.tools/Legionnaire" },
+  "orig-m60": { releaseYear: 2026, wikiUrl: "https://starcitizen.tools/M60" },
+  "vncl-mauler": { costUSD: null },
+  merchantman: { wikiUrl: "https://starcitizen.tools/Merchantman" },
+  "grin-mfc": { releaseYear: 2026, wikiUrl: "https://starcitizen.tools/MFC" },
+  "misc-raptor-cargo": { costUSD: null, wikiUrl: "https://starcitizen.tools/Pelican" },
+  "misc-raptor": { costUSD: 50, releaseYear: 2026, wikiUrl: "https://starcitizen.tools/Raptor" },
+  nautilus: { wikiUrl: "https://starcitizen.tools/Nautilus" },
+  "xian-nox": { wikiUrl: "https://starcitizen.tools/Nox" },
+  "xian-nox-kue": { wikiUrl: "https://starcitizen.tools/Nox_Kue" },
+  odin: { wikiUrl: "https://starcitizen.tools/Odin" },
+  odyssey: { crewMin: null, wikiUrl: "https://starcitizen.tools/Odyssey" },
+  orion: { wikiUrl: "https://starcitizen.tools/Orion" },
+  pioneer: { wikiUrl: "https://starcitizen.tools/Pioneer" },
+  "mrai-pulse": { wikiUrl: "https://starcitizen.tools/Pulse" },
+  "mrai-pulse-lx": { wikiUrl: "https://starcitizen.tools/Pulse_LX" },
+  "ranger-cv": { wikiUrl: "https://starcitizen.tools/Ranger_CV" },
+  "ranger-rc": { wikiUrl: "https://starcitizen.tools/Ranger_RC" },
+  "ranger-tr": { wikiUrl: "https://starcitizen.tools/Ranger_TR" },
+  "rsi-ursa-rover-survey": { wikiUrl: "https://starcitizen.tools/Ursa" },
+  vulcan: { wikiUrl: "https://starcitizen.tools/Vulcan" },
+  "orig-x1": { wikiUrl: "https://starcitizen.tools/X1" },
+  "orig-x1-force": { wikiUrl: "https://starcitizen.tools/X1_Force" },
+  "orig-x1-velocity": { wikiUrl: "https://starcitizen.tools/X1_Velocity" },
+  "zeus-mk-ii-mr": { wikiUrl: "https://starcitizen.tools/Zeus_Mk_II_MR" },
+};
+
+/** Merge the user's researched corrections into the dataset by id (last step of the pipeline). */
+function applyUserDataOverrides(entries) {
+  const byId = new Map(entries.map((e) => [e.id, e]));
+  let applied = 0;
+  for (const [id, patch] of Object.entries(USER_DATA_OVERRIDES)) {
+    const e = byId.get(id);
+    if (!e) continue;
+    Object.assign(e, patch);
+    applied++;
+  }
+  const missing = Object.keys(USER_DATA_OVERRIDES).filter((id) => !byId.has(id));
+  if (missing.length) process.stdout.write(`  WARNING: override ids not in dataset: ${missing.join(", ")}\n`);
+  process.stdout.write(`  user data overrides applied: ${applied}/${Object.keys(USER_DATA_OVERRIDES).length}\n`);
+  return entries;
+}
+
 async function fetchLogos(entries) {
   const slugify = (s) => String(s).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "");
   const alnum = (s) => String(s).toLowerCase().replace(/[^a-z0-9]/g, "");
@@ -713,6 +784,9 @@ async function main() {
   entries = await downloadThumbs(entries);
   entries = await fetchOgImageFallback(entries);
   entries = await fetchLogos(entries);
+  // User-researched corrections (Missing_Information_Updated_With_IDs.txt, 2026-12-27):
+  // applied last by id so API/enrichment values never overwrite the real data.
+  entries = applyUserDataOverrides(entries);
   // WR-006: capture fallback provenance for the report before stripping temps.
   const imageFallbackSources = entries
     .filter((e) => e.image && e._imgOrigin && e._imgOrigin !== "wiki-api")

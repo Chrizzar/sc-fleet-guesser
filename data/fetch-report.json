@@ -145,21 +145,14 @@
     }
   ],
   "missingLogoManufacturers": [],
-  "missingReleaseYear": [
-    "HM6 Auxilia",
-    "M60",
-    "MFC",
-    "MISC RAPTOR"
-  ],
-  "missingCost": 8,
+  "missingReleaseYear": [],
+  "missingCost": 6,
   "missingCostNames": [
-    "C8 Pisces",
     "Command Module",
     "F7 Hornet Mk Wikelo",
     "F7A Hornet Mk I",
     "Mauler Destroyer",
     "MISC PELICAN",
-    "MISC RAPTOR",
     "Sabre Raven"
   ],
   "special": 55,
