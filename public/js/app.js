@@ -598,7 +598,12 @@ function dismissCookieNotice() {
   try { localStorage.setItem(COOKIE_KEY, "1"); } catch { /* ignore */ }
 }
 $("btnCookieOk").addEventListener("click", dismissCookieNotice);
-$("btnCookie").addEventListener("click", showCookieNotice);
+$("btnCookieClose").addEventListener("click", dismissCookieNotice);
+// Corner button toggles the notice on demand (user request 2026-12-27)
+$("btnCookie").addEventListener("click", () => {
+  if ($("cookieNotice").classList.contains("hidden")) showCookieNotice();
+  else dismissCookieNotice();
+});
 
 // ---------- current-game settings modal (gear button, user feedback 2026-12-27) ----------
 function renderSettingsModal() {
@@ -688,6 +693,12 @@ document.addEventListener("click", (e) => {
     closeHelp();
     closeSettings();
   }
+  // Cookie notice closes on outside click as well (user request 2026-12-27)
+  if (
+    !$("cookieNotice").classList.contains("hidden") &&
+    !e.target.closest("#cookieNotice") &&
+    !e.target.closest("#btnCookie")
+  ) dismissCookieNotice();
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
   btn.addEventListener("click", async () => {

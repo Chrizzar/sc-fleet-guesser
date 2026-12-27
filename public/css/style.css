@@ -392,11 +392,17 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
 }
 .footer-right { margin-left: auto; text-align: right; }
 
-/* Storage disclosure card, bottom-left just above the footer (user request 2026-12-27) */
-.cookie-notice {
+/* Storage disclosure: corner button + card, bottom-left above the footer (user request 2026-12-27) */
+.cookie-btn {
   position: fixed;
   left: 14px;
   bottom: 48px;
+  z-index: 951;
+}
+.cookie-notice {
+  position: fixed;
+  left: 14px;
+  bottom: 96px;
   max-width: 400px;
   background: var(--panel);
   border: 1px solid var(--cell-border);
@@ -408,6 +414,7 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
 }
 .cookie-icon { font-size: 1.7rem; line-height: 1; }
+.cookie-body { position: relative; padding-right: 26px; }
 .cookie-body strong { font-size: 0.95rem; }
 .cookie-body p { margin: 6px 0 10px; color: var(--muted); font-size: 0.85rem; }
 
