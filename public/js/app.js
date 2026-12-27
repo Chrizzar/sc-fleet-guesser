@@ -690,15 +690,56 @@ $("statStatsBtn").addEventListener("click", openStatsModal);
 // results-screen Statistics button (user feedback 2026-12-27)
 $("btnStatsOpen").addEventListener("click", openStatsModal);
 $("btnStatsClose").addEventListener("click", () => $("statsModal").classList.add("hidden"));
+
+// ---------- reset all statistics with confirm dialog (user request 2026-12-27) ----------
+// Focus management (UX pass 2026-12-27): Cancel is the safe default, so it receives focus
+// when the dialog opens; Tab is trapped between the two buttons; focus returns to the
+// trigger when the dialog closes (any path).
+function openConfirmReset() {
+  $("confirmResetModal").classList.remove("hidden");
+  $("btnResetCancel").focus();
+}
+function closeConfirmReset() {
+  $("confirmResetModal").classList.add("hidden");
+  $("btnStatsReset").focus();
+}
+$("btnStatsReset").addEventListener("click", openConfirmReset);
+$("btnResetCancel").addEventListener("click", closeConfirmReset);
+$("btnResetConfirm").addEventListener("click", () => {
+  try { localStorage.removeItem(STATS_KEY); } catch { /* ignore */ }
+  closeConfirmReset();
+  renderStatsModal();
+  // Keep a visible results screen consistent after the wipe
+  if (!$("screen-results").classList.contains("hidden")) {
+    const s = loadStats();
+    $("statPlayed").textContent = String(s.played);
+    $("statAvg").textContent = String(s.played ? Math.round(s.totalGuesses / s.played) : 0);
+  }
+});
 $("statsModal").addEventListener("click", (e) => {
   if (e.target === $("statsModal")) $("statsModal").classList.add("hidden");
 });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
+    // Escape cancels the reset confirmation first, then closes the other modals
+    if (!$("confirmResetModal").classList.contains("hidden")) {
+      closeConfirmReset();
+      return;
+    }
     $("statsModal").classList.add("hidden");
     closeHelp();
     closeSettings();
   }
+});
+// Tab trap: keep focus cycling between Cancel and the confirm button while the
+// dialog is open (UX pass 2026-12-27)
+$("confirmResetModal").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const btns = [$("btnResetCancel"), $("btnResetConfirm")];
+  const idx = btns.indexOf(document.activeElement);
+  e.preventDefault();
+  const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;
+  btns[next].focus();
 });
 
 // ---------- post dropdown (Facebook / Instagram / X) ----------
@@ -728,6 +769,15 @@ document.addEventListener("click", (e) => {
     !e.target.closest("#cookieNotice") &&
     !e.target.closest("#btnCookie")
   ) dismissCookieNotice();
+  // Reset confirmation cancels on outside click as well — but never on the same click
+  // that opened it: the trigger button sits outside the dialog panel, and without this
+  // exemption the opening click bubbles here and closes the dialog instantly
+  // (UX bug found live 2026-12-27; same pattern as the cookie-notice exemption above)
+  if (
+    !$("confirmResetModal").classList.contains("hidden") &&
+    !e.target.closest("#confirmResetModal .modal-panel") &&
+    !e.target.closest("#btnStatsReset")
+  ) closeConfirmReset();
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
   btn.addEventListener("click", async () => {

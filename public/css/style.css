@@ -607,6 +607,18 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   font-size: 1.1rem;
   padding: 4px 10px;
 }
+/* Destructive action button (reset statistics; user request 2026-12-27) */
+button.danger { background: var(--red); color: #fff; }
+button.danger:hover:not(:disabled) { filter: brightness(1.15); }
+.btn-row.end { justify-content: flex-end; }
+.stats-actions { margin-top: 14px; }
+/* Confirmation stacks above the statistics modal it is opened from (same .modal z-index
+   otherwise relies on DOM order; explicit is safer — UX pass 2026-12-27). The shadow
+   elevates the dialog so the two stacked panels never read as one. */
+#confirmResetModal { z-index: 950; }
+#confirmResetModal .modal-panel { box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55); }
+#confirmResetTitle .warn-icon { margin-right: 6px; }
+
 /* Statistics modal: ✕ sits on the same row as the heading text (user feedback 2026-12-27) */
 .modal-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .modal-head h3 { margin: 0; }

@@ -200,6 +200,23 @@
         <tbody id="statsBody"></tbody>
       </table>
       <p id="statsConfetti" class="stats-easter"></p>
+      <div class="btn-row end stats-actions">
+        <button id="btnStatsReset" class="danger" data-i18n="statsReset">Reset statistics</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Reset confirmation (irreversible; user request 2026-12-27). aria-describedby links the
+       warning body to the dialog; ⚠ is decorative (aria-hidden) so the accessible name stays
+       "Reset statistics?" (UX pass 2026-12-27) -->
+  <div id="confirmResetModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="confirmResetTitle" aria-describedby="confirmResetBody">
+    <div class="modal-panel">
+      <h3 id="confirmResetTitle"><span class="warn-icon" aria-hidden="true">⚠️</span> <span data-i18n="confirmResetTitle">Reset statistics?</span></h3>
+      <p class="subtitle" id="confirmResetBody" data-i18n="confirmResetBody">This permanently deletes all your played games, scores, run history and the confetti counter. This cannot be undone.</p>
+      <div class="btn-row end">
+        <button id="btnResetCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
+        <button id="btnResetConfirm" class="danger" data-i18n="resetConfirm">Reset, yes</button>
+      </div>
     </div>
   </div>
 

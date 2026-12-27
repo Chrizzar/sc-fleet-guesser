@@ -36,3 +36,4 @@ Date,ID,Headline,Time Estimate (min),Actual Time (min),Ratio,Lesson
 2026-12-27,PROJ-031,Cookie control relocation + close controls,45,30 (est),67%,Corner button reuses roundbtn styling; outside-click mirrors existing modal handler pattern
 2026-12-27,PROJ-032,UX specialist critique + cookie-card fixes,90,70 (est),78%,Sub-agent found 2 extra flaws (hover feedback, dead CSS) beyond user complaints; contrast warnings dismissed with measured 9.6:1
 2026-12-27,PROJ-033,Suggestion cap removal + UX dropdown hardening,90,80 (est),89%,UX specialist caught width jitter/stuck-open/ARIA issues beyond the user report; perf 0.3-0.9ms per keystroke on 187-item list
+2026-12-27,PROJ-034,Reset statistics feature + UX hardening,120,110 (est),92%,UX specialist caught a critical instant-close bug in my first implementation; focus trap + aria additions included
