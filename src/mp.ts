@@ -48,6 +48,8 @@ type Player = {
   pick?: string; // ship id chosen in style 2
   hintIdx: number; // hints revealed this round (server-side, capped at 3)
   hintList?: { key: string; arg: string }[]; // style 2: per-player hints, computed ONCE per round
+  gaveUp: boolean; // gave up the CURRENT round (penalty applied; round proceeds)
+  extraHintUsed: boolean; // the give-up popup's "try again + 1 hint" was used this round
 };
 
 type Room = {
@@ -66,6 +68,7 @@ const rooms = new Map<string, Room>();
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1 (MP-PROTOCOL)
 const MAX_PLAYERS = 8;
 const MAX_HINTS = 3; // same cap as single-player (logic.js computeHints)
+const HINT_LIST_MAX = MAX_HINTS + 1; // one extra beyond the cap: the give-up popup's reward
 
 const active = (r: Room) => r.players.filter((p) => !p.left && p.connected);
 const nicknameOk = (s: unknown): s is string =>
@@ -129,6 +132,7 @@ function roomState(r: Room) {
       guesses: p.guesses,
       timeMs: p.timeMs,
       solved: p.solved,
+      gaveUp: p.gaveUp,
     })),
   };
 }
@@ -189,9 +193,10 @@ function derange(players: Player[], assignments: Record<string, string>): Record
 }
 
 // A round ends when every active player has SOLVED it (unlimited guesses each —
-// user request 2026-12-28). Previously "guessed once"; now "solved".
+// user request 2026-12-28). Previously "guessed once"; now "solved". Players who
+// GAVE UP are out of the round too (they stay in the game for the next round).
 function pendingSolvers(r: Room): Player[] {
-  return active(r).filter((p) => !p.solved);
+  return active(r).filter((p) => !p.solved && !p.gaveUp);
 }
 
 function targetFor(r: Room, p: Player): unknown {
@@ -221,6 +226,7 @@ function endRound(r: Room): void {
       guesses: p.solved ? p.roundGuesses : null,
       timeMs: p.solved ? Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) : null,
       won: p.id === winnerId,
+      gaveUp: p.gaveUp,
     }))
     // Fewest guesses for the CURRENT round on top (user request 2026-12-28), same rule
     // as the scoreboard; unsolved rows sink to the bottom.
@@ -258,6 +264,8 @@ async function beginRound(r: Room): Promise<void> {
     p.pick = undefined;
     p.hintIdx = 0;
     p.guessedIds = new Set();
+    p.gaveUp = false;
+    p.extraHintUsed = false;
   }
   r.assignments = undefined;
   r.hintList = undefined;
@@ -269,8 +277,10 @@ async function beginRound(r: Room): Promise<void> {
     r.target = (forced && r.pool.find((e: any) => e.id === forced)) || logic.pickTarget(r.pool, null);
     // Hints are computed ONCE per round from the shared target (user request
     // 2026-12-28): every player then receives the IDENTICAL sequence, and no hint
-    // can repeat (the old per-request re-shuffle could hand out duplicates).
-    r.hintList = r.settings.hints ? logic.computeHints(r.target) : [];
+    // can repeat (the old per-request re-shuffle could hand out duplicates). The
+    // list holds one extra descriptor beyond the cap for the give-up popup's
+    // "try again + 1 hint" reward (user request 2026-12-28).
+    r.hintList = logic.computeHints(r.target, Math.random, HINT_LIST_MAX);
     r.phase = "guessing";
     broadcast(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
     broadcastRoom(r); // keep clients' phase/roster state fresh (e.g. after a restart)
@@ -296,7 +306,8 @@ async function maybeAssignStyle2(r: Room): Promise<void> {
   r.assignments = derange(active(r), picks);
   // Style 2: every player has their OWN target, so hints are computed once per round
   // per player (same guarantee: identical to themselves across requests, no repeats).
-  for (const p of active(r)) p.hintList = r.settings.hints ? logic.computeHints(targetFor(r, p)) : [];
+  // One extra descriptor beyond the cap backs the give-up popup's +1 hint reward.
+  for (const p of active(r)) p.hintList = logic.computeHints(targetFor(r, p), Math.random, HINT_LIST_MAX);
   r.phase = "guessing";
   broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
 }
@@ -386,6 +397,36 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           return send(ws, { t: "hint", done: true, revealed: null });
         const h = all[me.hintIdx++];
         return send(ws, { t: "hint", done: false, revealed: h });
+      }
+      case "giveUpChoice": {
+        // Button 1 of the give-up popup (user request 2026-12-28): "give it another
+        // try with 1 extra hint" — reveals the next unrevealed hint from the once-
+        // per-round list (the list holds one extra descriptor beyond the normal cap).
+        // Once per round per player; works even when the session hints option is off.
+        if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
+        if (me.solved || me.gaveUp) return error(ws, "roundOver", "Round already over for you");
+        if (me.extraHintUsed) return send(ws, { t: "hint", done: true, revealed: null });
+        me.extraHintUsed = true;
+        const all = r.settings.style === 2 ? (me.hintList ?? []) : (r.hintList ?? []);
+        if (me.hintIdx >= all.length) return send(ws, { t: "hint", done: true, revealed: null });
+        const h = all[me.hintIdx++];
+        return send(ws, { t: "hint", done: false, revealed: h });
+      }
+      case "giveUp": {
+        // Button 2 of the give-up popup (user request 2026-12-28): forfeit THIS round
+        // only — no round win — with a penalty on the session totals: +10 guesses and
+        // +5 minutes (scoreboard order + tie-break). The player stays in the game for
+        // the next round. The round proceeds without them (pendingSolvers excludes
+        // gave-up players), so the others can still finish.
+        if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
+        if (me.solved || me.gaveUp) return error(ws, "roundOver", "Round already over for you");
+        me.gaveUp = true;
+        me.guesses += 10; // penalty on the session total (scoreboard order)
+        me.timeMs += 5 * 60 * 1000; // +5 minutes on the session total (tie-break)
+        broadcast(r, { t: "progress", finished: active(r).length - pendingSolvers(r).length, total: active(r).length });
+        broadcastRoom(r);
+        maybeEndRound(r);
+        return;
       }
       case "kick": {
         if (!me.host) return error(ws, "notHost", "Host only");
@@ -478,6 +519,8 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         roundGuesses: 0,
         hintIdx: 0,
         guessedIds: new Set(),
+        gaveUp: false,
+        extraHintUsed: false,
       };
       room.players.push(player);
       rooms.set(code, room);
@@ -509,6 +552,8 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         roundGuesses: 0,
         hintIdx: 0,
         guessedIds: new Set(),
+        gaveUp: false,
+        extraHintUsed: false,
       };
       room.players.push(player);
       conn.player = player;

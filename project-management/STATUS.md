@@ -1,10 +1,10 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-28 (per-player round-over window batch, user request — PROJ-058).
-Verified: tests 38/38; browser QA of both views via dev-duo.html (personal mode opens on
-own solve with solvers-so-far only, upgrades to full reveal; Finished status on the title
-line; role-correct waiting messages; Place column + medals in the final window; windows
-non-dismissible). Push held until the user checks locally.
+Last updated: 2026-12-28 (labels + Unreleased arrows + Give Up + round counter, user
+request — PROJ-059). Verified: tests 39/39; browser QA (unreleased-year arrows red+up /
+green on solve; give-up penalty on scoreboard 11 guesses / 5:00; round counter
+"Round 1/2"; try+hint path; EN+DA mission labels). Push held until the user checks
+locally.
 
 ## Done
 - **Single-player** (PROJ-001…049): full game, content filters, hints, stats, share card,
@@ -65,6 +65,14 @@ non-dismissible). Push held until the user checks locally.
   line; waiting messages per role/state; Place column on every scoreboard with 🏆
   🥈  medals in the final window's top three; round-over and final windows are
   non-dismissible (Next round / Leave / Restart only).
+- **PROJ-059** Labels + Give Up + Unreleased arrows (user request 2026-12-28):
+  "Players Finished" label; mission cards rewritten EN+DA ("Choose Mission",
+  "Single-Player (Solo)", "Multi-Crew (2–8 players)" + new taglines); year cells
+  against Unreleased targets show red with an up-arrow (real year) / down-arrow
+  (Unreleased guess) until green; **Give Up** button per round for every player with
+  a confirm popup (retry with one extra vague hint — once per round — or give up:
+  no round win, +10 guesses and +5 minutes on the session totals, player stays for
+  the next round); "Round r/R" counter bottom-right of the round-over window.
 
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass

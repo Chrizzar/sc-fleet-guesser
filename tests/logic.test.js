@@ -102,10 +102,18 @@ test("compareGuess: orange bands", () => {
 test("compareGuess: Unreleased year handling", () => {
   const unreleased = mk({ name: "U", unreleased: true, releaseYear: null });
   const released = mk({ name: "R", releaseYear: 2020 });
+  // Guessing Unreleased against a released target: red, arrow DOWN (target is
+  // "earlier" than Unreleased) — user request 2026-12-28.
   const fb1 = compareGuess(unreleased, released);
   assert.equal(fb1.year.state, "red");
-  assert.equal(fb1.year.dir, null); // not comparable
+  assert.equal(fb1.year.dir, "down");
   assert.equal(fb1.year.value, "Unreleased");
+  // Guessing a real year against an Unreleased target: red, arrow UP until the
+  // correct Unreleased (green) is found.
+  const fb1b = compareGuess(released, unreleased);
+  assert.equal(fb1b.year.state, "red");
+  assert.equal(fb1b.year.dir, "up");
+  assert.equal(fb1b.year.value, 2020);
   const fb2 = compareGuess(mk({ id: "U", name: "U", unreleased: true, releaseYear: null }), unreleased);
   assert.equal(fb2.year.state, "green");
   assert.ok(fb2.won);

@@ -39,7 +39,10 @@
     <button id="btnNextRound">7 · Next round</button>
     <button id="btnRestart">8 · Restart (final)</button>
     <button id="btnHostLeave">9 · Host leaves</button>
+    <button id="btnGuestGiveUp">10 · Give up (guest)</button>
+    <button id="btnGuestGiveUpTry">11 · Try+hint (guest)</button>
     <label>Rounds <input id="inpRounds" value="2" style="width:50px" /></label>
+    <label><input type="checkbox" id="inpUnreleased" /> Unreleased</label>
     <button id="btnReport">Report state</button>
     <button id="btnInspect">3 · Inspect layout</button>
     <button id="btnSpRef">4 · SP reference</button>
@@ -117,7 +120,18 @@
           lines.push(`${label} suggestions: ${[...sug.children].slice(0, 3).map((c) => c.textContent).join(" | ")}`);
         // Host-control visibility (promotion evidence)
         const vis = (id) => { const el = d.getElementById(id); return el && !el.classList.contains("hidden"); };
-        lines.push(`${label} controls: players=${vis("btnMpPlayers")} stop=${vis("btnMpStop")} leave=${vis("btnMpGameLeave")} next=${vis("btnMpNext")} restart=${vis("btnMpRestart")}`);
+        lines.push(`${label} controls: players=${vis("btnMpPlayers")} stop=${vis("btnMpStop")} leave=${vis("btnMpGameLeave")} next=${vis("btnMpNext")} restart=${vis("btnMpRestart")} giveUp=${vis("btnMpGiveUp")}`);
+        // Head right stack (label evidence, e.g. "Players Finished: 0/2")
+        lines.push(`${label} headRight="${(d.querySelector(".mp-head-right")?.textContent ?? "").replace(/\s+/g, " ").trim()}"`);
+        // Last board row's year cell: value + state class + arrow direction (Unreleased QA)
+        const yrow = d.getElementById("mpBoardBody")?.lastElementChild;
+        const yearTd = yrow?.lastElementChild;
+        const yarrow = yearTd?.querySelector(".arrow");
+        lines.push(`${label} yearCell: "${(yearTd?.textContent ?? "").trim()}" class="${yearTd?.className ?? "?"}" arrow="${yarrow?.className ?? "none"}"`);
+        const gu = d.getElementById("mpGiveUpModal");
+        if (gu && !gu.classList.contains("hidden")) lines.push(`${label} GIVE-UP modal OPEN: ` + gu.textContent.replace(/\s+/g, " ").slice(0, 200));
+        const rc = d.getElementById("mpRoundCount");
+        if (rc && !rc.classList.contains("hidden")) lines.push(`${label} roundCount: "${rc.textContent}"`);
         // Where keyboard focus sits (UX review 2026-12-28): auto-opened non-dismissible
         // windows must NOT pre-focus the destructive Leave button — the dialog panel
         // (tabindex=-1) gets focus for players, the primary action for the host.
@@ -204,6 +218,9 @@
         // Rounds from the harness input (default 2) so multi-round QA is quick.
         const roundsEl = h.contentDocument.getElementById("mpRounds");
         if (roundsEl) roundsEl.value = $("inpRounds").value || "2";
+        // Unreleased ships opt-in (needed for the unreleased-year arrow QA)
+        const unreleasedEl = h.contentDocument.getElementById("mpUnreleased");
+        if (unreleasedEl) unreleasedEl.checked = $("inpUnreleased").checked;
         h.contentDocument.getElementById("btnMpCreate").click();
         const code = await waitIn(h, (d) => {
           const el = d.getElementById("mpRoomCode");
@@ -297,6 +314,27 @@
       await reloadFrame($("hostFrame"));
       await sleep(900);
       log("Host frame reloaded (socket dropped). Guest should now hold the host controls.");
+      report();
+    }));
+
+    // Give-Up QA drivers (user request 2026-12-28): 10 = confirm the give-up in the
+    // guest frame; 11 = take the "try again + 1 hint" path in the guest frame.
+    $("btnGuestGiveUp").addEventListener("click", () => act(async () => {
+      const g = $("guestFrame").contentDocument;
+      g.getElementById("btnMpGiveUp").click();
+      await sleep(250);
+      g.getElementById("btnGiveUpConfirm").click();
+      await sleep(900);
+      log("Guest gave up the round (penalty applied).");
+      report();
+    }));
+    $("btnGuestGiveUpTry").addEventListener("click", () => act(async () => {
+      const g = $("guestFrame").contentDocument;
+      g.getElementById("btnMpGiveUp").click();
+      await sleep(250);
+      g.getElementById("btnGiveUpTry").click();
+      await sleep(600);
+      log("Guest took the extra-hint path.");
       report();
     }));
 

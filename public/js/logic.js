@@ -135,7 +135,11 @@ export function compareGuess(guess, target) {
   } else if (gYear === tYear) {
     result.year = { state: "green", dir: null, value: gYear };
   } else if (gYear === "Unreleased" || tYear === "Unreleased") {
-    result.year = { state: "red", dir: null, value: gYear }; // not comparable
+    // Unreleased counts as "later than any release year": guessing a real year
+    // against an Unreleased target points UP, guessing Unreleased against a real
+    // year points DOWN — red until the correct Unreleased (green) is found
+    // (user request 2026-12-28).
+    result.year = { state: "red", dir: gYear === "Unreleased" ? "down" : "up", value: gYear };
   } else {
     const fb = numericFeedback(gYear, tYear, BANDS.year);
     result.year = { ...fb, value: gYear };
@@ -191,8 +195,10 @@ function roleCategory(roles) {
   return null;
 }
 
-/** Returns up to 3 localized-ready hint descriptors {key, arg} for the target. */
-export function computeHints(target, rng = Math.random) {
+/** Returns up to `max` localized-ready hint descriptors {key, arg} for the target.
+ *  `max` defaults to 3 (the single-player cap); multiplayer computes 4 so the
+ *  give-up popup can grant one extra hint beyond the normal cap. */
+export function computeHints(target, rng = Math.random, max = 3) {
   const hints = [{ key: "hintType", arg: target.type }];
   const first = String(target.manufacturer ?? "").trim().charAt(0).toUpperCase();
   if (first) hints.push({ key: "hintMfrFirst", arg: first });
@@ -216,7 +222,7 @@ export function computeHints(target, rng = Math.random) {
     const j = Math.floor(rng() * (i + 1));
     [hints[i], hints[j]] = [hints[j], hints[i]];
   }
-  return hints.slice(0, 3);
+  return hints.slice(0, max);
 }
 
 /** Deterministic colour for a role chip (hash → hue). */

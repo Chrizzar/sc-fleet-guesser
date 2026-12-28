@@ -758,6 +758,12 @@ document.addEventListener("keydown", (e) => {
       closeMpStats();
       return;
     }
+    // Give-Up popup (user request 2026-12-28): Escape cancels = keep playing,
+    // nothing granted (same rule as its backdrop click).
+    if (!$("mpGiveUpModal").classList.contains("hidden")) {
+      closeMpGiveUp();
+      return;
+    }
     if (!$("mpNickModal").classList.contains("hidden")) {
       closeMpNickModal();
       return;
@@ -882,6 +888,7 @@ const mp = {
   roundEndFor: 0, // round number of the received roundEnd payload (0 = none)
   roundEndData: null, // latest roundEnd payload
   windowToken: 0, // invalidates a pending round-window open on round start / session end
+  gaveUp: false, // this client gave up the current round (penalty; round proceeds)
 };
 
 function mpSend(obj) {
@@ -912,6 +919,7 @@ function mpReset() {
   mp.solvers = null;
   mp.roundEndFor = 0;
   mp.roundEndData = null;
+  mp.gaveUp = false;
   $("mpHintText").textContent = "";
   $("btnMpHint")?.classList.remove("lit");
   hideMpHintPop();
@@ -920,8 +928,12 @@ function mpReset() {
   mp.ws = null;
   $("mpRoundModal").classList.add("hidden");
   $("mpFinalModal").classList.add("hidden");
+  $("mpGiveUpModal").classList.add("hidden");
+  $("mpGaveUpLegend")?.classList.add("hidden");
   $("mpPlayersModal").classList.add("hidden");
   $("btnMpGameLeave").classList.add("hidden");
+  $("btnMpGiveUp").classList.add("hidden");
+  $("mpRoundCount").classList.add("hidden");
   // Previous-room state must not leak into the next room (live QA 2026-12-27: the old
   // board rows, round label and finished-counter stayed visible while joining a new room)
   $("mpBoardBody").innerHTML = "";
@@ -1040,11 +1052,16 @@ function mpHandle(m) {
       mp.solvers = null;
       mp.roundEndFor = 0;
       mp.roundEndData = null;
+      mp.gaveUp = false;
       mpApplyOptions(m.options);
       // A new round always supersedes the round-end modal (host-driven or bot-driven)
       // and the final window (host restart, user request 2026-12-28).
       $("mpRoundModal").classList.add("hidden");
       $("mpFinalModal").classList.add("hidden");
+      $("mpRoundCount").classList.add("hidden");
+      // Give Up is available to EVERY player while a round runs (user request
+      // 2026-12-28); it hides again on solve / give-up / round end.
+      $("btnMpGiveUp").classList.remove("hidden");
       $("mpBoardBody").innerHTML = "";
       $("mpRoundLabel").textContent = `${mp.round}/${mp.room?.rounds ?? mp.round}`;
       $("mpGuessSearch").value = "";
@@ -1085,6 +1102,7 @@ function mpHandle(m) {
         mp.solved = true;
         $("mpGuessSearch").disabled = true;
         $("btnMpGuess").disabled = true;
+        $("btnMpGiveUp").classList.add("hidden"); // no giving up after solving
         $("mpPhaseMsg").textContent = t("mpWaitingRound");
         // The round-over window opens for THIS player right after their solve (once
         // the tile animation finishes) — user request 2026-12-28. It shows the
@@ -1518,6 +1536,9 @@ function mpShowPersonalRound() {
   // helper skips hidden spans — live QA caught it staying invisible, 2026-12-28).
   $("mpRoundFinished").classList.remove("hidden");
   mpUpdateRoundFinished(mp.solvers?.finished ?? 0, mp.solvers?.total ?? 0);
+  // Round counter, bottom-right corner (user request 2026-12-28)
+  $("mpRoundCount").textContent = t("mpRoundOf")(mp.round, mp.room?.rounds ?? "?");
+  $("mpRoundCount").classList.remove("hidden");
   const endHead = $("mpEndHead");
   const endBody = $("mpEndBody");
   endHead.innerHTML = "";
@@ -1528,6 +1549,7 @@ function mpShowPersonalRound() {
   // in personal mode the viewer HAS solved, but the list stays focused anyway.
   $("mpScoreSection").classList.add("hidden");
   $("mpLeftLegend").classList.add("hidden");
+  $("mpGaveUpLegend").classList.add("hidden");
   for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", "mpColsTime", ""]) {
     const th = document.createElement("th");
     th.textContent = label ? t(label) : "";
@@ -1576,6 +1598,13 @@ function mpShowEnd(m, session) {
     fin.textContent = `${t("mpProgress")}: ${m.finished ?? "?"}/${m.total ?? "?"}`;
     fin.classList.remove("hidden");
   }
+  // Round counter, bottom-right corner (user request 2026-12-28); hidden at session end
+  const roundCount = $("mpRoundCount");
+  if (session) roundCount.classList.add("hidden");
+  else {
+    roundCount.textContent = t("mpRoundOf")(m.round, mp.room?.rounds ?? "?");
+    roundCount.classList.remove("hidden");
+  }
   const endHead = $("mpEndHead");
   const endBody = $("mpEndBody");
   endHead.innerHTML = "";
@@ -1593,7 +1622,10 @@ function mpShowEnd(m, session) {
     for (const row of m.rows ?? []) {
       const entry = mp.pool.find((p) => p.id === row.shipId);
       const tr = document.createElement("tr");
-      for (const c of [nameOf(row.playerId), entry ? displayName(entry) : row.shipId ?? "—", row.guesses ?? "—", row.timeMs != null ? mpFmtTime(row.timeMs) : "—", row.won ? "★" : ""]) {
+      // ‡ on the name (UX pass 2026-12-28): explains the give-up penalty numbers
+      // on the scoreboard below (the row carries no guesses/time of its own)
+      const name = nameOf(row.playerId) + (row.gaveUp ? " ‡" : "");
+      for (const c of [name, entry ? displayName(entry) : row.shipId ?? "—", row.guesses ?? "—", row.timeMs != null ? mpFmtTime(row.timeMs) : "—", row.won ? "★" : ""]) {
         const td = document.createElement("td");
         td.textContent = String(c);
         tr.appendChild(td);
@@ -1601,6 +1633,8 @@ function mpShowEnd(m, session) {
       endBody.appendChild(tr);
     }
   }
+  // ‡ legend only when the round table actually contains gave-up players
+  $("mpGaveUpLegend").classList.toggle("hidden", session || !(m.rows ?? []).some((r) => r.gaveUp));
   // Scoreboard arrives pre-sorted by the server: fewest total guesses first, then
   // fastest total time (DEC-032) — rendered in that order, with the Place column.
   mpRenderScoreboard($("mpScoreHead"), $("mpScoreBody"), m.scoreboard, false);
@@ -1943,6 +1977,45 @@ $("mpFinalModal").addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
   const btns = [$("btnMpRestart"), $("btnMpFinalLeave")].filter((b) => !b.classList.contains("hidden"));
   if (!btns.length) return;
+  const idx = btns.indexOf(document.activeElement);
+  e.preventDefault();
+  const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;
+  btns[next].focus();
+});
+
+// ---------- Give-Up popup wiring (user request 2026-12-28) ----------
+// Button 1: keep playing with one extra (vague) hint. Button 2: give up THIS round
+// (+10 guesses / +5 min penalty; still in the game next round). Escape/backdrop
+// cancel = keep playing with nothing granted. Focus lands on button 1 (the
+// recommended path); Tab cycles the two buttons.
+function openMpGiveUp() {
+  $("mpGiveUpModal").classList.remove("hidden");
+  $("btnGiveUpTry").focus();
+}
+function closeMpGiveUp() {
+  $("mpGiveUpModal").classList.add("hidden");
+  $("btnMpGiveUp").focus();
+}
+$("btnMpGiveUp").addEventListener("click", openMpGiveUp);
+$("btnGiveUpTry").addEventListener("click", () => {
+  closeMpGiveUp();
+  mpSend({ t: "giveUpChoice" }); // the server answers with the next hint (or done)
+});
+$("btnGiveUpConfirm").addEventListener("click", () => {
+  closeMpGiveUp();
+  mp.gaveUp = true;
+  $("btnMpGiveUp").classList.add("hidden");
+  $("mpGuessSearch").disabled = true;
+  $("btnMpGuess").disabled = true;
+  $("mpPhaseMsg").textContent = t("mpGaveUpMsg");
+  mpSend({ t: "giveUp" });
+});
+$("mpGiveUpModal").addEventListener("click", (e) => {
+  if (e.target === $("mpGiveUpModal")) closeMpGiveUp();
+});
+$("mpGiveUpModal").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const btns = [$("btnGiveUpTry"), $("btnGiveUpConfirm")];
   const idx = btns.indexOf(document.activeElement);
   e.preventDefault();
   const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;

@@ -27,16 +27,16 @@
   <main id="app">
     <!-- SCREEN: mode select -->
     <section id="screen-mode" class="screen">
-      <p class="subtitle" data-i18n="subtitle">Guess the ship in as few guesses as possible</p>
-      <h2 data-i18n="modeSelect">Choose game mode</h2>
+      <p class="subtitle" data-i18n="subtitle">SC Fleet Guesser - Guess your way to the right ship in as few attempts as possible — ready for takeoff?</p>
+      <h2 data-i18n="modeSelect">Choose Mission</h2>
       <div class="mode-cards">
         <button id="btnSinglePlayer" class="mode-card">
-          <span class="mode-title" data-i18n="singlePlayer">Single-Player</span>
-          <span class="mode-desc" data-i18n="singlePlayerDesc">Play instantly — no room code needed</span>
+          <span class="mode-title" data-i18n="singlePlayer">Single-Player (Solo)</span>
+          <span class="mode-desc" data-i18n="singlePlayerDesc">Fly solo — jump straight in, no room code required</span>
         </button>
         <button id="btnMultiPlayer" class="mode-card">
-          <span class="mode-title" data-i18n="multiPlayer">Multi-Player</span>
-          <span class="mode-desc" data-i18n="multiPlayerDesc">2–8 players join via room code</span>
+          <span class="mode-title" data-i18n="multiPlayer">Multi-Crew (2–8 players)</span>
+          <span class="mode-desc" data-i18n="multiPlayerDesc">Multi-crew — jump in with a room code</span>
         </button>
       </div>
     </section>
@@ -187,10 +187,14 @@
           <!-- Non-hosts get a way out mid-round (the server accepts leave in any phase;
                without this, a guest could only close the tab — UX pass 2026-12-27) -->
           <button id="btnMpGameLeave" class="ghost-btn hidden" data-i18n="mpLeave">Leave</button>
+          <!-- Give Up (user request 2026-12-28): per-round escape hatch for stuck
+               players; opens the confirm popup (try again + 1 hint / give up).
+               Shown to EVERY player while the round is running. -->
+          <button id="btnMpGiveUp" class="ghost-btn hidden" data-i18n="mpGiveUp">Give Up</button>
         </div>
         <div class="mp-head-side mp-head-right">
           <div><span data-i18n="guesses">Guesses</span>: <strong id="mpGuessCount">0</strong></div>
-          <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
+          <div><span data-i18n="mpProgress">Players Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
         </div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
@@ -419,6 +423,9 @@
       </div>
       <!-- † legend: the scoreboard marks leavers with † (WR-045 req 10); explained here -->
       <p id="mpLeftLegend" class="mp-left-legend hidden" data-i18n="mpLeftMark">† = left the session</p>
+      <!-- ‡ legend (UX pass 2026-12-28): the round-over table flags players who gave up
+           THIS round with ‡ so the penalty numbers on the scoreboard have an explanation -->
+      <p id="mpGaveUpLegend" class="mp-left-legend hidden" data-i18n="mpGaveUpMark">‡ = gave up this round</p>
       <!-- Waiting status for players (user request 2026-12-28): left corner, white, same
            text size as the Leave button — replaces the bare button row for non-hosts -->
       <div class="mp-round-foot">
@@ -427,6 +434,22 @@
           <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
           <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
         </span>
+      </div>
+      <!-- Round counter, bottom-right corner (user request 2026-12-28): "Round 1/3" -->
+      <p id="mpRoundCount" class="mp-round-count hidden"></p>
+    </div>
+  </div>
+
+  <!-- Give-Up confirm popup (user request 2026-12-28): two buttons — retry with one
+       extra (vague) hint, or give up the round with the +10 guesses / +5 min penalty.
+       Escape/backdrop cancel = keep playing. -->
+  <div id="mpGiveUpModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="mpGiveUpTitle" aria-describedby="mpGiveUpBody">
+    <div class="modal-panel mp-giveup-panel" tabindex="-1">
+      <h3 id="mpGiveUpTitle" data-i18n="mpGiveUpTitle">Give up this round?</h3>
+      <p class="subtitle" id="mpGiveUpBody" data-i18n="mpGiveUpBody">You forfeit this round — no points — and take a penalty: +10 guesses to your total and +5 minutes. You still play the next round.</p>
+      <div class="btn-row end">
+        <button id="btnGiveUpTry" data-i18n="mpGiveUpTry">Give it another try (+1 hint)</button>
+        <button id="btnGiveUpConfirm" class="secondary" data-i18n="mpGiveUpConfirm">Give Up</button>
       </div>
     </div>
   </div>

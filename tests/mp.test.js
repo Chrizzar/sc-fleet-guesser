@@ -522,3 +522,54 @@ test("multiplayer: final-round flag, restart resets scores, host promotion, host
   assert.ok(guest2.readyState === 3, "players are disconnected when the host leaves at game end");
   guest.close();
 });
+
+test("multiplayer: give-up applies penalties, skips the round win, extra hint once", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "GUHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: true, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "GUGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  const guestId = gm.find((m) => m.t === "joined").playerId;
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+
+  // Guest burns the normal 3 hints, then takes the give-up popup's extra-hint
+  // path: the list holds one descriptor beyond the cap, so a 4th arrives — and
+  // only once per round.
+  for (let i = 0; i < 3; i++) {
+    guest.send(JSON.stringify({ t: "hint" }));
+    await waitFor(gm, (m) => m.t === "hint" && !m.done);
+  }
+  guest.send(JSON.stringify({ t: "giveUpChoice" }));
+  const extra = await waitFor(gm, (m) => m.t === "hint" && !m.done);
+  assert.ok(extra.revealed && extra.revealed.key, "extra hint beyond the normal cap");
+  guest.send(JSON.stringify({ t: "giveUpChoice" }));
+  const again = await waitFor(gm, (m) => m.t === "hint" && m.done);
+  assert.ok(again, "the extra hint is once per round");
+
+  // Guest gives up: the round stays open for the host, who then solves it.
+  guest.send(JSON.stringify({ t: "giveUp" }));
+  await new Promise((r) => setTimeout(r, 250));
+  assert.ok(!hm.some((m) => m.t === "roundEnd"), "a give-up alone does not end the round");
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  const guestRow = end.rows.find((r) => r.playerId === guestId);
+  const hostRow = end.rows.find((r) => r.playerId === hj.playerId);
+  assert.equal(guestRow.gaveUp, true, "row flags the give-up");
+  assert.equal(guestRow.guesses, null, "gave-up row carries no guesses");
+  assert.equal(guestRow.won, false);
+  assert.equal(hostRow.won, true, "the solver takes the round win");
+  const gs = end.scoreboard.find((p) => p.playerId === guestId);
+  assert.ok(gs.guesses >= 10, "give-up penalty added guesses to the session total");
+  assert.ok(gs.timeMs >= 300000, "give-up penalty added 5 minutes to the session total");
+  host.close();
+  guest.close();
+});
