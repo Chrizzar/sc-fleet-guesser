@@ -41,6 +41,9 @@
     <button id="btnHostLeave">9 · Host leaves</button>
     <button id="btnGuestGiveUp">10 · Give up (guest)</button>
     <button id="btnGuestGiveUpTry">11 · Try+hint (guest)</button>
+    <button id="btnGuestGiveUpOpen">12 · Open give-up (guest)</button>
+    <button id="btnLangDa">13 · Lang: DA both</button>
+    <button id="btnLangEn">14 · Lang: EN both</button>
     <label>Rounds <input id="inpRounds" value="2" style="width:50px" /></label>
     <label><input type="checkbox" id="inpUnreleased" /> Unreleased</label>
     <button id="btnReport">Report state</button>
@@ -129,9 +132,29 @@
         const yarrow = yearTd?.querySelector(".arrow");
         lines.push(`${label} yearCell: "${(yearTd?.textContent ?? "").trim()}" class="${yearTd?.className ?? "?"}" arrow="${yarrow?.className ?? "none"}"`);
         const gu = d.getElementById("mpGiveUpModal");
-        if (gu && !gu.classList.contains("hidden")) lines.push(`${label} GIVE-UP modal OPEN: ` + gu.textContent.replace(/\s+/g, " ").slice(0, 200));
+        if (gu && !gu.classList.contains("hidden")) {
+          // +1-hint button state (UX review 2026-12-28): disabled/grayed once used
+          const tryBtn = d.getElementById("btnGiveUpTry");
+          const op = tryBtn ? getComputedStyle(tryBtn).opacity : "?";
+          lines.push(`${label} GIVE-UP modal OPEN: ` + gu.textContent.replace(/\s+/g, " ").slice(0, 200) +
+            ` | tryBtn disabled=${tryBtn?.disabled ?? "?"} opacity=${op} focus=${d.activeElement?.id ?? "?"}`);
+        }
         const rc = d.getElementById("mpRoundCount");
         if (rc && !rc.classList.contains("hidden")) lines.push(`${label} roundCount: "${rc.textContent}"`);
+        // Toast (UX review 2026-12-28): text + stacking when the leave notice is up
+        const toast = d.getElementById("mpToast");
+        if (toast && !toast.classList.contains("hidden"))
+          lines.push(`${label} TOAST: "${toast.textContent}" z=${getComputedStyle(toast).zIndex}`);
+        // Round-over footer geometry (UX review 2026-12-28): round counter LEFT on the
+        // same row as the buttons; wrap detection via y-offset difference.
+        const rm = d.getElementById("mpRoundModal");
+        if (rm && !rm.classList.contains("hidden")) {
+          const foot = rm.querySelector(".mp-round-foot");
+          const r2 = (el) => { if (!el || el.classList.contains("hidden")) return "hidden"; const b = el.getBoundingClientRect(); return `(${b.x.toFixed(0)},${b.y.toFixed(0)} ${b.width.toFixed(0)}x${b.height.toFixed(0)})`; };
+          const cnt = rm.querySelector("#mpRoundCount"), wait = rm.querySelector("#mpWaitHost"), btns = rm.querySelector(".mp-round-btns");
+          const wrap = foot ? foot.getBoundingClientRect().height > (btns?.getBoundingClientRect().height ?? 0) + 2 : false;
+          lines.push(`${label} foot: count=${r2(cnt)} wait="${(wait?.textContent ?? "").slice(0, 60)}" ${r2(wait)} btns=${r2(btns)} wrapped=${wrap}`);
+        }
         // Where keyboard focus sits (UX review 2026-12-28): auto-opened non-dismissible
         // windows must NOT pre-focus the destructive Leave button — the dialog panel
         // (tabindex=-1) gets focus for players, the primary action for the host.
@@ -337,6 +360,30 @@
       log("Guest took the extra-hint path.");
       report();
     }));
+    // UX review 2026-12-28: open the give-up popup WITHOUT confirming — shows the
+    // grayed "+1 hint" state (disabled once used this round) and where focus lands.
+    $("btnGuestGiveUpOpen").addEventListener("click", () => act(async () => {
+      const g = $("guestFrame").contentDocument;
+      g.getElementById("btnMpGiveUp").click();
+      await sleep(300);
+      report();
+    }));
+    // Language flip in BOTH frames (DA/EN string checks for the new round-over strings).
+    const setLangBoth = (lang) => act(async () => {
+      for (const f of [$("hostFrame"), $("guestFrame")]) {
+        const d = f.contentDocument;
+        const btn = d.querySelector('[data-lang="' + lang + '"]');
+        if (!btn) continue;
+        d.getElementById("langBtn").click();
+        await sleep(120);
+        btn.click();
+        await sleep(150);
+      }
+      log(`Language set to ${lang.toUpperCase()} in both frames.`);
+      report();
+    });
+    $("btnLangDa").addEventListener("click", () => setLangBoth("da"));
+    $("btnLangEn").addEventListener("click", () => setLangBoth("en"));
 
     // ---------- UX measurement helpers (UX pass 2026-12-28) ----------
     // The snapshot tool cannot see inside iframes, so these buttons measure geometry in

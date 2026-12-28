@@ -133,6 +133,7 @@ function roomState(r: Room) {
       timeMs: p.timeMs,
       solved: p.solved,
       gaveUp: p.gaveUp,
+      extraHintUsed: p.extraHintUsed, // lets the client gray out the popup's "+1 hint" (user request 2026-12-28)
     })),
   };
 }
@@ -437,6 +438,8 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         send(victim.ws, { t: "error", code: "kicked", message: "Kicked by host" });
         victim.ws.close();
         broadcast(r, { t: "kicked", playerId: victim.id });
+        // A kick also reads as "<name> left the game" for the remaining players (user request 2026-12-28)
+        broadcast(r, { t: "playerLeft", playerId: victim.id, nickname: victim.nickname });
         broadcastRoom(r);
         maybeEndRound(r);
         return;
@@ -586,6 +589,8 @@ function markLeft(r: Room, p: Player): void {
   const wasHost = p.host;
   p.host = false;
   // A leaver who had not solved yet can no longer hold the round open.
+  // "<name> left the game" toast for everyone still in the room (user request 2026-12-28).
+  broadcast(r, { t: "playerLeft", playerId: p.id, nickname: p.nickname });
   broadcast(r, { t: "room", room: roomState(r) });
   maybeEndRound(r);
   if (wasHost) handleHostGone(r);

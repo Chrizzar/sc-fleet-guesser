@@ -421,22 +421,20 @@
           </table>
         </div>
       </div>
-      <!-- † legend: the scoreboard marks leavers with † (WR-045 req 10); explained here -->
-      <p id="mpLeftLegend" class="mp-left-legend hidden" data-i18n="mpLeftMark">† = left the session</p>
       <!-- ‡ legend (UX pass 2026-12-28): the round-over table flags players who gave up
            THIS round with ‡ so the penalty numbers on the scoreboard have an explanation -->
       <p id="mpGaveUpLegend" class="mp-left-legend hidden" data-i18n="mpGaveUpMark">‡ = gave up this round</p>
-      <!-- Waiting status for players (user request 2026-12-28): left corner, white, same
-           text size as the Leave button — replaces the bare button row for non-hosts -->
+      <!-- Footer row (user request 2026-12-28): round status LEFT (host's full reveal),
+           waiting message LEFT (players), Next round / Leave buttons RIGHT. The † leaver
+           legend was removed — leavers now read "Name (left)" on every scoreboard. -->
       <div class="mp-round-foot">
+        <span id="mpRoundCount" class="mp-round-count hidden"></span>
         <span id="mpWaitHost" class="mp-wait-host hidden"></span>
         <span class="mp-round-btns">
           <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
           <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
         </span>
       </div>
-      <!-- Round counter, bottom-right corner (user request 2026-12-28): "Round 1/3" -->
-      <p id="mpRoundCount" class="mp-round-count hidden"></p>
     </div>
   </div>
 
@@ -468,13 +466,16 @@
           <tbody id="mpFinalScoreBody"></tbody>
         </table>
       </div>
-      <p id="mpFinalLeftLegend" class="mp-left-legend hidden" data-i18n="mpLeftMark">† = left the session</p>
       <div class="btn-row end">
         <button id="btnMpRestart" class="hidden" data-i18n="mpRestart">Restart game</button>
         <button id="btnMpFinalLeave" class="secondary" data-i18n="mpLeave">Leave</button>
       </div>
     </div>
   </div>
+
+  <!-- Top toast for "<name> left the game" (user request 2026-12-28): shown to every
+       remaining player for a few seconds when someone leaves or is kicked -->
+  <div id="mpToast" class="mp-toast hidden" role="status" aria-live="polite"></div>
 
   <!-- In-game player list (host kick control, WR-045 "kick at any time") -->
   <div id="mpPlayersModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpPlayersTitle">

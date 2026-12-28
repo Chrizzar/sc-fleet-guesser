@@ -889,6 +889,7 @@ const mp = {
   roundEndData: null, // latest roundEnd payload
   windowToken: 0, // invalidates a pending round-window open on round start / session end
   gaveUp: false, // this client gave up the current round (penalty; round proceeds)
+  extraHintUsed: false, // the give-up popup's "+1 hint" was used THIS round (button grays out)
 };
 
 function mpSend(obj) {
@@ -899,6 +900,17 @@ function mpJoinError(text) {
   const el = $("mpJoinError");
   el.textContent = text;
   el.classList.remove("hidden");
+}
+
+// Top toast (user request 2026-12-28): transient notice like "<name> left the game",
+// auto-hidden after a few seconds; a newer toast replaces a pending one.
+let mpToastTimer = 0;
+function mpShowToast(text) {
+  const el = $("mpToast");
+  el.textContent = text;
+  el.classList.remove("hidden");
+  clearTimeout(mpToastTimer);
+  mpToastTimer = setTimeout(() => el.classList.add("hidden"), 4000);
 }
 
 function mpReset() {
@@ -920,6 +932,7 @@ function mpReset() {
   mp.roundEndFor = 0;
   mp.roundEndData = null;
   mp.gaveUp = false;
+  mp.extraHintUsed = false;
   $("mpHintText").textContent = "";
   $("btnMpHint")?.classList.remove("lit");
   hideMpHintPop();
@@ -929,6 +942,8 @@ function mpReset() {
   $("mpRoundModal").classList.add("hidden");
   $("mpFinalModal").classList.add("hidden");
   $("mpGiveUpModal").classList.add("hidden");
+  $("mpToast")?.classList.add("hidden");
+  clearTimeout(mpToastTimer);
   $("mpGaveUpLegend")?.classList.add("hidden");
   $("mpPlayersModal").classList.add("hidden");
   $("btnMpGameLeave").classList.add("hidden");
@@ -1053,6 +1068,7 @@ function mpHandle(m) {
       mp.roundEndFor = 0;
       mp.roundEndData = null;
       mp.gaveUp = false;
+      mp.extraHintUsed = false; // fresh round = the +1 hint is available again
       mpApplyOptions(m.options);
       // A new round always supersedes the round-end modal (host-driven or bot-driven)
       // and the final window (host restart, user request 2026-12-28).
@@ -1186,6 +1202,11 @@ function mpHandle(m) {
         mpSyncHostControls();
         if (!$("screen-mp-lobby").classList.contains("hidden")) renderLobby();
       }
+      return;
+    case "playerLeft":
+      // "<name> left the game" toast for every REMAINING player (user request
+      // 2026-12-28) — fires on voluntary leave and on host kicks alike.
+      if (m.nickname) mpShowToast(t("mpPlayerLeft")(m.nickname));
       return;
     case "kicked":
       mpReset();
@@ -1425,7 +1446,9 @@ function mpRenderPlayers(listEl) {
     const li = document.createElement("li");
     li.className = p.left ? "mp-player left" : "mp-player";
     const name = document.createElement("span");
-    name.textContent = `${p.nickname}${p.host ? " ★" : ""}${p.left ? " †" : ""}`;
+    // "(left)" suffix like the scoreboards (user request 2026-12-28) — the † legend
+    // is gone, so a bare † here would be unexplained
+    name.textContent = `${p.nickname}${p.host ? " ★" : ""}${p.left ? t("mpLeftSuffix") : ""}`;
     li.appendChild(name);
     if (mpIsHost() && p.id !== mp.playerId && !p.left) {
       const kick = document.createElement("button");
@@ -1490,7 +1513,7 @@ function mpRenderScoreboard(headEl, bodyEl, board, medals = false) {
   (board ?? []).forEach((p, i) => {
     const tr = document.createElement("tr");
     const place = medals && i < 3 ? MP_MEDALS[i] : String(i + 1);
-    for (const c of [place, `${p.nickname}${p.left ? " †" : ""}`, p.guesses, p.timeMs != null ? mpFmtTime(p.timeMs) : "—", p.wins, ""]) {
+    for (const c of [place, `${p.nickname}${p.left ? t("mpLeftSuffix") : ""}`, p.guesses, p.timeMs != null ? mpFmtTime(p.timeMs) : "—", p.wins, ""]) {
       const td = document.createElement("td");
       td.textContent = String(c ?? "");
       tr.appendChild(td);
@@ -1536,9 +1559,9 @@ function mpShowPersonalRound() {
   // helper skips hidden spans — live QA caught it staying invisible, 2026-12-28).
   $("mpRoundFinished").classList.remove("hidden");
   mpUpdateRoundFinished(mp.solvers?.finished ?? 0, mp.solvers?.total ?? 0);
-  // Round counter, bottom-right corner (user request 2026-12-28)
-  $("mpRoundCount").textContent = t("mpRoundOf")(mp.round, mp.room?.rounds ?? "?");
-  $("mpRoundCount").classList.remove("hidden");
+  // Round counter (user request 2026-12-28): NOT shown in personal mode — the waiting
+  // message on the left already carries "Round r/R" (same for the full reveal).
+  $("mpRoundCount").classList.add("hidden");
   const endHead = $("mpEndHead");
   const endBody = $("mpEndBody");
   endHead.innerHTML = "";
@@ -1548,7 +1571,6 @@ function mpShowPersonalRound() {
   // must not see them before their own solve (anti-cheat, user request 2026-12-28);
   // in personal mode the viewer HAS solved, but the list stays focused anyway.
   $("mpScoreSection").classList.add("hidden");
-  $("mpLeftLegend").classList.add("hidden");
   $("mpGaveUpLegend").classList.add("hidden");
   for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", "mpColsTime", ""]) {
     const th = document.createElement("th");
@@ -1566,10 +1588,12 @@ function mpShowPersonalRound() {
     }
     endBody.appendChild(tr);
   }
-  // Waiting message, left corner (user request 2026-12-28): host vs player variant
+  // Waiting message, left corner (user request 2026-12-28): host vs player variant.
+  // The HOST variant carries the round prefix too ("Round 1/3: Waiting for all
+  // players to finish…", user request 2026-12-28) — the standalone counter is gone.
   const waitEl = $("mpWaitHost");
   waitEl.textContent = mpIsHost()
-    ? t("mpWaitingAllFinishHost")
+    ? t("mpWaitingAllFinishHost")(mp.round, mp.room?.rounds ?? "?")
     : t("mpWaitingAllFinishPlayer")(mp.round, mp.room?.rounds ?? "?");
   waitEl.classList.remove("hidden");
   // The host cannot advance until everyone finished (server refuses nextRound mid-round)
@@ -1598,9 +1622,11 @@ function mpShowEnd(m, session) {
     fin.textContent = `${t("mpProgress")}: ${m.finished ?? "?"}/${m.total ?? "?"}`;
     fin.classList.remove("hidden");
   }
-  // Round counter, bottom-right corner (user request 2026-12-28); hidden at session end
+  // Round status bottom-LEFT (user request 2026-12-28): the HOST sees "Round r/R" on
+  // the footer row next to Next round / Leave. Players never see it — their waiting
+  // message already carries the round. Hidden at session end.
   const roundCount = $("mpRoundCount");
-  if (session) roundCount.classList.add("hidden");
+  if (session || !mpIsHost()) roundCount.classList.add("hidden");
   else {
     roundCount.textContent = t("mpRoundOf")(m.round, mp.room?.rounds ?? "?");
     roundCount.classList.remove("hidden");
@@ -1611,8 +1637,7 @@ function mpShowEnd(m, session) {
   endBody.innerHTML = "";
   $("mpEndWrap").classList.toggle("hidden", session);
   $("mpScoreSection").classList.remove("hidden");
-  // † leaver legend only when the scoreboard actually contains leavers
-  $("mpLeftLegend").classList.toggle("hidden", !(m.scoreboard ?? []).some((p) => p.left));
+  // († leaver legend removed 2026-12-28: leavers read "Name (left)" on the scoreboard)
   if (!session) {
     for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", "mpColsTime", ""]) {
       const th = document.createElement("th");
@@ -1673,7 +1698,6 @@ function mpShowFinal(m) {
   $("mpFinalWinner").textContent = champ ? t("mpFinalWinner")(champ.nickname) : "";
   const rowWin = (m.rows ?? []).find((row) => row.won);
   $("mpFinalRoundWinner").textContent = rowWin ? t("mpFinalRoundWin")(nameOf(rowWin.playerId)) : "";
-  $("mpFinalLeftLegend").classList.toggle("hidden", !board.some((p) => p.left));
   // Final scoreboard: Place column with 🏆 🥈 🥉 for the top three (user request 2026-12-28)
   mpRenderScoreboard($("mpFinalScoreHead"), $("mpFinalScoreBody"), board, true);
   $("btnMpRestart").classList.toggle("hidden", !mpIsHost());
@@ -1990,7 +2014,11 @@ $("mpFinalModal").addEventListener("keydown", (e) => {
 // recommended path); Tab cycles the two buttons.
 function openMpGiveUp() {
   $("mpGiveUpModal").classList.remove("hidden");
-  $("btnGiveUpTry").focus();
+  // The "+1 hint" path is once per round (server-enforced): gray it out once used so
+  // it reads as unavailable instead of silently doing nothing (user request 2026-12-28).
+  const used = mp.extraHintUsed || !!mp.room?.players?.find((p) => p.id === mp.playerId)?.extraHintUsed;
+  $("btnGiveUpTry").disabled = used;
+  (used ? $("btnGiveUpConfirm") : $("btnGiveUpTry")).focus();
 }
 function closeMpGiveUp() {
   $("mpGiveUpModal").classList.add("hidden");
@@ -1999,6 +2027,7 @@ function closeMpGiveUp() {
 $("btnMpGiveUp").addEventListener("click", openMpGiveUp);
 $("btnGiveUpTry").addEventListener("click", () => {
   closeMpGiveUp();
+  mp.extraHintUsed = true; // grays the button out for the rest of this round
   mpSend({ t: "giveUpChoice" }); // the server answers with the next hint (or done)
 });
 $("btnGiveUpConfirm").addEventListener("click", () => {
@@ -2015,7 +2044,7 @@ $("mpGiveUpModal").addEventListener("click", (e) => {
 });
 $("mpGiveUpModal").addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
-  const btns = [$("btnGiveUpTry"), $("btnGiveUpConfirm")];
+  const btns = [$("btnGiveUpTry"), $("btnGiveUpConfirm")].filter((b) => !b.disabled);
   const idx = btns.indexOf(document.activeElement);
   e.preventDefault();
   const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;

@@ -1,10 +1,22 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-28 (labels + Unreleased arrows + Give Up + round counter, user
-request — PROJ-059). Verified: tests 39/39; browser QA (unreleased-year arrows red+up /
-green on solve; give-up penalty on scoreboard 11 guesses / 5:00; round counter
-"Round 1/2"; try+hint path; EN+DA mission labels). Push held until the user checks
-locally.
+Last updated: 2026-12-28 (round-over status placement, leave toast + "(left)" suffix,
++1-hint gray-out — PROJ-060, user request). Verified: tests 39/39 (+2 new assertions);
+UX-specialist gate PASSED WITH FIXES (toast z-index over modals, player-list † leftover).
+Push held until the user checks locally.
+
+## PROJ-060 batch (delivered 2026-12-28, user request)
+- **Round-over windows**: host's personal window now reads "Round r/R: Waiting for all
+  players to finish…" (round merged into the waiting message, EN+DA); the host's full
+  reveal shows "Round r/R" bottom-LEFT on the same footer row as Next round / Leave;
+  players see no standalone counter (their waiting messages already carry the round).
+- **Leaving**: every remaining player gets a top toast "<name> left the game" (~4 s) on
+  voluntary leave AND kicks (server `playerLeft` broadcast); scoreboards and player lists
+  render "Name (left)" / "Name (forladt)" instead of "Name †" († legend removed).
+- **Give Up popup**: the "+1 hint" button grays out once used for the round (server
+  `extraHintUsed` in roomState + client flag; focus/Tab skip it; resets each round).
+- UX-gate fixes: toast z-index 300→1100 (was hidden behind modals); lobby/in-game player
+  list † leftover → "(left)"; session-end footer's lone Leave button now right-aligned.
 
 ## Done
 - **Single-player** (PROJ-001…049): full game, content filters, hints, stats, share card,

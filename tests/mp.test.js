@@ -204,6 +204,9 @@ test("multiplayer: style 2 round, unlimited guesses, fewest-guesses wins, kick, 
   // kick + session scoreboard keeps the leaver
   ann.send(JSON.stringify({ t: "kick", playerId: bobId }));
   await waitFor(bobMsgs, (m) => m.t === "error" && m.code === "kicked");
+  // Remaining players get the "<name> left the game" toast event (user request 2026-12-28)
+  const leftEvt = await waitFor(annMsgs, (m) => m.t === "playerLeft" && m.nickname === "Bob");
+  assert.equal(leftEvt.playerId, bobId);
   const roomKick = await waitFor(annMsgs, (m) => m.t === "room" && m.room.players.some((p) => p.left && p.nickname === "Bob"));
   assert.ok(roomKick);
   ann.send(JSON.stringify({ t: "nextRound" })); // rounds = 1 -> session ends
@@ -561,6 +564,11 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
   await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
   const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  // The room state carries extraHintUsed so the client can gray out the popup button
+  // (checked on the LAST room broadcast — giveUp triggers one, after the hint was used)
+  const rs = hm.filter((m) => m.t === "room").at(-1);
+  const me = rs.room.players.find((p) => p.nickname === "GUGuest");
+  assert.equal(me.extraHintUsed, true, "roomState exposes extraHintUsed");
   const guestRow = end.rows.find((r) => r.playerId === guestId);
   const hostRow = end.rows.find((r) => r.playerId === hj.playerId);
   assert.equal(guestRow.gaveUp, true, "row flags the give-up");

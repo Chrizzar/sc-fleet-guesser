@@ -810,14 +810,16 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
   border-radius: 8px;
 }
 .mp-players-btn:hover:not(:disabled) { border-color: var(--accent); background: #1a2440; }
-/* † leaver legend under the round/session scoreboard */
+/* ‡ give-up legend under the round scoreboard († leaver legend removed 2026-12-28 —
+   leavers now read "Name (left)" on every scoreboard) */
 .mp-left-legend { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
-/* Round-over footer (user request 2026-12-28): waiting-for-host message in the LEFT
-   corner, theme text colour, same text size as the buttons (0.95rem = global button
-   size); the Next round / Leave buttons stay on the right (the parent's space-between
-   already pushes them there — no margin-left needed). */
+/* Round-over footer (user request 2026-12-28): waiting-for-host message / round status
+   in the LEFT corner, theme text colour, same text size as the buttons (0.95rem =
+   global button size); the Next round / Leave buttons stay on the RIGHT — margin-left
+   auto pins them right even when they are the only visible child (session-end window,
+   UX gate note 2026-12-28). */
 .mp-round-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-.mp-round-btns { display: flex; gap: 12px; }
+.mp-round-btns { display: flex; gap: 12px; margin-left: auto; }
 .mp-wait-host { color: var(--text); font-size: 0.95rem; font-weight: 600; }
 /* Final "Game over" window: the winner line is the headline of the dialog */
 .mp-final-winner { font-size: 1.25rem; font-weight: 800; color: #ffd65a; margin: 4px 0 2px; }
@@ -833,8 +835,20 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-round-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .mp-round-head h3 { margin-top: 0; }
 .mp-round-finished { color: var(--muted); font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
-/* Round counter, bottom-right of the round-over window (user request 2026-12-28) */
-.mp-round-count { text-align: right; color: var(--muted); font-size: 0.85rem; margin: 10px 0 0; }
+/* Round counter (user request 2026-12-28): bottom-LEFT of the round-over window, on
+   the same footer row as Next round / Leave (replaces the old bottom-right placement;
+   players never see it — their waiting message already carries "Round r/R") */
+.mp-round-count { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+/* Top toast for "<name> left the game" (user request 2026-12-28) */
+.mp-toast {
+  position: fixed; top: 18px; left: 50%; transform: translateX(-50%);
+  /* Above every modal (.modal = 900, confirm = 950) and the confetti (1000) so the
+     notice stays readable over the round-over/final windows (UX review 2026-12-28) */
+  z-index: 1100; max-width: min(92vw, 480px);
+  background: #1a2440; color: var(--text); border: 1px solid var(--accent);
+  border-radius: 8px; padding: 10px 18px; font-size: 0.95rem; font-weight: 600;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.45); text-align: center;
+}
 /* Give-Up confirm popup (user request 2026-12-28): narrower panel, same rhythm as
    the invite nickname popup */
 .mp-giveup-panel { width: min(92vw, 460px); }
