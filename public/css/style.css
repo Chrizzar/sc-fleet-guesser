@@ -813,13 +813,29 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 /* † leaver legend under the round/session scoreboard */
 .mp-left-legend { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
 /* Round-over footer (user request 2026-12-28): waiting-for-host message in the LEFT
-   corner, white, same text size as the buttons (0.95rem = global button size); the
-   Next round / Leave buttons stay on the right. */
+   corner, theme text colour, same text size as the buttons (0.95rem = global button
+   size); the Next round / Leave buttons stay on the right (the parent's space-between
+   already pushes them there — no margin-left needed). */
 .mp-round-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-.mp-round-btns { display: flex; gap: 12px; margin-left: auto; }
-.mp-wait-host { color: #fff; font-size: 0.95rem; font-weight: 600; }
+.mp-round-btns { display: flex; gap: 12px; }
+.mp-wait-host { color: var(--text); font-size: 0.95rem; font-weight: 600; }
 /* Final "Game over" window: the winner line is the headline of the dialog */
 .mp-final-winner { font-size: 1.25rem; font-weight: 800; color: #ffd65a; margin: 4px 0 2px; }
+/* Final window heading rhythm (UX review 2026-12-28): "Game over" keeps margin-top 0
+   like every other dialog's first heading (the UA default 1 em sat ~19 px lower than
+   the round-over/help/nick dialogs); the Scoreboard sub-heading gets the same 18 px
+   gap + flush table as the session-stats modal instead of raw UA margins. */
+#mpFinalModal h3 { margin: 18px 0 0; }
+#mpFinalModal h3:first-child { margin-top: 0; }
+/* Round-over window header (user request 2026-12-28): title left, live Finished
+   status right, on the SAME line. The h3 keeps its default margin-top removed here
+   so the row aligns with the dialog's top rhythm. */
+.mp-round-head { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.mp-round-head h3 { margin-top: 0; }
+.mp-round-finished { color: var(--muted); font-size: 0.95rem; font-weight: 600; white-space: nowrap; }
+/* Scoreboard sub-heading inside the round-over window: same rhythm as the final and
+   session-stats dialogs (18 px above, flush table below) instead of UA defaults */
+#mpScoreSection h3 { margin: 18px 0 0; }
 
 /* Invite-link nickname popup (user request 2026-12-27): narrower panel, the input spans
    the full card width like the join screen's nickname field */

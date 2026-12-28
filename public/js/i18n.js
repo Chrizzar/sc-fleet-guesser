@@ -100,6 +100,9 @@ export const STRINGS = {
     poolPreview: (n) => `Pool: ${n} entries`,
     // Multi-round refinements (user request 2026-12-28)
     mpWaitHostNext: (round, total) => `Round ${round}/${total}: waiting for the host to start the next round…`,
+    mpWaitingAllFinishHost: "Waiting for all players to finish…",
+    mpWaitingAllFinishPlayer: (round, total) => `Round ${round}/${total}: waiting for all players to finish…`,
+    mpPlace: "Place",
     mpFinalTitle: "Game over",
     mpFinalWinner: (name) => `🏆 ${name} wins the game!`,
     mpFinalRoundWin: (name) => `Last round won by ${name} ★`,
@@ -286,6 +289,9 @@ export const STRINGS = {
     poolPreview: (n) => `Pulje: ${n} objekter`,
     // Forandringer fra runde 2 og opefter (brugernes ønske 2026-12-28)
     mpWaitHostNext: (round, total) => `Runde ${round}/${total}: venter på at værten starter næste runde…`,
+    mpWaitingAllFinishHost: "Venter på at alle spillere er færdige…",
+    mpWaitingAllFinishPlayer: (round, total) => `Runde ${round}/${total}: venter på at alle spillere er færdige…`,
+    mpPlace: "Placering",
     mpFinalTitle: "Spillet er slut",
     mpFinalWinner: (name) => `🏆 ${name} vinder spillet!`,
     mpFinalRoundWin: (name) => `Sidste runde vundet af ${name} ★`,

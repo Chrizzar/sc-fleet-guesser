@@ -1,10 +1,10 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-28 (MP multi-round refinements, user request — PROJ-056/057).
-Verified: tests 37/37; browser QA of both host and guest views via dev-duo.html
-(round-over window + waiting message, bulb persistence in round 2, final Game-over
-window with winners + host-only restart, restart score wipe, mid-game host promotion).
-Push held until the user checks locally.
+Last updated: 2026-12-28 (per-player round-over window batch, user request — PROJ-058).
+Verified: tests 38/38; browser QA of both views via dev-duo.html (personal mode opens on
+own solve with solvers-so-far only, upgrades to full reveal; Finished status on the title
+line; role-correct waiting messages; Place column + medals in the final window; windows
+non-dismissible). Push held until the user checks locally.
 
 ## Done
 - **Single-player** (PROJ-001…049): full game, content filters, hints, stats, share card,
@@ -58,6 +58,13 @@ Push held until the user checks locally.
   **promotes** the next player, host leaving at game end **ends the session for
   everyone** (also fixed: roomState.hostId kept pointing at the gone host after a
   promotion).
+- **PROJ-058** Per-player round-over window (user request 2026-12-28): opens for a
+  player right after THEIR solve (personal mode: solvers-so-far only — `solversState`
+  goes to solved players exclusively, scoreboard hidden as an anti-cheat measure),
+  upgrades in place to the full reveal on roundEnd; "Finished: x/y" shares the title
+  line; waiting messages per role/state; Place column on every scoreboard with 🏆
+  🥈  medals in the final window's top three; round-over and final windows are
+  non-dismissible (Next round / Leave / Restart only).
 
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass

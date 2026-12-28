@@ -118,13 +118,31 @@
         // Host-control visibility (promotion evidence)
         const vis = (id) => { const el = d.getElementById(id); return el && !el.classList.contains("hidden"); };
         lines.push(`${label} controls: players=${vis("btnMpPlayers")} stop=${vis("btnMpStop")} leave=${vis("btnMpGameLeave")} next=${vis("btnMpNext")} restart=${vis("btnMpRestart")}`);
+        // Where keyboard focus sits (UX review 2026-12-28): auto-opened non-dismissible
+        // windows must NOT pre-focus the destructive Leave button — the dialog panel
+        // (tabindex=-1) gets focus for players, the primary action for the host.
+        const ae = d.activeElement;
+        lines.push(`${label} focus: ${ae ? (ae.id ? "#" + ae.id : ae.tagName + (ae.className ? "." + String(ae.className).split(" ")[0] : "")) : "?"}`);
       }
       const modal = $("guestFrame").contentDocument.getElementById("mpRoundModal");
       if (modal && !modal.classList.contains("hidden")) {
         const waitEl = modal.querySelector("#mpWaitHost");
-        lines.push("GUEST round modal OPEN: " + modal.textContent.replace(/\s+/g, " ").slice(0, 220));
+        const fin = modal.querySelector("#mpRoundFinished");
+        lines.push("GUEST round modal OPEN: " + modal.textContent.replace(/\s+/g, " ").slice(0, 260));
         if (waitEl && !waitEl.classList.contains("hidden")) lines.push(`GUEST waiting msg: "${waitEl.textContent}"`);
+        if (fin && !fin.classList.contains("hidden")) lines.push(`GUEST finished: "${fin.textContent}"`);
+        lines.push(`GUEST scoreboard section hidden=${modal.querySelector("#mpScoreSection")?.classList.contains("hidden")}`);
       }
+      const hmodal = $("hostFrame").contentDocument.getElementById("mpRoundModal");
+      if (hmodal && !hmodal.classList.contains("hidden")) {
+        const waitEl = hmodal.querySelector("#mpWaitHost");
+        const fin = hmodal.querySelector("#mpRoundFinished");
+        lines.push("HOST round modal OPEN: " + hmodal.textContent.replace(/\s+/g, " ").slice(0, 260));
+        if (waitEl && !waitEl.classList.contains("hidden")) lines.push(`HOST waiting msg: "${waitEl.textContent}"`);
+        if (fin && !fin.classList.contains("hidden")) lines.push(`HOST finished: "${fin.textContent}"`);
+        lines.push(`HOST scoreboard section hidden=${hmodal.querySelector("#mpScoreSection")?.classList.contains("hidden")}`);
+      }
+      const traceLines = [];
       for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
         const fin = frame.contentDocument.getElementById("mpFinalModal");
         if (fin && !fin.classList.contains("hidden")) {
@@ -132,8 +150,12 @@
           const rb = fin.querySelector("#btnMpRestart");
           lines.push(`${label} restart button visible=${rb && !rb.classList.contains("hidden")}`);
         }
+        const tr = frame.contentWindow.__mpTrace;
+        if (tr && tr.length) traceLines.push(`${label} trace: ${tr.slice(-10).join(" | ")}`);
+        const w = frame.contentDocument.getElementById("mpWaitHost");
+        if (w) traceLines.push(`${label} waitEl classes="${w.className}"`);
       }
-      log(lines.join("\n"));
+      log(traceLines.concat(lines).join("\n"));
     }
 
     // Style-2 room: both frames land in the PICKING phase — verifies the stats/gear/?
@@ -217,8 +239,12 @@
     const act = (fn) => fn().catch((e) => log(`Action failed: ${e.message}`));
     $("btnHostWrong").addEventListener("click", () => act(async () => { await guessIn($("hostFrame"), $("inpWrong").value); log("Host made a wrong guess."); report(); }));
     $("btnGuestWrong").addEventListener("click", () => act(async () => { await guessIn($("guestFrame"), $("inpWrong").value); log("Guest made a wrong guess."); report(); }));
-    $("btnGuestSolve").addEventListener("click", () => act(async () => { await guessIn($("guestFrame"), $("inpTarget").value); log("Guest solved."); report(); }));
-    $("btnHostSolve").addEventListener("click", () => act(async () => { await guessIn($("hostFrame"), $("inpTarget").value); log("Host solved."); report(); }));
+    // A delayed second report (UX review 2026-12-28): the per-player round-over window
+    // opens ~2.9 s after a solve; the immediate report above runs too early, and a fresh
+    // top-page click (Report state) blurs the iframes and resets their activeElement —
+    // so this timer reads focus AFTER the window opened, with no click in between.
+    $("btnGuestSolve").addEventListener("click", () => act(async () => { await guessIn($("guestFrame"), $("inpTarget").value); log("Guest solved."); report(); setTimeout(report, 3600); }));
+    $("btnHostSolve").addEventListener("click", () => act(async () => { await guessIn($("hostFrame"), $("inpTarget").value); log("Host solved."); report(); setTimeout(report, 3600); }));
     $("btnGuestHint").addEventListener("click", () => act(async () => {
       const g = $("guestFrame");
       g.contentDocument.getElementById("btnMpHint").click();

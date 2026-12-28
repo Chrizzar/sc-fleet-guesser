@@ -232,7 +232,7 @@ function endRound(r: Room): void {
       return (a.timeMs ?? 0) - (b.timeMs ?? 0);
     });
   const final = r.round >= r.settings.rounds;
-  broadcast(r, { t: "roundEnd", round: r.round, final, rows, scoreboard: scoreboard(r) });
+  broadcast(r, { t: "roundEnd", round: r.round, final, finished: active(r).length, total: active(r).length, rows, scoreboard: scoreboard(r) });
   broadcastRoom(r);
 }
 
@@ -333,6 +333,26 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           me.solvedAt = Date.now();
           // Session total solve time (scoreboard tie-break: fastest overall wins).
           me.timeMs += Math.max(0, me.solvedAt - (me.roundStart ?? me.solvedAt));
+          // Solvers-so-far snapshot (user request 2026-12-28): the round-over window
+          // opens PER PLAYER right after their solve, so solved players need the
+          // current result list + finished counter. Sent to SOLVED players only —
+          // players still guessing never receive other players' rows (anti-cheat).
+          const solvers = active(r).filter((p) => p.solved);
+          const solversMsg = {
+            t: "solversState",
+            round: r.round,
+            finished: solvers.length,
+            total: active(r).length,
+            rows: solvers
+              .map((p) => ({
+                playerId: p.id,
+                shipId: p.guess ?? null,
+                guesses: p.roundGuesses,
+                timeMs: Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)),
+              }))
+              .sort((a, b) => a.guesses - b.guesses || a.timeMs - b.timeMs),
+          };
+          for (const p of solvers) send(p.ws, solversMsg);
         }
         send(ws, {
           t: "feedback",

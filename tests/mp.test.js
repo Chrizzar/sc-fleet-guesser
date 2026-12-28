@@ -354,6 +354,48 @@ test("multiplayer: style 1 same target for all, wrong guesses keep the round ope
   h2.close();
 });
 
+test("multiplayer: solversState reaches solved players only; roundEnd carries finished/total", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "SSHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 2, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "SSGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+
+  // Host solves: the solver receives the solvers-so-far snapshot (1 row, 1/2 finished)
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  const ssHost = await waitFor(hm, (m) => m.t === "solversState");
+  assert.equal(ssHost.finished, 1);
+  assert.equal(ssHost.total, 2);
+  assert.equal(ssHost.rows.length, 1);
+  assert.equal(ssHost.rows[0].playerId, hj.playerId);
+  assert.ok(ssHost.rows[0].timeMs != null, "solver row carries its solve time");
+  // The player still guessing must NEVER receive other players' result rows (anti-cheat)
+  await new Promise((r) => setTimeout(r, 250));
+  assert.ok(!gm.some((m) => m.t === "solversState"), "still-guessing player receives no solvers rows");
+
+  // Guest solves: both solvers get the 2-row snapshot; round ends with finished = total
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(gm, (m) => m.t === "feedback" && m.won === true);
+  const ssGuest = await waitFor(gm, (m) => m.t === "solversState");
+  assert.equal(ssGuest.finished, 2);
+  assert.equal(ssGuest.rows.length, 2);
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  assert.equal(end.finished, 2, "roundEnd carries the finished counter");
+  assert.equal(end.total, 2);
+  host.close();
+  guest.close();
+});
+
 test("multiplayer: hints are identical across players and never repeat (style 1)", async () => {
   const host = await connect();
   const hm = messages(host);
