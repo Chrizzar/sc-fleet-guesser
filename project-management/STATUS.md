@@ -73,6 +73,8 @@ locally.
   a confirm popup (retry with one extra vague hint — once per round — or give up:
   no round win, +10 guesses and +5 minutes on the session totals, player stays for
   the next round); "Round r/R" counter bottom-right of the round-over window.
+  UX-specialist gate PASSED WITH FIXES (gave-up rows now marked "‡" in the round-over
+  table with a legend); 39/39 tests green; committed 2df6d11 — push held per user.
 
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass
