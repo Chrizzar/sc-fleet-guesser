@@ -1649,7 +1649,7 @@ function mpShowEnd(m, session) {
       const tr = document.createElement("tr");
       // ‡ on the name (UX pass 2026-12-28): explains the give-up penalty numbers
       // on the scoreboard below (the row carries no guesses/time of its own)
-      const name = nameOf(row.playerId) + (row.gaveUp ? " ‡" : "");
+      const name = nameOf(row.playerId) + (row.gaveUp ? " 🏳️" : "");
       for (const c of [name, entry ? displayName(entry) : row.shipId ?? "—", row.guesses ?? "—", row.timeMs != null ? mpFmtTime(row.timeMs) : "—", row.won ? "★" : ""]) {
         const td = document.createElement("td");
         td.textContent = String(c);
