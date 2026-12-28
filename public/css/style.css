@@ -782,6 +782,22 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 #screen-mp-join > .filter-box { max-width: none; }
 /* Players + Stop Game sit together in the game head (user request 2026-12-27) */
 .mp-head-actions { display: flex; gap: 8px; align-items: center; }
+/* SP-parity MP head (user request 2026-12-28): the head mirrors the single-player
+   layout — counters left (Pool, Round) and right (Guesses, Finished) with the MP-only
+   actions (Players / Stop Game / Leave) centred between them. Left/right stacks keep
+   the same 8 px rhythm as .game-head's gap.
+   Desktop: a 1fr/auto/1fr grid makes the two counter stacks EQUAL width so the action
+   group sits on the true midline — with content-sized flex sides the group drifted
+   6 px off-centre (left stack 79 px vs right 92 px; UX pass 2026-12-28). Narrow
+   screens keep the wrapping flex layout (.game-head) so nothing ever overlaps. */
+.mp-head-side { display: flex; flex-direction: column; gap: 2px; }
+@media (min-width: 760px) {
+  .mp-head { display: grid; grid-template-columns: 1fr auto 1fr; }
+}
+.mp-head-right { align-items: flex-end; text-align: right; }
+/* The stats/gear/? trio rides inside the guess bar (SP parity) — or the pick row during
+   the picking phase. Same gap as the bar, vertically centred with the 42 px inputs. */
+.mp-tools { display: flex; gap: 10px; align-items: center; margin-left: auto; }
 /* Host's in-game Players button: a real control, not a muted ghost — it is the only
    way to reach the kick list mid-game (WR-045 req 7) */
 .mp-players-btn {

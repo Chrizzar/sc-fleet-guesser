@@ -129,6 +129,9 @@
             <label><input type="checkbox" id="mpHints" /> <span data-i18n="hintsLabel">Hints (easier)</span></label>
             <label><input type="checkbox" id="mpUnreleased" /> <span data-i18n="includeUnreleased">Include Unreleased (harder)</span></label>
             <label><input type="checkbox" id="mpSpecial" /> <span data-i18n="specialLabel">Special editions (harder)</span></label>
+            <!-- Live pool preview for the host (user issue 4, 2026-12-28): the host can now
+                 see how many entries are in play, like the single-player filter screen -->
+            <p id="mpHostPoolCount" class="pool-count"></p>
           </div>
           <label for="mpRounds" data-i18n="mpRounds">Rounds</label>
           <input id="mpRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
@@ -165,21 +168,18 @@
       </div>
     </section>
 
-    <!-- SCREEN: multiplayer round (Kahoot-style; WR-045) -->
+    <!-- SCREEN: multiplayer round (Kahoot-style; WR-045). Layout mirrors the
+         single-player game screen 1:1 (user request 2026-12-28): Pool + Round on the
+         left, Guesses + Finished on the right, and the search / Guess / 💡 bulb /
+         stats / gear / ? row identical to single-player. Multiplayer-specific items
+         (Players, Stop Game, Leave) stay in the head's centre group. -->
     <section id="screen-mp-game" class="screen hidden">
-      <div class="game-head">
-        <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">–</strong></div>
+      <div class="game-head mp-head">
+        <div class="mp-head-side">
+          <div><span data-i18n="pool">Pool</span>: <strong id="mpPoolCount">0</strong></div>
+          <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">–</strong></div>
+        </div>
         <div class="mp-head-actions">
-          <!-- Session statistics (user request 2026-12-27): same round-button design as the
-               single-player stats button; opens session-scoped stats, never persistent ones -->
-          <button id="btnMpStatsOpen" class="roundbtn" data-i18n-title="mpStatsTitle" title="Session statistics" aria-label="Session statistics">
-            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
-              <path d="M4 19.5 H20 V21 H4 Z" />
-              <rect x="5.5" y="11.5" width="4" height="7" />
-              <rect x="10.5" y="7.5" width="4" height="11" />
-              <rect x="15.5" y="3.5" width="4" height="15" />
-            </svg>
-          </button>
           <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
           <!-- Host stop control beside Players (user request 2026-12-27); guarded by
                the #mpStopModal confirmation, red hover like the kick button -->
@@ -188,7 +188,10 @@
                without this, a guest could only close the tab — UX pass 2026-12-27) -->
           <button id="btnMpGameLeave" class="ghost-btn hidden" data-i18n="mpLeave">Leave</button>
         </div>
-        <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
+        <div class="mp-head-side mp-head-right">
+          <div><span data-i18n="guesses">Guesses</span>: <strong id="mpGuessCount">0</strong></div>
+          <div><span data-i18n="mpProgress">Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
+        </div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
       <!-- PROJ-052 (user request 2026-12-27): MP pick/guess use the SAME custom suggestion
@@ -203,12 +206,30 @@
         </div>
         <button id="btnMpPick" data-i18n="mpPickGive">Give this ship</button>
       </div>
+      <!-- Guess bar: identical structure to the single-player bar (search → Guess →
+           💡 bulb → hint text → stats → gear → ?). The #mpTools group is relocated
+           here (guessing) or into #mpPickArea (picking) by app.js so the three round
+           buttons are always visible in both phases. -->
       <div class="guess-bar hidden" id="mpGuessBar">
         <input id="mpGuessSearch" class="search" type="text" autocomplete="off"
                role="combobox" aria-expanded="false" aria-controls="mpGuessSuggestions" aria-autocomplete="list"
                data-i18n-placeholder="searchBoth" />
         <div id="mpGuessSuggestions" class="suggestions hidden" role="listbox"></div>
         <button id="btnMpGuess" data-i18n="guessButton">Guess</button>
+        <button id="btnMpHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
+        <span id="mpHintText" class="hint-text" aria-live="polite"></span>
+        <span id="mpTools" class="mp-tools">
+          <button id="btnMpStatsOpen" class="roundbtn" data-i18n-title="mpStatsTitle" title="Session statistics" aria-label="Session statistics">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
+              <path d="M4 19.5 H20 V21 H4 Z" />
+              <rect x="5.5" y="11.5" width="4" height="7" />
+              <rect x="10.5" y="7.5" width="4" height="11" />
+              <rect x="15.5" y="3.5" width="4" height="15" />
+            </svg>
+          </button>
+          <button id="btnMpSettings" class="roundbtn" data-i18n-title="settingsTitle" title="Game settings">⚙</button>
+          <button id="btnMpHelp" class="roundbtn" data-i18n-title="helpTitle" title="How to Play">?</button>
+        </span>
       </div>
       <div class="board-wrap">
         <table id="mpBoard" class="board">

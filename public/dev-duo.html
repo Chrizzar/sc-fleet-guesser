@@ -1,0 +1,336 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Fleet Guesser — Dev Duo (host + guest views)</title>
+  <!-- Dev-only QA harness (user request 2026-12-28): two same-origin iframes show the
+       HOST and GUEST points of view side by side. Scripted action buttons drive guesses
+       in both panes and a state reporter reads the iframes' DOM back into this page, so
+       the whole multiplayer flow can be driven AND verified from one window.
+       Not linked from the app. The default ship names assume the QA server runs with
+       MP_TEST_TARGET_ID=orig-100i (target "100i", wrong guess "300i"). -->
+  <style>
+    :root { color-scheme: dark; }
+    body { margin: 0; background: #0a0e1a; color: #e8ecf5; font: 14px/1.4 system-ui, sans-serif; }
+    .bar { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: #101627; border-bottom: 1px solid #232c45; position: sticky; top: 0; z-index: 10; }
+    .bar button, .bar input { background: #1a2440; color: #e8ecf5; border: 1px solid #2c3a5f; border-radius: 8px; padding: 6px 12px; font-weight: 600; cursor: pointer; font: inherit; }
+    .bar button:hover { border-color: #5b8def; }
+    .bar input { width: 90px; cursor: text; }
+    .bar label { color: #9fb0d0; font-size: 0.85rem; }
+    .panes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; padding: 8px; }
+    .pane { display: flex; flex-direction: column; gap: 4px; }
+    .pane h2 { margin: 0; font-size: 0.85rem; color: #9fb0d0; text-transform: uppercase; letter-spacing: 0.06em; }
+    .pane iframe { width: 100%; height: calc(100vh - 210px); border: 1px solid #232c45; border-radius: 10px; background: #0d1222; }
+    #log { margin: 8px 14px 14px; padding: 10px 12px; background: #101627; border: 1px solid #232c45; border-radius: 10px; font: 12px/1.5 ui-monospace, monospace; color: #b9c6e0; white-space: pre-wrap; max-height: 150px; overflow: auto; }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <button id="btnSetup">1 · Setup room</button>
+    <button id="btnStart">2 · Start</button>
+    <label>Wrong <input id="inpWrong" value="300i" /></label>
+    <label>Target <input id="inpTarget" value="100i" /></label>
+    <button id="btnHostWrong">Host wrong guess</button>
+    <button id="btnGuestWrong">Guest wrong guess</button>
+    <button id="btnGuestSolve">Guest solve</button>
+    <button id="btnHostSolve">Host solve</button>
+    <button id="btnGuestHint">Guest hint</button>
+    <button id="btnMfrTest">Mfr search test</button>
+    <button id="btnReport">Report state</button>
+    <button id="btnInspect">3 · Inspect layout</button>
+    <button id="btnSpRef">4 · SP reference</button>
+    <button id="btnJoinCheck">5 · Join-screen check</button>
+    <button id="btnPickTest">6 · Picking phase</button>
+    <button id="btnReset">Reset</button>
+  </div>
+  <div class="panes">
+    <div class="pane"><h2>Host view</h2><iframe id="hostFrame" src="/" title="Host view"></iframe></div>
+    <div class="pane"><h2>Guest view</h2><iframe id="guestFrame" src="/" title="Guest view"></iframe></div>
+  </div>
+  <div id="log">Ready.</div>
+  <script type="module">
+    const $ = (id) => document.getElementById(id);
+    const logEl = $("log");
+    const log = (s) => { logEl.textContent = s; };
+    const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+    async function waitIn(frame, pred, timeoutMs = 8000, what = "condition") {
+      const t0 = Date.now();
+      for (;;) {
+        let v;
+        try { v = pred(frame.contentDocument); } catch { v = false; }
+        if (v) return v;
+        if (Date.now() - t0 > timeoutMs) throw new Error(`timeout waiting for ${what}`);
+        await sleep(100);
+      }
+    }
+    // Reload an iframe and wait until the NEW document has fully booted (app.js sets
+    // window.__fgBooted at the end of boot()).
+    async function reloadFrame(frame, url = "/") {
+      const oldDoc = frame.contentDocument;
+      frame.contentWindow.location.replace(url);
+      await waitIn(frame, (d) => {
+        if (!d || d === oldDoc) return false;
+        if (d.readyState !== "complete") return false;
+        return d.defaultView.__fgBooted === true;
+      }, 12000, "frame reboot");
+    }
+    const visible = (el) => el && !el.classList.contains("hidden");
+    const txt = (doc, id) => doc.getElementById(id)?.textContent ?? "?";
+    const setVal = (doc, id, v) => {
+      const el = doc.getElementById(id);
+      el.value = v;
+      el.dispatchEvent(new Event("input", { bubbles: true }));
+    };
+
+    // Type a ship name into a pane's guess bar and submit (mirrors a human typing).
+    async function guessIn(frame, name) {
+      const d = frame.contentDocument;
+      setVal(d, "mpGuessSearch", name);
+      await sleep(150); // let the suggestion dropdown render
+      d.getElementById("btnMpGuess").click();
+      await sleep(400); // let feedback arrive + render
+    }
+
+    // Read the interesting state OUT of both iframes into the log (verification text).
+    function report() {
+      const lines = [];
+      for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = frame.contentDocument;
+        const rows = d.getElementById("mpBoardBody")?.children.length ?? 0;
+        lines.push(
+          `${label}: phase=${d.querySelector(".screen:not(.hidden)")?.id ?? "?"}` +
+          ` pool=${txt(d, "mpPoolCount")} round=${txt(d, "mpRoundLabel")}` +
+          ` guesses=${txt(d, "mpGuessCount")} finished=${txt(d, "mpProgressLabel")}` +
+          ` rows=${rows} msg="${(d.getElementById("mpPhaseMsg")?.textContent ?? "").slice(0, 60)}"` +
+          ` bulb=${visible(d.getElementById("btnMpHint")) ? "on" : "off"}` +
+          ` hint="${(d.getElementById("mpHintText")?.textContent ?? "").slice(0, 50)}"` +
+          ` inputDisabled=${d.getElementById("mpGuessSearch")?.disabled ?? "?"}`
+        );
+        // Suggestion dropdown contents (manufacturer search evidence)
+        const sug = d.getElementById("mpGuessSuggestions");
+        if (sug && !sug.classList.contains("hidden") && sug.children.length)
+          lines.push(`${label} suggestions: ${[...sug.children].slice(0, 3).map((c) => c.textContent).join(" | ")}`);
+      }
+      const modal = $("guestFrame").contentDocument.getElementById("mpRoundModal");
+      if (modal && !modal.classList.contains("hidden"))
+        lines.push("GUEST round modal OPEN: " + modal.textContent.replace(/\s+/g, " ").slice(0, 220));
+      log(lines.join("\n"));
+    }
+
+    // Style-2 room: both frames land in the PICKING phase — verifies the stats/gear/?
+    // trio relocates into the pick row and the head still measures cleanly.
+    $("btnPickTest").addEventListener("click", () => act(async () => {
+      const h = $("hostFrame"), g = $("guestFrame");
+      await reloadFrame(h);
+      const d = h.contentDocument;
+      d.getElementById("btnMultiPlayer").click();
+      await sleep(150);
+      d.getElementById("mpStyle2").checked = true;
+      setVal(d, "mpNick", "Host");
+      d.getElementById("btnMpCreate").click();
+      const code = await waitIn(h, (dd) => {
+        const el = dd.getElementById("mpRoomCode");
+        return visible(el) && /^[A-Z2-9]{6}$/.test(el.textContent) ? el.textContent : null;
+      }, 10000, "room code");
+      await reloadFrame(g, `/?mp=${code}`);
+      await waitIn(g, (dd) => visible(dd.getElementById("mpNickModal")), 4000, "nick popup");
+      setVal(g.contentDocument, "mpNickModalInput", "Guest");
+      g.contentDocument.getElementById("btnMpNickJoin").click();
+      await waitIn(g, (dd) => visible(dd.getElementById("screen-mp-lobby")), 8000, "guest lobby");
+      h.contentDocument.getElementById("btnMpStart").click();
+      await sleep(900);
+      widenFrames();
+      await sleep(350);
+      log([measureGame(h.contentDocument, "HOST (style-2 picking)"), "", measureGame(g.contentDocument, "GUEST (style-2 picking)")].join("\n"));
+    }));
+
+    $("btnReset").addEventListener("click", async () => {
+      await reloadFrame($("hostFrame"));
+      await reloadFrame($("guestFrame"));
+      log("Panes reset.");
+    });
+
+    $("btnSetup").addEventListener("click", async () => {
+      try {
+        log("Setting up host…");
+        const h = $("hostFrame");
+        await reloadFrame(h);
+        h.contentDocument.getElementById("btnMultiPlayer").click();
+        await waitIn(h, (d) => visible(d.getElementById("screen-mp-join")), 4000, "host join screen");
+        setVal(h.contentDocument, "mpNick", "Host");
+        h.contentDocument.getElementById("mpMfr").checked = true;   // manufacturer search
+        h.contentDocument.getElementById("mpHints").checked = true; // hints
+        h.contentDocument.getElementById("btnMpCreate").click();
+        const code = await waitIn(h, (d) => {
+          const el = d.getElementById("mpRoomCode");
+          return visible(el) && /^[A-Z2-9]{6}$/.test(el.textContent) ? el.textContent : null;
+        }, 10000, "room code");
+        log(`Room ${code} created — joining guest…`);
+        const g = $("guestFrame");
+        await reloadFrame(g, `/?mp=${code}`);
+        await waitIn(g, (d) => visible(d.getElementById("mpNickModal")), 4000, "guest nickname popup");
+        setVal(g.contentDocument, "mpNickModalInput", "Guest");
+        g.contentDocument.getElementById("btnMpNickJoin").click();
+        await waitIn(g, (d) => visible(d.getElementById("screen-mp-lobby")), 8000, "guest lobby");
+        log(`Room ${code}: host + guest in lobby.`);
+        report();
+      } catch (e) {
+        log(`Setup failed: ${e.message}`);
+      }
+    });
+
+    $("btnStart").addEventListener("click", async () => {
+      try {
+        const h = $("hostFrame");
+        await waitIn(h, (d) => visible(d.getElementById("btnMpStart")) && !d.getElementById("btnMpStart").disabled, 8000, "start enabled");
+        h.contentDocument.getElementById("btnMpStart").click();
+        await sleep(600);
+        log("Game started.");
+        report();
+      } catch (e) {
+        log(`Start failed: ${e.message}`);
+      }
+    });
+
+    const act = (fn) => fn().catch((e) => log(`Action failed: ${e.message}`));
+    $("btnHostWrong").addEventListener("click", () => act(async () => { await guessIn($("hostFrame"), $("inpWrong").value); log("Host made a wrong guess."); report(); }));
+    $("btnGuestWrong").addEventListener("click", () => act(async () => { await guessIn($("guestFrame"), $("inpWrong").value); log("Guest made a wrong guess."); report(); }));
+    $("btnGuestSolve").addEventListener("click", () => act(async () => { await guessIn($("guestFrame"), $("inpTarget").value); log("Guest solved."); report(); }));
+    $("btnHostSolve").addEventListener("click", () => act(async () => { await guessIn($("hostFrame"), $("inpTarget").value); log("Host solved."); report(); }));
+    $("btnGuestHint").addEventListener("click", () => act(async () => {
+      const g = $("guestFrame");
+      g.contentDocument.getElementById("btnMpHint").click();
+      await sleep(300);
+      log("Guest asked for a hint.");
+      report();
+    }));
+    // Type "aegis" into the guest guess bar and report the dropdown contents — with
+    // manufacturer search ON, entries from Aegis Dynamics must appear (issue 3).
+    $("btnMfrTest").addEventListener("click", () => act(async () => {
+      const g = $("guestFrame");
+      const d = g.contentDocument;
+      const input = d.getElementById("mpGuessSearch");
+      input.value = "aegis";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+      await sleep(250);
+      const sug = d.getElementById("mpGuessSuggestions");
+      const items = [...(sug?.children ?? [])].map((c) => c.textContent);
+      log(`Mfr search "aegis": ${items.length} suggestions` + (items.length ? `\n${items.slice(0, 5).join("\n")}` : " — NONE (manufacturer search NOT working?)"));
+      input.value = "";
+      input.dispatchEvent(new Event("input", { bubbles: true }));
+    }));
+    $("btnReport").addEventListener("click", report);
+
+    // ---------- UX measurement helpers (UX pass 2026-12-28) ----------
+    // The snapshot tool cannot see inside iframes, so these buttons measure geometry in
+    // BOTH frames at a true 1280 px width and dump the numbers into #log.
+
+    // Widen both iframes to 1280 px (the panes become horizontally scrollable) so the
+    // measurement reflects a desktop window, not the ~620 px pane.
+    function widenFrames() {
+      document.querySelector(".panes").style.gridTemplateColumns = "1296px 1296px";
+      for (const f of [$("hostFrame"), $("guestFrame")]) f.style.width = "1280px";
+    }
+
+    const rect = (el) => {
+      const b = el.getBoundingClientRect();
+      return `(${b.x.toFixed(0)},${b.y.toFixed(0)} ${b.width.toFixed(0)}x${b.height.toFixed(0)})`;
+    };
+    const shown = (el) => el && !el.classList.contains("hidden") && el.offsetParent !== null;
+
+    // Measure the visible game screen of one iframe: head row, guess-bar order, round
+    // buttons, bulb, overflow.
+    function measureGame(d, label) {
+      const out = [`${label}`];
+      const scr = d.querySelector(".screen:not(.hidden)");
+      out.push(`screen=${scr?.id} clientW=${d.documentElement.clientWidth} scrollW=${d.documentElement.scrollWidth} overflowX=${d.documentElement.scrollWidth > d.documentElement.clientWidth}`);
+      const head = scr?.querySelector(".game-head");
+      if (head) for (const c of head.children) {
+        if (!shown(c)) continue;
+        out.push(`head  ${c.className || c.tagName} ${rect(c)} "${c.textContent.replace(/\s+/g, " ").trim().slice(0, 48)}"`);
+      }
+      const bar = [...(scr?.querySelectorAll(".guess-bar") ?? [])].find(shown);
+      if (bar) for (const c of bar.children) {
+        if (!shown(c)) continue;
+        out.push(`bar   #${c.id || c.className} ${rect(c)}`);
+      }
+      const pick = [...(scr?.querySelectorAll(".mp-pick") ?? [])].find(shown);
+      if (pick) for (const c of pick.children) {
+        if (!shown(c)) continue;
+        out.push(`pick  #${c.id || c.className} ${rect(c)}`);
+      }
+      for (const b of scr?.querySelectorAll(".roundbtn, .bulb") ?? []) {
+        if (!shown(b)) continue;
+        out.push(`round #${b.id} ${rect(b)}`);
+      }
+      return out.join("\n");
+    }
+
+    $("btnInspect").addEventListener("click", () => act(async () => {
+      widenFrames();
+      await sleep(350);
+      const lines = [measureGame($("hostFrame").contentDocument, "HOST"), "", measureGame($("guestFrame").contentDocument, "GUEST")];
+      log(lines.join("\n"));
+    }));
+
+    // Drive the HOST frame into a single-player game (hints ON, help modal closed) and
+    // measure its head + guess bar for the SP↔MP comparison. Ends any MP room in that frame.
+    $("btnSpRef").addEventListener("click", () => act(async () => {
+      const h = $("hostFrame");
+      await reloadFrame(h);
+      const d = h.contentDocument;
+      d.getElementById("btnSinglePlayer").click();
+      await sleep(150);
+      const hints = d.getElementById("chkHints");
+      if (!hints.checked) { hints.checked = true; hints.dispatchEvent(new Event("change", { bubbles: true })); }
+      d.getElementById("btnFilterNext").click();
+      await sleep(400);
+      const help = d.getElementById("helpModal");
+      if (help && !help.classList.contains("hidden")) d.getElementById("btnHelpClose").click();
+      widenFrames();
+      await sleep(350);
+      log(measureGame(h.contentDocument, "SP-REF (host frame; MP room here is gone — Reset/Setup to redo MP)"));
+    }));
+
+    // Guest frame → MP join screen: verify the live pool preview updates with the content
+    // filters and check its placement/tidiness numbers.
+    $("btnJoinCheck").addEventListener("click", () => act(async () => {
+      const g = $("guestFrame");
+      await reloadFrame(g);
+      const d = g.contentDocument;
+      d.getElementById("btnMultiPlayer").click();
+      await sleep(200);
+      widenFrames();
+      await sleep(250);
+      const read = () => {
+        const el = d.getElementById("mpHostPoolCount");
+        const box = el.closest(".mp-filters");
+        const card = el.closest(".mp-card");
+        return `poolText="${el.textContent}" poolRect=${rect(el)} filtersBox=${rect(box)} hostCard=${rect(card)} joinW=${d.documentElement.clientWidth} overflowX=${d.documentElement.scrollWidth > d.documentElement.clientWidth}`;
+      };
+      const lines = ["default: " + read()];
+      for (const id of ["mpUnreleased", "mpSpecial", "mpShips"]) {
+        const c = d.getElementById(id);
+        c.checked = !c.checked;
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+        await sleep(120);
+        lines.push(`after toggle ${id}: ` + read());
+        c.checked = !c.checked;
+        c.dispatchEvent(new Event("change", { bubbles: true }));
+        await sleep(120);
+      }
+      // Danish check: switch language inside the guest frame and read the preview string
+      d.getElementById("langBtn").click();
+      await sleep(100);
+      d.querySelector('[data-lang="da"]').click();
+      await sleep(150);
+      lines.push("DA: " + read());
+      d.getElementById("langBtn").click();
+      await sleep(100);
+      d.querySelector('[data-lang="en"]').click();
+      log(lines.join("\n"));
+    }));
+  </script>
+</body>
+</html>

@@ -53,6 +53,7 @@ function applyLang() {
   });
   renderHead();
   updatePoolCount();
+  updateMpHostPool(); // MP host pool preview is JS-set (no data-i18n) — refresh on language switch (UX pass 2026-12-28)
   updatePlaceholder();
 }
 
@@ -114,7 +115,9 @@ function updatePoolCount() {
   if (!state.dataset.length) return;
   try {
     const pool = buildPool(state.dataset, currentFilter());
-    $("poolCount").textContent = `Pool: ${pool.length} entries`;
+    // i18n (UX pass 2026-12-28): was hardcoded "Pool: N entries" — the Danish UI now
+    // gets "Pulje: N objekter" like every other string (key shared with the MP host preview)
+    $("poolCount").textContent = t("poolPreview")(pool.length);
     $("filterError").classList.toggle("hidden", currentFilter().ships || currentFilter().vehicles);
     updatePlaceholder();
   } catch {
@@ -792,6 +795,8 @@ document.addEventListener("click", (e) => {
     !e.target.closest(".modal-panel") &&
     !e.target.closest("#btnHelp") &&
     !e.target.closest("#btnSettings") &&
+    !e.target.closest("#btnMpHelp") &&
+    !e.target.closest("#btnMpSettings") &&
     !e.target.closest("#btnFilterNext") &&
     !e.target.closest("#btnPlayAgain")
   ) {
@@ -866,6 +871,10 @@ const mp = {
   pendingInvite: null, // room code from an invite deep link, awaiting the nickname popup
   myRounds: [], // session stats: [{round, shipName, guesses, won}] for THIS session only
   lastScoreboard: [], // latest scoreboard snapshot (roundEnd / sessionEnd / room)
+  guessed: new Set(), // ships already guessed THIS round (client mirror of the server rule)
+  hintsShown: [], // hints revealed this round via the server ({key, arg})
+  hintDone: false, // server said "no more hints"
+  solved: false, // this client solved the current round (input locked)
 };
 
 function mpSend(obj) {
@@ -886,6 +895,13 @@ function mpReset() {
   // 2026-12-27): leaving/resetting clears them, nothing is ever persisted
   mp.myRounds = [];
   mp.lastScoreboard = [];
+  mp.guessed = new Set();
+  mp.hintsShown = [];
+  mp.hintDone = false;
+  mp.solved = false;
+  $("mpHintText").textContent = "";
+  $("btnMpHint")?.classList.remove("lit");
+  hideMpHintPop();
   $("mpStatsModal").classList.add("hidden");
   try { mp.ws?.close(); } catch { /* ignore */ }
   mp.ws = null;
@@ -938,6 +954,22 @@ function mpActiveCount() {
   return (mp.room?.players ?? []).filter((p) => p.connected && !p.left).length;
 }
 
+// Session options (mfrSearch/hints/...) arrive with room/roundStart broadcasts and
+// drive the client UI exactly like the single-player filter: manufacturer matching in
+// the suggestion dropdown, and the 💡 bulb button (user issue 3, 2026-12-28).
+function mpApplyOptions(options) {
+  if (!options) return;
+  const bulb = $("btnMpHint");
+  bulb.classList.toggle("hidden", !options.hints || mp.solved);
+}
+
+// The stats/gear/? round-button group lives inside the guess bar for SP parity; during
+// the style-2 picking phase (no guess bar) it is relocated into the pick row so the
+// three buttons stay visible in every MP phase.
+function mpPlaceTools(parent) {
+  parent.appendChild($("mpTools"));
+}
+
 function mpHandle(m) {
   switch (m.t) {
     case "joined":
@@ -953,12 +985,20 @@ function mpHandle(m) {
       return;
     case "room":
       mp.room = m.room;
+      if (m.room.poolSize != null) $("mpPoolCount").textContent = String(m.room.poolSize);
+      mpApplyOptions(m.room.options);
       if (!$("screen-mp-lobby").classList.contains("hidden")) renderLobby();
       if (m.room.phase === "picking") mpShowPicking();
       return;
     case "roundStart":
       mp.round = m.round;
       if (m.pool?.length) mp.pool = m.pool;
+      if (m.poolSize != null) $("mpPoolCount").textContent = String(m.poolSize);
+      mpApplyOptions(m.options);
+      mp.guessed = new Set();
+      mp.hintsShown = [];
+      mp.hintDone = false;
+      mp.solved = false;
       // A new round always supersedes the round-end modal (host-driven or bot-driven)
       $("mpRoundModal").classList.add("hidden");
       $("mpBoardBody").innerHTML = "";
@@ -966,9 +1006,14 @@ function mpHandle(m) {
       $("mpGuessSearch").value = "";
       $("mpGuessSearch").disabled = false;
       $("btnMpGuess").disabled = false;
+      $("mpGuessCount").textContent = "0";
+      $("mpHintText").textContent = "";
+      $("btnMpHint").classList.remove("lit");
+      hideMpHintPop();
       $("mpPhaseMsg").textContent = t("mpGuessHint");
       $("mpPickArea").classList.add("hidden");
       $("mpGuessBar").classList.remove("hidden");
+      mpPlaceTools($("mpGuessBar")); // stats/gear/? ride in the guess bar (SP parity)
       $("mpProgressLabel").textContent = `0/${mpActiveCount()}`;
       mpGuessSuggest.close();
       renderMpHead();
@@ -979,12 +1024,39 @@ function mpHandle(m) {
       // Non-hosts: voluntary leave during the round (mirrors the lobby's Leave)
       $("btnMpGameLeave").classList.toggle("hidden", mpIsHost());
       show("screen-mp-game");
+      $("mpGuessSearch").focus();
       return;
     case "feedback":
       $("mpBoardBody").prepend(guessRow({ entry: m.entry, fb: m.cols }, true));
-      $("mpGuessSearch").disabled = true;
-      $("btnMpGuess").disabled = true;
-      $("mpPhaseMsg").textContent = t("mpWaitingRound");
+      mp.guessed.add(m.shipId);
+      $("mpGuessCount").textContent = String(m.guesses ?? 0);
+      $("mpGuessSearch").value = "";
+      if (m.won) {
+        // Solved: lock the input exactly like single-player; the round ends when the
+        // last active player solves (server-side), so wait for the others.
+        mp.solved = true;
+        $("mpGuessSearch").disabled = true;
+        $("btnMpGuess").disabled = true;
+        $("mpPhaseMsg").textContent = t("mpWaitingRound");
+      } else {
+        // Unlimited guesses (user request 2026-12-28): stay in the round, re-focus
+        $("mpPhaseMsg").textContent = t("mpGuessHint");
+        $("mpGuessSearch").focus();
+      }
+      return;
+    case "hint":
+      // Server-computed hint (weak descriptors, max 3 per round — SP parity)
+      if (m.done) {
+        mp.hintDone = true;
+        $("mpHintText").textContent = t("hintDone");
+        renderMpHintsPopup();
+        $("btnMpHint").classList.add("lit");
+      } else if (m.revealed) {
+        mp.hintsShown.push(m.revealed);
+        $("mpHintText").textContent = t(m.revealed.key)(m.revealed.arg);
+        renderMpHintsPopup();
+        $("btnMpHint").classList.add("lit");
+      }
       return;
     case "progress":
       $("mpProgressLabel").textContent = `${m.finished}/${m.total}`;
@@ -1008,6 +1080,11 @@ function mpHandle(m) {
       return;
     case "error": {
       if (m.code === "kicked") return; // victim socket is closed by the server
+      // In-game errors (duplicate guess etc.) belong in the guess bar, not the join gate
+      if (!$("screen-mp-game").classList.contains("hidden") && m.code !== "kicked") {
+        $("mpPhaseMsg").textContent = m.message ?? "Error";
+        return;
+      }
       // Route join errors to whichever gate is open: the invite popup first, else the
       // join screen (a failed deep-link join must not leave the popup silently stuck)
       if (!$("mpNickModal").classList.contains("hidden")) {
@@ -1046,7 +1123,18 @@ function mpMakeSuggester(inputId, boxId, submitBtnId) {
   function matches() {
     const q = input.value.trim().toLowerCase();
     if (!q) return [];
-    return mp.pool.filter((e) => e.name.toLowerCase().includes(q));
+    // Manufacturer search (user issue 3, 2026-12-28): when the session enabled it,
+    // manufacturer name AND code match, and rows show "Name — Manufacturer", exactly
+    // like the single-player dropdown. Already-guessed ships are filtered out of the
+    // guess input (SP parity: duplicates don't count and shouldn't be suggested).
+    const mfr = !!mp.room?.options?.mfrSearch;
+    const isGuess = input.id === "mpGuessSearch";
+    return mp.pool.filter(
+      (e) =>
+        (e.name.toLowerCase().includes(q) ||
+          (mfr && (String(e.manufacturer ?? "").toLowerCase().includes(q) || String(e.manufacturerCode ?? "").toLowerCase().includes(q)))) &&
+        !(isGuess && mp.guessed.has(e.id))
+    );
   }
   function close() {
     box.classList.add("hidden");
@@ -1075,7 +1163,7 @@ function mpMakeSuggester(inputId, boxId, submitBtnId) {
       div.id = `${boxId}-opt-${i}`;
       div.setAttribute("role", "option");
       div.setAttribute("aria-selected", "false");
-      div.textContent = e.name;
+      div.textContent = mp.room?.options?.mfrSearch ? `${e.name} — ${e.manufacturer}` : e.name;
       div.addEventListener("mousedown", (ev) => {
         ev.preventDefault();
         s.pending = e;
@@ -1125,6 +1213,74 @@ function mpMakeSuggester(inputId, boxId, submitBtnId) {
 const mpPickSuggest = mpMakeSuggester("mpPickSearch", "mpPickSuggestions", "btnMpPick");
 const mpGuessSuggest = mpMakeSuggester("mpGuessSearch", "mpGuessSuggestions", "btnMpGuess");
 
+// ---------- MP hints (bulb, user issue 3: hints enabled in host settings must work) ----------
+// Hints are computed SERVER-side (the client never sees the target) and handed out one
+// at a time, max 3 per round — the same weak descriptors and cap as single-player.
+// The popup mirrors the SP hint popup: below the bulb, revealed hints stay visible,
+// "No more hints." appears only after the side text has shown it too.
+let mpHintPopEl = null;
+function renderMpHintsPopup() {
+  if (!mpHintPopEl) {
+    mpHintPopEl = document.createElement("div");
+    mpHintPopEl.id = "mpHintPop";
+    mpHintPopEl.className = "hint-pop hidden";
+    document.body.appendChild(mpHintPopEl);
+  }
+  mpHintPopEl.innerHTML =
+    `<button class="hint-close" aria-label="${escapeHtml(t("closeLabel"))}">✕</button>` +
+    `<strong>${escapeHtml(t("hintsAllTitle"))}</strong>` +
+    mp.hintsShown.map((h) => `<div>${escapeHtml(t(h.key)(h.arg))}</div>`).join("") +
+    (mp.hintDone ? `<div class="hint-done">${escapeHtml(t("hintDone"))}</div>` : "");
+  const r = $("btnMpHint").getBoundingClientRect();
+  mpHintPopEl.style.top = `${r.bottom + 8}px`;
+  mpHintPopEl.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 340))}px`;
+}
+function hideMpHintPop() {
+  mpHintPopEl?.classList.add("hidden");
+}
+$("btnMpHint").addEventListener("click", () => {
+  mpSend({ t: "hint" });
+  renderMpHintsPopup();
+  mpHintPopEl?.classList.remove("hidden");
+  $("btnMpHint").classList.add("lit");
+});
+document.addEventListener("click", (e) => {
+  if (e.target.closest?.("#mpHintPop .hint-close")) hideMpHintPop();
+  if (mpHintPopEl && !e.target.closest?.("#mpHintPop") && !e.target.closest?.("#btnMpHint")) hideMpHintPop();
+});
+
+// ---------- MP gear + ? buttons (SP parity: the round-button trio lives in the bar) ----------
+// The gear shows the SESSION's settings (read-only — filters are the host's choice at
+// create time); the ? opens the same how-to-play modal as single-player.
+function renderMpSettingsModal() {
+  const o = mp.room?.options ?? {};
+  const rows = [
+    ["ships", o.ships],
+    ["groundVehicles", o.vehicles],
+    ["includeUnreleased", o.includeUnreleased],
+    ["mfrSearch", o.mfrSearch],
+    ["hintsLabel", o.hints],
+    ["specialLabel", o.special],
+  ];
+  const body = $("settingsBody");
+  body.innerHTML = "";
+  for (const [key, on] of rows) {
+    const tr = document.createElement("tr");
+    const tdName = document.createElement("td");
+    tdName.textContent = t(key);
+    const tdVal = document.createElement("td");
+    tdVal.textContent = on == null ? "—" : on ? t("settingsOn") : t("settingsOff");
+    tdVal.style.color = on ? "var(--green)" : "var(--muted)";
+    tr.append(tdName, tdVal);
+    body.appendChild(tr);
+  }
+}
+$("btnMpSettings").addEventListener("click", () => {
+  renderMpSettingsModal();
+  $("settingsModal").classList.remove("hidden");
+});
+$("btnMpHelp").addEventListener("click", openHelp);
+
 function mpShowPicking() {
   // A new round's pick phase supersedes the round-end modal. Without this, a host (or bot)
   // that advances rounds quickly leaves the pick UI — and the guest — trapped behind a
@@ -1135,6 +1291,8 @@ function mpShowPicking() {
   $("mpPhaseMsg").textContent = t("mpPickHint");
   $("mpPickArea").classList.remove("hidden");
   $("mpGuessBar").classList.add("hidden");
+  mpPlaceTools($("mpPickArea")); // keep stats/gear/? reachable during picking
+  if (mp.room?.poolSize != null) $("mpPoolCount").textContent = String(mp.room.poolSize);
   $("mpPickSearch").value = "";
   // Round header must reflect the NEW room/round, not the previous session's leftovers
   $("mpRoundLabel").textContent = `${Math.max(1, mp.room?.round ?? 1)}/${mp.room?.rounds ?? "?"}`;
@@ -1197,6 +1355,12 @@ function renderLobby() {
     : t("mpWaitingHost");
 }
 
+// Solve time as m:ss (scoreboard tie-break transparency, user request 2026-12-28)
+function mpFmtTime(ms) {
+  const s = Math.max(0, Math.round(ms / 1000));
+  return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`;
+}
+
 function mpShowEnd(m, session) {
   const r = mp.room;
   mp.lastEndSession = session;
@@ -1210,7 +1374,7 @@ function mpShowEnd(m, session) {
   // † leaver legend only when the scoreboard actually contains leavers
   $("mpLeftLegend").classList.toggle("hidden", !(m.scoreboard ?? []).some((p) => p.left));
   if (!session) {
-    for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", ""]) {
+    for (const label of ["mpColsPlayer", "mpColsShip", "mpColsGuesses", "mpColsTime", ""]) {
       const th = document.createElement("th");
       th.textContent = label ? t(label) : "";
       endHead.appendChild(th);
@@ -1218,7 +1382,7 @@ function mpShowEnd(m, session) {
     for (const row of m.rows ?? []) {
       const entry = mp.pool.find((p) => p.id === row.shipId);
       const tr = document.createElement("tr");
-      for (const c of [nameOf(row.playerId), entry ? displayName(entry) : row.shipId ?? "—", row.guesses ?? "—", row.won ? "★" : ""]) {
+      for (const c of [nameOf(row.playerId), entry ? displayName(entry) : row.shipId ?? "—", row.guesses ?? "—", row.timeMs != null ? mpFmtTime(row.timeMs) : "—", row.won ? "★" : ""]) {
         const td = document.createElement("td");
         td.textContent = String(c);
         tr.appendChild(td);
@@ -1230,14 +1394,18 @@ function mpShowEnd(m, session) {
   const scoreBody = $("mpScoreBody");
   scoreHead.innerHTML = "";
   scoreBody.innerHTML = "";
-  for (const label of ["mpColsPlayer", "mpColsGuesses", "mpColsWins", ""]) {
+  // Scoreboard arrives pre-sorted by the server: fewest total guesses first, then
+  // fastest total time (user request 2026-12-28) — rendered in that order as-is.
+  for (const label of ["mpColsPlayer", "mpColsGuesses", "mpColsTime", "mpColsWins", ""]) {
     const th = document.createElement("th");
-    th.textContent = t(label);
+    // Same guard as the round table above: the trailing "" spacer column must not go
+    // through t() (tidiness parity, UX pass 2026-12-28)
+    th.textContent = label ? t(label) : "";
     scoreHead.appendChild(th);
   }
   for (const p of m.scoreboard ?? []) {
     const tr = document.createElement("tr");
-    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, p.guesses, p.wins, ""]) {
+    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, p.guesses, p.timeMs != null ? mpFmtTime(p.timeMs) : "—", p.wins, ""]) {
       const td = document.createElement("td");
       td.textContent = String(c ?? "");
       tr.appendChild(td);
@@ -1302,7 +1470,7 @@ function renderMpStatsModal() {
 
   const sHead = $("mpStatsScoreHead");
   sHead.innerHTML = "";
-  for (const key of ["mpColsPlayer", "mpColsGuesses", "mpColsWins"]) {
+  for (const key of ["mpColsPlayer", "mpColsGuesses", "mpColsTime", "mpColsWins"]) {
     const th = document.createElement("th");
     th.textContent = t(key);
     sHead.appendChild(th);
@@ -1312,10 +1480,10 @@ function renderMpStatsModal() {
   // Live scoreboard: prefer the latest end-of-round snapshot, fall back to room state
   const board = mp.lastScoreboard.length
     ? mp.lastScoreboard
-    : (mp.room?.players ?? []).map((p) => ({ nickname: p.nickname, guesses: p.guesses, wins: p.wins, left: p.left }));
+    : (mp.room?.players ?? []).map((p) => ({ nickname: p.nickname, guesses: p.guesses, timeMs: p.timeMs, wins: p.wins, left: p.left }));
   for (const p of board) {
     const tr = document.createElement("tr");
-    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, String(p.guesses ?? ""), String(p.wins ?? "")]) {
+    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, String(p.guesses ?? ""), p.timeMs != null ? mpFmtTime(p.timeMs) : "—", String(p.wins ?? "")]) {
       const td = document.createElement("td");
       td.textContent = c;
       tr.appendChild(td);
@@ -1343,8 +1511,35 @@ $("btnMultiPlayer").addEventListener("click", () => {
   $("mpJoinError").classList.add("hidden");
   // Nickname is never prefilled (user request 2026-12-27): every join asks fresh
   $("mpNick").value = "";
+  updateMpHostPool(); // issue 4 (2026-12-28): host sees the pool size before creating
   show("screen-mp-join");
 });
+
+// Live pool preview for the host settings card (user issue 4): same computation the
+// single-player filter screen uses (buildPool over the local dataset). Manufacturer
+// search / hints don't change the pool, so only the four content filters matter.
+function updateMpHostPool() {
+  const el = $("mpHostPoolCount");
+  if (!el) return;
+  if (!state.dataset.length) {
+    el.textContent = "";
+    return;
+  }
+  try {
+    const pool = buildPool(state.dataset, {
+      ships: $("mpShips").checked,
+      vehicles: $("mpVehicles").checked,
+      includeUnreleased: $("mpUnreleased").checked,
+      special: $("mpSpecial").checked,
+    });
+    el.textContent = t("poolPreview")(pool.length);
+  } catch {
+    el.textContent = "";
+  }
+}
+for (const id of ["mpShips", "mpVehicles", "mpUnreleased", "mpSpecial"]) {
+  $(id)?.addEventListener("change", updateMpHostPool);
+}
 
 // ---------- invite deep link (user request 2026-12-27) ----------
 // The invite link/QR points straight at the room: opening it shows ONLY the nickname
@@ -1566,6 +1761,9 @@ async function boot() {
   // show ONLY the nickname popup; joining lands the player in the lobby waiting area
   const invite = mpInviteCode();
   if (invite) openMpNickModal(invite);
+  // Dev-QA marker (dev-duo.html waits for this after reloading an iframe): the app has
+  // booted, the dataset is loaded and the first screen is shown.
+  window.__fgBooted = true;
 }
 
 boot();

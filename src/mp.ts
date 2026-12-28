@@ -1,6 +1,11 @@
 // mp.ts — multiplayer WebSocket layer (PROJ-002a, WR-045 spec, DEC-027/028).
 // Rooms are in-memory; ALL feedback is computed server-side from public/js/logic.js
 // so clients never hold the hidden target. Contract: docs/MP-PROTOCOL.md.
+//
+// Scoring (user request 2026-12-28): every player may guess unlimited times per round
+// (exactly like single-player) until they solve it. A round is won by the player with
+// the FEWEST guesses; ties are broken by the FASTEST total solve time. The same rule
+// orders the overall scoreboard (fewest total guesses, then fastest total time).
 import type { IncomingMessage, Server } from "node:http";
 import { readFile } from "node:fs/promises";
 import { randomUUID } from "node:crypto";
@@ -31,10 +36,17 @@ type Player = {
   host: boolean;
   connected: boolean;
   left: boolean;
-  wins: number;
-  guesses: number;
-  guess?: string; // ship id guessed this round
+  wins: number; // round wins across the session
+  guesses: number; // total guesses across the session (scoreboard order)
+  timeMs: number; // total solve time across the session (tie-break)
+  solved: boolean; // solved the CURRENT round (guessing locked)
+  roundGuesses: number; // guesses used in the current round
+  guessedIds: Set<string>; // ships already guessed THIS round (duplicates don't count)
+  roundStart?: number; // ms timestamp when the current round began
+  solvedAt?: number; // ms timestamp of the winning guess this round
+  guess?: string; // last ship id guessed this round (reveal row)
   pick?: string; // ship id chosen in style 2
+  hintIdx: number; // hints revealed this round (server-side, capped at 3)
 };
 
 type Room = {
@@ -51,6 +63,7 @@ type Room = {
 const rooms = new Map<string, Room>();
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1 (MP-PROTOCOL)
 const MAX_PLAYERS = 8;
+const MAX_HINTS = 3; // same cap as single-player (logic.js computeHints)
 
 const active = (r: Room) => r.players.filter((p) => !p.left && p.connected);
 const nicknameOk = (s: unknown): s is string =>
@@ -93,6 +106,18 @@ function roomState(r: Room) {
     rounds: r.settings.rounds,
     style: r.settings.style,
     hostId: r.players.find((p) => p.host)?.id ?? null,
+    // Session filters the CLIENTS need for UI parity with single-player: manufacturer
+    // search changes autocomplete, hints toggle the bulb button (user issue 3).
+    // poolSize powers the "Pool: N" counter and the host's settings preview (issue 4).
+    options: {
+      mfrSearch: r.settings.mfrSearch,
+      hints: r.settings.hints,
+      ships: r.settings.ships,
+      vehicles: r.settings.vehicles,
+      includeUnreleased: r.settings.includeUnreleased,
+      special: r.settings.special,
+    },
+    poolSize: r.pool.length,
     players: r.players.map((p) => ({
       id: p.id,
       nickname: p.nickname,
@@ -100,6 +125,8 @@ function roomState(r: Room) {
       left: p.left,
       wins: p.wins,
       guesses: p.guesses,
+      timeMs: p.timeMs,
+      solved: p.solved,
     })),
   };
 }
@@ -109,14 +136,25 @@ function broadcastRoom(r: Room): void {
 function error(ws: WebSocket, code: string, message: string): void {
   send(ws, { t: "error", code, message });
 }
+// Scoreboard ordered by the session rule: fewest total guesses first, then fastest
+// total time ("whoever has less guesses at the top" — user request 2026-12-28).
+// Leavers sink to the bottom but keep their row (WR-045 req 10).
 function scoreboard(r: Room) {
-  return r.players.map((p) => ({
-    playerId: p.id,
-    nickname: p.nickname,
-    wins: p.wins,
-    guesses: p.guesses,
-    left: p.left,
-  }));
+  return r.players
+    .map((p) => ({
+      playerId: p.id,
+      nickname: p.nickname,
+      wins: p.wins,
+      guesses: p.guesses,
+      timeMs: p.timeMs,
+      left: p.left,
+    }))
+    .sort((a, b) => {
+      if (a.left !== b.left) return a.left ? 1 : -1;
+      if (a.guesses !== b.guesses) return a.guesses - b.guesses;
+      if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
+      return a.nickname.localeCompare(b.nickname);
+    });
 }
 
 // Minimal client-facing pool (id + names) so autocomplete and style-2 picks work
@@ -148,22 +186,39 @@ function derange(players: Player[], assignments: Record<string, string>): Record
   return out;
 }
 
-function pendingGuesses(r: Room): Player[] {
-  return active(r).filter((p) => !p.guess);
+// A round ends when every active player has SOLVED it (unlimited guesses each —
+// user request 2026-12-28). Previously "guessed once"; now "solved".
+function pendingSolvers(r: Room): Player[] {
+  return active(r).filter((p) => !p.solved);
+}
+
+function targetFor(r: Room, p: Player): unknown {
+  return r.settings.style === 2 ? r.pool.find((e: any) => e.id === r.assignments?.[p.id]) : r.target;
 }
 
 function endRound(r: Room): void {
   r.phase = "roundEnd";
-  const guessers = active(r).filter((p) => p.guess);
-  const best = guessers.length ? Math.min(...guessers.map((p) => p.guesses)) : 0;
-  for (const p of guessers) if (p.guesses === best) p.wins += 1; // ties share the win
+  const solvers = active(r).filter((p) => p.solved);
+  // Round winner: fewest guesses this round; tie-break: fastest solve time.
+  let winnerId: string | null = null;
+  if (solvers.length) {
+    const best = Math.min(...solvers.map((p) => p.roundGuesses));
+    const tied = solvers.filter((p) => p.roundGuesses === best);
+    const bestTime = Math.min(...tied.map((p) => p.solvedAt ?? 0));
+    winnerId = tied.find((p) => (p.solvedAt ?? 0) === bestTime)?.id ?? null;
+    if (winnerId) {
+      const w = solvers.find((p) => p.id === winnerId);
+      if (w) w.wins += 1;
+    }
+  }
   const rows = r.players
     .filter((p) => !p.left)
     .map((p) => ({
       playerId: p.id,
       shipId: p.guess ?? (r.assignments?.[p.id] ?? null),
-      guesses: p.guess ? p.guesses : null,
-      won: Boolean(p.guess) && p.guesses === best,
+      guesses: p.solved ? p.roundGuesses : null,
+      timeMs: p.solved ? Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) : null,
+      won: p.id === winnerId,
     }));
   broadcast(r, { t: "roundEnd", round: r.round, rows, scoreboard: scoreboard(r) });
   broadcastRoom(r);
@@ -181,23 +236,36 @@ async function beginRound(r: Room): Promise<void> {
     broadcast(r, { t: "error", code: "emptyPool", message: "No ships match the session filters" });
     return;
   }
+  const now = Date.now();
   for (const p of r.players) {
+    p.solved = false;
+    p.roundGuesses = 0;
+    p.roundStart = now;
+    p.solvedAt = undefined;
     p.guess = undefined;
     p.pick = undefined;
+    p.hintIdx = 0;
+    p.guessedIds = new Set();
   }
   r.assignments = undefined;
   if (r.settings.style === 1) {
-    r.target = logic.pickTarget(r.pool, null);
+    // Test/QA hook: MP_TEST_TARGET_ID forces a deterministic target so automated
+    // clients (and manual browser QA) know the answer without any production leak —
+    // the env var is never set on the hosted instance.
+    const forced = process.env.MP_TEST_TARGET_ID;
+    r.target = (forced && r.pool.find((e: any) => e.id === forced)) || logic.pickTarget(r.pool, null);
     r.phase = "guessing";
-    broadcast(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r) });
+    broadcast(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
   } else {
+    // Picking phase: clients react to the room broadcast (phase === "picking");
+    // roomState already carries poolSize + options for the head counters.
     r.phase = "picking";
     broadcastRoom(r);
   }
 }
 
 function maybeEndRound(r: Room): void {
-  if (r.phase === "guessing" && pendingGuesses(r).length === 0) endRound(r);
+  if (r.phase === "guessing" && pendingSolvers(r).length === 0) endRound(r);
 }
 
 function maybeAssignStyle2(r: Room): void {
@@ -208,7 +276,7 @@ function maybeAssignStyle2(r: Room): void {
   for (const p of active(r)) picks[p.id] = p.pick as string;
   r.assignments = derange(active(r), picks);
   r.phase = "guessing";
-  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, pool: minimalPool(r) });
+  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
 }
 
 async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; room?: Room }): Promise<void> {
@@ -226,18 +294,28 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       }
       case "guess": {
         if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
-        if (me.guess) return error(ws, "alreadyGuessed", "One guess per round");
-        const logic = await loadLogic();
-        const target = r.settings.style === 2 ? r.pool.find((e: any) => e.id === r.assignments?.[me.id]) : r.target;
+        if (me.solved) return error(ws, "alreadySolved", "Already solved this round");
         const guessEntry = r.pool.find((e: any) => e.id === msg.shipId);
         if (!guessEntry) return error(ws, "badShip", "Ship not in session pool");
+        // Duplicate guesses don't count (single-player parity: SP blocks them too)
+        if (me.guessedIds.has(msg.shipId)) return error(ws, "alreadyGuessed", "Already guessed that ship");
+        const logic = await loadLogic();
+        const target = targetFor(r, me);
         const fb = logic.compareGuess(guessEntry, target);
+        me.guessedIds.add(msg.shipId);
         me.guess = msg.shipId;
-        me.guesses += 1;
+        me.guesses += 1; // session total (scoreboard)
+        me.roundGuesses += 1; // this round (round scoring)
+        if (fb.won) {
+          me.solved = true;
+          me.solvedAt = Date.now();
+          // Session total solve time (scoreboard tie-break: fastest overall wins).
+          me.timeMs += Math.max(0, me.solvedAt - (me.roundStart ?? me.solvedAt));
+        }
         send(ws, {
           t: "feedback",
           shipId: msg.shipId,
-          guesses: me.guesses,
+          guesses: me.roundGuesses, // this round's count, like single-player's counter
           won: fb.won,
           entry: guessEntry, // full dataset entry so the client can render the row
           cols: {
@@ -251,9 +329,23 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
             year: fb.year,
           },
         });
-        broadcast(r, { t: "progress", finished: active(r).length - pendingGuesses(r).length, total: active(r).length });
+        broadcast(r, { t: "progress", finished: active(r).length - pendingSolvers(r).length, total: active(r).length });
+        broadcastRoom(r); // live scoreboard/solved state for everyone
         maybeEndRound(r);
         return;
+      }
+      case "hint": {
+        // Server-side hints: the target stays hidden, the server hands out the same
+        // weak descriptors single-player uses (logic.js computeHints), max 3 per round.
+        if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
+        if (!r.settings.hints) return error(ws, "hintsOff", "Hints are disabled for this session");
+        const logic = await loadLogic();
+        const target = targetFor(r, me);
+        const all = logic.computeHints(target);
+        if (me.hintIdx >= Math.min(MAX_HINTS, all.length))
+          return send(ws, { t: "hint", done: true, revealed: null });
+        const h = all[me.hintIdx++];
+        return send(ws, { t: "hint", done: false, revealed: h });
       }
       case "kick": {
         if (!me.host) return error(ws, "notHost", "Host only");
@@ -326,13 +418,18 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         left: false,
         wins: 0,
         guesses: 0,
+        timeMs: 0,
+        solved: false,
+        roundGuesses: 0,
+        hintIdx: 0,
+        guessedIds: new Set(),
       };
       room.players.push(player);
       rooms.set(code, room);
       conn.player = player;
       conn.room = room;
       room.pool = await loadPool(room.settings);
-      send(ws, { t: "joined", playerId: player.id, code, pool: minimalPool(room) });
+      send(ws, { t: "joined", playerId: player.id, code, pool: minimalPool(room), poolSize: room.pool.length });
       broadcastRoom(room);
       return;
     }
@@ -352,11 +449,16 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         left: false,
         wins: 0,
         guesses: 0,
+        timeMs: 0,
+        solved: false,
+        roundGuesses: 0,
+        hintIdx: 0,
+        guessedIds: new Set(),
       };
       room.players.push(player);
       conn.player = player;
       conn.room = room;
-      send(ws, { t: "joined", playerId: player.id, code: room.code, pool: minimalPool(room) });
+      send(ws, { t: "joined", playerId: player.id, code: room.code, pool: minimalPool(room), poolSize: room.pool.length });
       broadcastRoom(room);
       return;
     }
@@ -371,13 +473,14 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
     }
     default:
       return error(ws, "unknown", `Unknown message ${String(t)}`);
-  }
+    }
 }
 
 function markLeft(r: Room, p: Player): void {
   if (p.left) return;
   p.left = true;
   p.connected = false;
+  // A leaver who had not solved yet can no longer hold the round open.
   broadcast(r, { t: "room", room: roomState(r) });
   maybeEndRound(r);
 }
@@ -419,4 +522,3 @@ export function attachMultiplayer(server: Server): void {
     });
   });
 }
-
