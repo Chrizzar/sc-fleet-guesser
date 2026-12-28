@@ -1,6 +1,6 @@
 # Star Citizen Ship Guesser — Multiplayer
 
-A Wordle-style guessing game for Star Citizen ships and ground vehicles, similar to [stardle.net/unlimited](https://stardle.net/unlimited).
+A Wordle-style guessing game for Star Citizen ships and ground vehicles.
 
 ## Game concept
 
