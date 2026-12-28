@@ -18,8 +18,9 @@ All messages are JSON objects with a `t` (type) field. Feedback is computed **se
 | `hint` | – | Next server-computed hint for this player's target (session option `hints`; max 3 per round) |
 | `kick` | `playerId` | Host only |
 | `nextRound` | – | Host only; after `roundEnd` |
+| `restart` | – | Host only; from the FINAL `roundEnd` — wipes scores/wins and restarts at round 1 (user request 2026-12-28) |
 | `stop` | – | Host only; ends session at any time |
-| `leave` | – | Voluntary leave (rejoin allowed if space, DEC-027) |
+| `leave` | – | Voluntary leave (rejoin allowed if space, DEC-027). Host-leave rules: mid-game → the next remaining player is PROMOTED (`promoted`); at game end (final round reached) → the session ends for everyone (`sessionEnd`, reason `hostLeft`) |
 
 ## Server → client
 | t | Fields | Notes |
@@ -29,10 +30,12 @@ All messages are JSON objects with a `t` (type) field. Feedback is computed **se
 | `error` | `code`, `message` | e.g. room full, bad code, kicked, alreadySolved, hintsOff |
 | `roundStart` | `round`, `assignments{playerId→shipId}` (style 2) or `null` (style 1), `pool[...]`, `poolSize`, `options{…}` | Target itself is NEVER sent |
 | `feedback` | `shipId`, `entry` (full guessed dataset entry), `cols{length,cost,cargo,crew,year,roles,ship,manufacturer states+dirs}`, `won`, `guesses` (this round's count) | Private to the guessing client; entry lets the client render the row |
-| `hint` | `done`, `revealed{key, arg}` | One weak hint per request; `done` when the 3-hint cap is reached |
+| `hint` | `done`, `revealed{key, arg}` | One weak hint per request; hints are computed ONCE per round (no repeats; identical sequence for every player when all guess the same target); `done` at the 3-hint cap |
 | `progress` | `finished`, `total` | Broadcast; live solved counter |
-| `roundEnd` | `rows[{playerId, shipId, guesses, timeMs, won}]`, `scoreboard[{playerId, nickname, wins, guesses, timeMs, left}]` (pre-sorted) | Reveal after every active player solved |
-| `sessionEnd` | `scoreboard[...]` | Includes players who left (WR-045 req 10) |
+| `roundEnd` | `round`, `final` (true on the last round → clients show the Game-over window), `rows[{playerId, shipId, guesses, timeMs, won}]` (sorted fewest guesses first), `scoreboard[...]` (pre-sorted) | Reveal after every active player solved; clients wait for the winning tile animation before showing it |
+| `sessionEnd` | `reason` (`hostStopped` / `roundsDone` / `hostLeft` / `allLeft`), `scoreboard[...]` | Includes players who left (WR-045 req 10) |
+| `promoted` | `playerId` | A remaining player became host after the old host left mid-game |
+| `restarted` | – | Scores wiped; a `roundStart` for round 1 follows |
 | `kicked` | `playerId` | Broadcast; victim gets `error` + close |
 | `roomClosed` | `reason` | Host stopped or room dissolved |
 

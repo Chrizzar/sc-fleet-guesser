@@ -406,9 +406,36 @@
       </div>
       <!-- † legend: the scoreboard marks leavers with † (WR-045 req 10); explained here -->
       <p id="mpLeftLegend" class="mp-left-legend hidden" data-i18n="mpLeftMark">† = left the session</p>
+      <!-- Waiting status for players (user request 2026-12-28): left corner, white, same
+           text size as the Leave button — replaces the bare button row for non-hosts -->
+      <div class="mp-round-foot">
+        <span id="mpWaitHost" class="mp-wait-host hidden"></span>
+        <span class="mp-round-btns">
+          <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
+          <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- FINAL round-end window (user request 2026-12-28): confetti shower + game/round
+       winners + full scoreboard; the host can restart the game from here -->
+  <div id="mpFinalModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpFinalTitle">
+    <div class="modal-panel">
+      <h3 id="mpFinalTitle" data-i18n="mpFinalTitle">Game over</h3>
+      <p id="mpFinalWinner" class="mp-final-winner"></p>
+      <p id="mpFinalRoundWinner" class="subtitle"></p>
+      <h3 data-i18n="mpScoreboard">Scoreboard</h3>
+      <div class="stats-table-wrap">
+        <table class="stats-table">
+          <thead><tr id="mpFinalScoreHead"></tr></thead>
+          <tbody id="mpFinalScoreBody"></tbody>
+        </table>
+      </div>
+      <p id="mpFinalLeftLegend" class="mp-left-legend hidden" data-i18n="mpLeftMark">† = left the session</p>
       <div class="btn-row end">
-        <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
-        <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
+        <button id="btnMpRestart" class="hidden" data-i18n="mpRestart">Restart game</button>
+        <button id="btnMpFinalLeave" class="secondary" data-i18n="mpLeave">Leave</button>
       </div>
     </div>
   </div>

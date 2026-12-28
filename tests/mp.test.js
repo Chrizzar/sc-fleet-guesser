@@ -62,6 +62,43 @@ function waitFor(list, pred, timeoutMs = 4000) {
   });
 }
 
+// Like waitFor, but REMOVES the matched message from the list. Long multi-round
+// flows replay the same message types (roundEnd in round 1 and round 2, hints per
+// request), so non-consuming waits would keep matching the FIRST occurrence.
+// `from` skips messages before a recorded mark (list.splice shifts later indices,
+// so marks captured before any splice stay valid).
+function waitForTake(list, pred, timeoutMs = 4000, from = 0) {
+  return new Promise((resolve, reject) => {
+    const take = () => {
+      for (let i = from; i < list.length; i++) {
+        if (pred(list[i])) {
+          const [hit] = list.splice(i, 1);
+          return hit;
+        }
+      }
+      return null;
+    };
+    const iv = setInterval(() => {
+      const hit = take();
+      if (hit) {
+        clearInterval(iv);
+        clearTimeout(t);
+        resolve(hit);
+      }
+    }, 20);
+    const t = setTimeout(() => {
+      clearInterval(iv);
+      reject(new Error("timeout waiting for message"));
+    }, timeoutMs);
+    const first = take();
+    if (first) {
+      clearInterval(iv);
+      clearTimeout(t);
+      resolve(first);
+    }
+  });
+}
+
 before(async () => {
   // Read the dataset FIRST so the server can be spawned with a deterministic target
   const data = JSON.parse(readFileSync(new URL("../data/ships.json", import.meta.url), "utf8"));
@@ -315,4 +352,131 @@ test("multiplayer: style 1 same target for all, wrong guesses keep the round ope
   assert.equal(fin.scoreboard.length, 2);
   h1.close();
   h2.close();
+});
+
+test("multiplayer: hints are identical across players and never repeat (style 1)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "HHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: true, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "HGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  // Both players walk their hint sequence; the server list is computed ONCE per
+  // round, so both sequences must be identical and contain no repeats
+  // (user report 2026-12-28: "Manufacturer starts with R." appeared twice).
+  // waitForTake CONSUMES each hint so repeated types don't re-match.
+  const hostKeys = [];
+  const guestKeys = [];
+  for (let i = 0; i < 3; i++) {
+    host.send(JSON.stringify({ t: "hint" }));
+    guest.send(JSON.stringify({ t: "hint" }));
+    hostKeys.push((await waitForTake(hm, (m) => m.t === "hint" && !m.done)).revealed.key);
+    guestKeys.push((await waitForTake(gm, (m) => m.t === "hint" && !m.done)).revealed.key);
+  }
+  assert.equal(new Set(hostKeys).size, hostKeys.length, "no duplicate hints for one player");
+  assert.deepEqual(guestKeys, hostKeys, "same target -> identical hint sequence for every player");
+  host.close();
+  guest.close();
+});
+
+test("multiplayer: final-round flag, restart resets scores, host promotion, host-leave-at-end kicks", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "RAHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 2, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "RAGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  // All repeated message types are consumed (waitForTake) so later rounds/promotion
+  // never re-match an earlier round's message.
+  await waitForTake(hm, (m) => m.t === "roundStart" && m.round === 1);
+
+  // Round 1: both solve -> roundEnd with final === false
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitForTake(hm, (m) => m.t === "feedback" && m.won === true);
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  const end1 = await waitForTake(hm, (m) => m.t === "roundEnd" && m.round === 1);
+  assert.equal(end1.final, false, "round 1 of 2 is not final");
+  host.send(JSON.stringify({ t: "nextRound" }));
+  await waitForTake(hm, (m) => m.t === "roundStart" && m.round === 2);
+
+  // Round 2: both solve -> roundEnd with final === true
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitForTake(hm, (m) => m.t === "feedback" && m.won === true);
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  const end2 = await waitForTake(hm, (m) => m.t === "roundEnd" && m.round === 2);
+  assert.equal(end2.final, true, "last round is flagged final");
+  assert.ok(end2.scoreboard.some((p) => p.guesses >= 2), "scores accumulated before restart");
+
+  // Host restarts from the final window: scores wiped, back to round 1
+  const mark = hm.length;
+  host.send(JSON.stringify({ t: "restart" }));
+  await waitForTake(hm, (m) => m.t === "restarted", 4000, mark);
+  const r1again = await waitForTake(hm, (m) => m.t === "roundStart" && m.round === 1, 4000, mark);
+  assert.equal(r1again.round, 1);
+  const reset = await waitForTake(hm, (m) => m.t === "room" && m.room.players.every((p) => p.guesses === 0 && p.wins === 0), 4000, mark);
+  assert.ok(reset, "restart resets guesses and round wins");
+
+  // Host leaves MID-game -> the guest is promoted and can keep playing
+  const gmark = gm.length;
+  host.close();
+  const promoted = await waitFor(gm, (m) => m.t === "promoted");
+  const guestId = gm.find((m) => m.t === "joined").playerId;
+  assert.equal(promoted.playerId, guestId, "remaining player is promoted to host");
+  await waitForTake(gm, (m) => m.t === "room" && m.room.hostId === guestId, 4000, gmark);
+  // The new host can still drive the game: solve the round alone (host is gone)
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitForTake(gm, (m) => m.t === "feedback" && m.won === true, 4000, gmark);
+  await waitForTake(gm, (m) => m.t === "roundEnd", 4000, gmark);
+
+  // Now finish the session (round 1 of 2 done; advance to round 2 and finish it)
+  guest.send(JSON.stringify({ t: "nextRound" }));
+  await waitForTake(gm, (m) => m.t === "roundStart" && m.round === 2, 4000, gmark);
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  const endFinal = await waitForTake(gm, (m) => m.t === "roundEnd", 4000, gmark);
+  assert.equal(endFinal.final, true);
+  // Host-leave rule for a DIFFERENT room: game over + host leaves -> everyone kicked
+  const host2 = await connect();
+  const hm2 = messages(host2);
+  host2.send(JSON.stringify({
+    t: "create",
+    nickname: "KHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj2 = await waitFor(hm2, (m) => m.t === "joined");
+  const guest2 = await connect();
+  const gm2 = messages(guest2);
+  guest2.send(JSON.stringify({ t: "join", code: hj2.code, nickname: "KGuest" }));
+  await waitFor(hm2, (m) => m.t === "room" && m.room.players.length === 2);
+  host2.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm2, (m) => m.t === "roundStart");
+  host2.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm2, (m) => m.t === "feedback" && m.won === true);
+  guest2.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm2, (m) => m.t === "roundEnd"); // final=true (rounds=1)
+  // Host leaves at game end -> session ends for everyone (kicked)
+  host2.close();
+  const kicked = await waitFor(gm2, (m) => m.t === "sessionEnd");
+  assert.equal(kicked.reason, "hostLeft", "host leaving at game end ends the session");
+  await new Promise((resolve) => {
+    if (guest2.readyState === 3) return resolve();
+    guest2.once("close", resolve);
+    setTimeout(resolve, 2000);
+  });
+  assert.ok(guest2.readyState === 3, "players are disconnected when the host leaves at game end");
+  guest.close();
 });

@@ -754,6 +754,12 @@ document.addEventListener("keydown", (e) => {
       mpDismissRoundModal();
       return;
     }
+    // Final window (user request 2026-12-28): guest-only dismissal, same rule as the
+    // round modal — the host keeps it because "Restart game" lives inside.
+    if (!$("mpFinalModal").classList.contains("hidden")) {
+      if (!mpIsHost()) $("mpFinalModal").classList.add("hidden");
+      return;
+    }
     // MP dialogs added 2026-12-27: session stats closes like other modals; the invite
     // popup cancels (Escape = "not now", lands on the mode screen behind it)
     if (!$("mpStatsModal").classList.contains("hidden")) {
@@ -875,6 +881,8 @@ const mp = {
   hintsShown: [], // hints revealed this round via the server ({key, arg})
   hintDone: false, // server said "no more hints"
   solved: false, // this client solved the current round (input locked)
+  wonAt: 0, // timestamp of the local winning guess (round-end window waits for the animation)
+  endToken: 0, // invalidates a pending round-end window when a new round starts
 };
 
 function mpSend(obj) {
@@ -899,6 +907,8 @@ function mpReset() {
   mp.hintsShown = [];
   mp.hintDone = false;
   mp.solved = false;
+  mp.wonAt = 0;
+  mp.endToken++;
   $("mpHintText").textContent = "";
   $("btnMpHint")?.classList.remove("lit");
   hideMpHintPop();
@@ -906,6 +916,7 @@ function mpReset() {
   try { mp.ws?.close(); } catch { /* ignore */ }
   mp.ws = null;
   $("mpRoundModal").classList.add("hidden");
+  $("mpFinalModal").classList.add("hidden");
   $("mpPlayersModal").classList.add("hidden");
   $("btnMpGameLeave").classList.add("hidden");
   // Previous-room state must not leak into the next room (live QA 2026-12-27: the old
@@ -970,6 +981,22 @@ function mpPlaceTools(parent) {
   parent.appendChild($("mpTools"));
 }
 
+// Host-only head controls (Players / Stop Game / Leave for guests). Called on room
+// updates and when a player is promoted to host after the old host left
+// (user request 2026-12-28), so controls always match mpIsHost().
+function mpSyncHostControls() {
+  const host = mpIsHost();
+  $("btnMpPlayers").classList.toggle("hidden", !host);
+  $("btnMpStop").classList.toggle("hidden", !host);
+  $("btnMpGameLeave").classList.toggle("hidden", host);
+  // If the round-over modal is open, a newly promoted host gains the "Next round"
+  // button and loses the waiting-for-host message (promotion mid-round, 2026-12-28).
+  if (!$("mpRoundModal").classList.contains("hidden")) {
+    $("btnMpNext").classList.toggle("hidden", mp.lastEndSession || !host);
+    if (host) $("mpWaitHost").classList.add("hidden");
+  }
+}
+
 function mpHandle(m) {
   switch (m.t) {
     case "joined":
@@ -987,6 +1014,7 @@ function mpHandle(m) {
       mp.room = m.room;
       if (m.room.poolSize != null) $("mpPoolCount").textContent = String(m.room.poolSize);
       mpApplyOptions(m.room.options);
+      mpSyncHostControls();
       if (!$("screen-mp-lobby").classList.contains("hidden")) renderLobby();
       if (m.room.phase === "picking") mpShowPicking();
       return;
@@ -994,13 +1022,20 @@ function mpHandle(m) {
       mp.round = m.round;
       if (m.pool?.length) mp.pool = m.pool;
       if (m.poolSize != null) $("mpPoolCount").textContent = String(m.poolSize);
-      mpApplyOptions(m.options);
       mp.guessed = new Set();
       mp.hintsShown = [];
       mp.hintDone = false;
+      // Reset the solve state BEFORE applying the options: the old order left
+      // mp.solved === true from the previous round, so the hints bulb stayed hidden
+      // from round 2 onwards (user report 2026-12-28).
       mp.solved = false;
+      mp.wonAt = 0;
+      mp.endToken++;
+      mpApplyOptions(m.options);
       // A new round always supersedes the round-end modal (host-driven or bot-driven)
+      // and the final window (host restart, user request 2026-12-28).
       $("mpRoundModal").classList.add("hidden");
+      $("mpFinalModal").classList.add("hidden");
       $("mpBoardBody").innerHTML = "";
       $("mpRoundLabel").textContent = `${mp.round}/${mp.room?.rounds ?? mp.round}`;
       $("mpGuessSearch").value = "";
@@ -1032,8 +1067,12 @@ function mpHandle(m) {
       $("mpGuessCount").textContent = String(m.guesses ?? 0);
       $("mpGuessSearch").value = "";
       if (m.won) {
-        // Solved: lock the input exactly like single-player; the round ends when the
-        // last active player solves (server-side), so wait for the others.
+        // Solved: confetti + pop sound (user request 2026-12-28: "add back the
+        // confetti animation for guessing correct — remember the sounds"), lock the
+        // input, and remember WHEN we won so the round-end window can wait for the
+        // tile animation to finish before it appears.
+        try { playCelebration(); } catch { /* celebration must never break the game */ }
+        mp.wonAt = Date.now();
         mp.solved = true;
         $("mpGuessSearch").disabled = true;
         $("btnMpGuess").disabled = true;
@@ -1061,17 +1100,53 @@ function mpHandle(m) {
     case "progress":
       $("mpProgressLabel").textContent = `${m.finished}/${m.total}`;
       return;
-    case "roundEnd":
+    case "roundEnd": {
       mpTrackRound(m);
       mp.lastScoreboard = m.scoreboard ?? [];
-      mpShowEnd(m, false);
+      // User request 2026-12-28: let the winning tile animation finish before the
+      // round-over window appears — the round is only "over" for the player once
+      // the window is shown. Animation is ~2.5 s; wait out the remainder.
+      const token = ++mp.endToken;
+      const REVEAL_MS = (COLUMNS.length - 1) * 312 + 300 + 400; // tiles + fade + margin
+      const wait = mp.wonAt ? Math.max(0, REVEAL_MS - (Date.now() - mp.wonAt)) : 0;
+      setTimeout(() => {
+        if (token !== mp.endToken) return; // a new round/restart started while we waited
+        if (m.final) mpShowFinal(m);
+        else mpShowEnd(m, false);
+      }, wait);
       return;
-    case "sessionEnd":
+    }
+    case "sessionEnd": {
       // Deactivate first: the host may close the socket right after, and the
       // close handler must not replace the final scoreboard with an error.
       mp.active = false;
       mp.lastScoreboard = m.scoreboard ?? [];
+      // A host leaving at game end kicks everyone (user request 2026-12-28): the
+      // session-over window replaces whatever is on screen.
+      $("mpFinalModal").classList.add("hidden");
+      $("mpRoundModal").classList.add("hidden");
       mpShowEnd(m, true);
+      return;
+    }
+    case "restarted":
+      // Host restarted the game from the final window (user request 2026-12-28):
+      // scores are wiped server-side; the coming roundStart rebuilds the screen.
+      mp.myRounds = [];
+      mp.lastScoreboard = [];
+      $("mpFinalModal").classList.add("hidden");
+      $("mpRoundModal").classList.add("hidden");
+      return;
+    case "promoted":
+      // A player was promoted to host after the old host left (user request
+      // 2026-12-28). The room broadcast with the new hostId follows this message,
+      // so adopt it optimistically first — otherwise mpSyncHostControls would
+      // still see the old host and hide the host controls.
+      if (m.playerId === mp.playerId && mp.room) {
+        mp.room.hostId = mp.playerId;
+        $("mpPhaseMsg").textContent = t("mpYouAreHost");
+        mpSyncHostControls();
+        if (!$("screen-mp-lobby").classList.contains("hidden")) renderLobby();
+      }
       return;
     case "kicked":
       mpReset();
@@ -1413,10 +1488,58 @@ function mpShowEnd(m, session) {
     scoreBody.appendChild(tr);
   }
   $("btnMpNext").classList.toggle("hidden", session || !mpIsHost());
+  // Waiting-for-host message (user request 2026-12-28): players see it in the left
+  // corner of the round-over window instead of the host's "Next round" button.
+  const waitEl = $("mpWaitHost");
+  if (!session && !mpIsHost()) {
+    waitEl.textContent = t("mpWaitHostNext")(m.round, mp.room?.rounds ?? "?");
+    waitEl.classList.remove("hidden");
+  } else {
+    waitEl.classList.add("hidden");
+  }
   $("mpRoundModal").classList.remove("hidden");
   // Focus enters the dialog (same pattern as the reset confirmation): the primary action
   // gets focus so keyboard/screen-reader users land on the meaningful choice
   ($("btnMpNext").classList.contains("hidden") ? $("btnMpEndLeave") : $("btnMpNext")).focus();
+}
+
+// ---------- FINAL round-end window (user request 2026-12-28) ----------
+// Custom "Game over" window: confetti shower, the game winner (top of the sorted
+// scoreboard) plus the last round's winner, the full scoreboard, and a host-only
+// "Restart game" button. Shown instead of the regular round-over modal on the
+// final round (server sends roundEnd with final=true).
+function mpShowFinal(m) {
+  const r = mp.room;
+  const nameOf = (id) => r?.players.find((p) => p.id === id)?.nickname ?? "?";
+  const board = m.scoreboard ?? [];
+  const champ = board.find((p) => !p.left);
+  $("mpFinalWinner").textContent = champ ? t("mpFinalWinner")(champ.nickname) : "";
+  const rowWin = (m.rows ?? []).find((row) => row.won);
+  $("mpFinalRoundWinner").textContent = rowWin ? t("mpFinalRoundWin")(nameOf(rowWin.playerId)) : "";
+  $("mpFinalLeftLegend").classList.toggle("hidden", !board.some((p) => p.left));
+  const head = $("mpFinalScoreHead");
+  const body = $("mpFinalScoreBody");
+  head.innerHTML = "";
+  body.innerHTML = "";
+  for (const label of ["mpColsPlayer", "mpColsGuesses", "mpColsTime", "mpColsWins", ""]) {
+    const th = document.createElement("th");
+    th.textContent = label ? t(label) : "";
+    head.appendChild(th);
+  }
+  for (const p of board) {
+    const tr = document.createElement("tr");
+    for (const c of [`${p.nickname}${p.left ? " †" : ""}`, p.guesses, p.timeMs != null ? mpFmtTime(p.timeMs) : "—", p.wins, ""]) {
+      const td = document.createElement("td");
+      td.textContent = String(c ?? "");
+      tr.appendChild(td);
+    }
+    body.appendChild(tr);
+  }
+  $("btnMpRestart").classList.toggle("hidden", !mpIsHost());
+  $("mpFinalModal").classList.remove("hidden");
+  // Confetti shower for the finale (sound included via playCelebration)
+  try { playCelebration(); } catch { /* celebration must never break the window */ }
+  (mpIsHost() ? $("btnMpRestart") : $("btnMpFinalLeave")).focus();
 }
 
 // ---------- MP session statistics (user request 2026-12-27) ----------
@@ -1715,6 +1838,27 @@ $("mpRoundModal").addEventListener("keydown", (e) => {
   btns[next].focus();
 });
 $("btnMpEndLeave").addEventListener("click", mpLeaveRoom);
+
+// ---------- final window wiring (user request 2026-12-28) ----------
+$("btnMpRestart").addEventListener("click", () => {
+  $("mpFinalModal").classList.add("hidden");
+  mpSend({ t: "restart" });
+});
+$("btnMpFinalLeave").addEventListener("click", mpLeaveRoom);
+// The final window is a decision dialog like the round modal: guests may dismiss it
+// (Escape/backdrop) to look at the board; the host keeps it (Restart lives inside).
+$("mpFinalModal").addEventListener("click", (e) => {
+  if (e.target === $("mpFinalModal") && !mpIsHost()) $("mpFinalModal").classList.add("hidden");
+});
+$("mpFinalModal").addEventListener("keydown", (e) => {
+  if (e.key !== "Tab") return;
+  const btns = [$("btnMpRestart"), $("btnMpFinalLeave")].filter((b) => !b.classList.contains("hidden"));
+  if (!btns.length) return;
+  const idx = btns.indexOf(document.activeElement);
+  e.preventDefault();
+  const next = e.shiftKey ? (idx <= 0 ? btns.length - 1 : idx - 1) : (idx + 1) % btns.length;
+  btns[next].focus();
+});
 
 $("btnMpPick").addEventListener("click", () => {
   const entry = mpPickSuggest.resolve();

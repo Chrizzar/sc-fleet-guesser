@@ -47,6 +47,7 @@ type Player = {
   guess?: string; // last ship id guessed this round (reveal row)
   pick?: string; // ship id chosen in style 2
   hintIdx: number; // hints revealed this round (server-side, capped at 3)
+  hintList?: { key: string; arg: string }[]; // style 2: per-player hints, computed ONCE per round
 };
 
 type Room = {
@@ -58,6 +59,7 @@ type Room = {
   pool: unknown[];
   target?: unknown;
   assignments?: Record<string, string>;
+  hintList?: { key: string; arg: string }[]; // style 1: shared hints, computed ONCE per round
 };
 
 const rooms = new Map<string, Room>();
@@ -219,8 +221,18 @@ function endRound(r: Room): void {
       guesses: p.solved ? p.roundGuesses : null,
       timeMs: p.solved ? Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) : null,
       won: p.id === winnerId,
-    }));
-  broadcast(r, { t: "roundEnd", round: r.round, rows, scoreboard: scoreboard(r) });
+    }))
+    // Fewest guesses for the CURRENT round on top (user request 2026-12-28), same rule
+    // as the scoreboard; unsolved rows sink to the bottom.
+    .sort((a, b) => {
+      if (a.guesses == null && b.guesses == null) return 0;
+      if (a.guesses == null) return 1;
+      if (b.guesses == null) return -1;
+      if (a.guesses !== b.guesses) return a.guesses - b.guesses;
+      return (a.timeMs ?? 0) - (b.timeMs ?? 0);
+    });
+  const final = r.round >= r.settings.rounds;
+  broadcast(r, { t: "roundEnd", round: r.round, final, rows, scoreboard: scoreboard(r) });
   broadcastRoom(r);
 }
 
@@ -248,14 +260,20 @@ async function beginRound(r: Room): Promise<void> {
     p.guessedIds = new Set();
   }
   r.assignments = undefined;
+  r.hintList = undefined;
   if (r.settings.style === 1) {
     // Test/QA hook: MP_TEST_TARGET_ID forces a deterministic target so automated
     // clients (and manual browser QA) know the answer without any production leak —
     // the env var is never set on the hosted instance.
     const forced = process.env.MP_TEST_TARGET_ID;
     r.target = (forced && r.pool.find((e: any) => e.id === forced)) || logic.pickTarget(r.pool, null);
+    // Hints are computed ONCE per round from the shared target (user request
+    // 2026-12-28): every player then receives the IDENTICAL sequence, and no hint
+    // can repeat (the old per-request re-shuffle could hand out duplicates).
+    r.hintList = r.settings.hints ? logic.computeHints(r.target) : [];
     r.phase = "guessing";
     broadcast(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+    broadcastRoom(r); // keep clients' phase/roster state fresh (e.g. after a restart)
   } else {
     // Picking phase: clients react to the room broadcast (phase === "picking");
     // roomState already carries poolSize + options for the head counters.
@@ -268,13 +286,17 @@ function maybeEndRound(r: Room): void {
   if (r.phase === "guessing" && pendingSolvers(r).length === 0) endRound(r);
 }
 
-function maybeAssignStyle2(r: Room): void {
+async function maybeAssignStyle2(r: Room): Promise<void> {
   if (r.phase !== "picking") return;
   const need = active(r).filter((p) => !p.pick);
   if (need.length) return;
+  const logic = await loadLogic();
   const picks: Record<string, string> = {};
   for (const p of active(r)) picks[p.id] = p.pick as string;
   r.assignments = derange(active(r), picks);
+  // Style 2: every player has their OWN target, so hints are computed once per round
+  // per player (same guarantee: identical to themselves across requests, no repeats).
+  for (const p of active(r)) p.hintList = r.settings.hints ? logic.computeHints(targetFor(r, p)) : [];
   r.phase = "guessing";
   broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
 }
@@ -289,7 +311,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (r.phase !== "picking" || r.settings.style !== 2) return error(ws, "badPhase", "Not picking");
         if (!r.pool.some((e: any) => e.id === msg.shipId)) return error(ws, "badShip", "Ship not in session pool");
         me.pick = msg.shipId;
-        maybeAssignStyle2(r);
+        await maybeAssignStyle2(r);
         return;
       }
       case "guess": {
@@ -335,13 +357,11 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         return;
       }
       case "hint": {
-        // Server-side hints: the target stays hidden, the server hands out the same
-        // weak descriptors single-player uses (logic.js computeHints), max 3 per round.
+        // Hints come from the list computed ONCE at round start (no duplicates, and
+        // identical for every player when everyone guesses the same target).
         if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
         if (!r.settings.hints) return error(ws, "hintsOff", "Hints are disabled for this session");
-        const logic = await loadLogic();
-        const target = targetFor(r, me);
-        const all = logic.computeHints(target);
+        const all = r.settings.style === 2 ? (me.hintList ?? []) : (r.hintList ?? []);
         if (me.hintIdx >= Math.min(MAX_HINTS, all.length))
           return send(ws, { t: "hint", done: true, revealed: null });
         const h = all[me.hintIdx++];
@@ -366,6 +386,21 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (r.round >= r.settings.rounds) return endSession(r, "roundsDone");
         r.round += 1;
         await beginRound(r);
+        return;
+      }
+      case "restart": {
+        // Host-only restart from the FINAL round-end window (user request 2026-12-28):
+        // same room, same players, scores wiped, back to round 1.
+        if (!me.host) return error(ws, "notHost", "Host only");
+        if (r.phase !== "roundEnd") return error(ws, "badPhase", "Round not finished");
+        for (const p of r.players) {
+          p.wins = 0;
+          p.guesses = 0;
+          p.timeMs = 0;
+        }
+        broadcast(r, { t: "restarted" });
+        r.round = 0;
+        await startRound(r);
         return;
       }
       case "stop": {
@@ -480,9 +515,35 @@ function markLeft(r: Room, p: Player): void {
   if (p.left) return;
   p.left = true;
   p.connected = false;
+  // A leaver is no longer the host — without this, roomState.hostId would keep
+  // pointing at the gone host after a promotion and the new host's client
+  // (mpIsHost) would never show the host controls.
+  const wasHost = p.host;
+  p.host = false;
   // A leaver who had not solved yet can no longer hold the round open.
   broadcast(r, { t: "room", room: roomState(r) });
   maybeEndRound(r);
+  if (wasHost) handleHostGone(r);
+  else if (active(r).length === 0) void endSession(r, "allLeft");
+}
+
+// Host-leave rules (user request 2026-12-28):
+//  - game OVER (the final round-end window is up): the session ends for everyone,
+//  - game RUNNING (lobby, picking, guessing, or a non-final round-end): the next
+//    remaining player is promoted to host so the game can continue.
+function handleHostGone(r: Room): void {
+  if (r.phase === "roundEnd" && r.round >= r.settings.rounds) {
+    void endSession(r, "hostLeft");
+    return;
+  }
+  const next = r.players.find((p) => !p.left && p.connected && !p.host);
+  if (next) {
+    next.host = true;
+    broadcast(r, { t: "promoted", playerId: next.id });
+    broadcastRoom(r);
+  } else {
+    void endSession(r, "allLeft");
+  }
 }
 
 async function endSession(r: Room, reason: string): Promise<void> {
@@ -512,12 +573,9 @@ export function attachMultiplayer(server: Server): void {
     ws.on("close", () => {
       if (!conn.player || !conn.room) return;
       // Mid-session disconnect: scoreboard entry survives, flagged as left (WR-045 req 10, DEC-027 rule 5).
+      // markLeft also applies the host-leave rules (promote / end session).
       if (conn.room.players.includes(conn.player) && !conn.player.left) {
-        conn.player.connected = false;
-        conn.player.left = true;
-        broadcastRoom(conn.room);
-        maybeEndRound(conn.room);
-        if (active(conn.room).length === 0) void endSession(conn.room, "allLeft");
+        markLeft(conn.room, conn.player);
       }
     });
   });

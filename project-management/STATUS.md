@@ -1,8 +1,10 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-27 (MP parity batch, user request). Verified: tests 34/34; live
-verification of deep-link popup, SP-style MP dropdowns (style 1+2), session-stats modal,
-nickname-never-remembered. Push held until the user checks locally.
+Last updated: 2026-12-28 (MP multi-round refinements, user request — PROJ-056/057).
+Verified: tests 37/37; browser QA of both host and guest views via dev-duo.html
+(round-over window + waiting message, bulb persistence in round 2, final Game-over
+window with winners + host-only restart, restart score wipe, mid-game host promotion).
+Push held until the user checks locally.
 
 ## Done
 - **Single-player** (PROJ-001…049): full game, content filters, hints, stats, share card,
@@ -40,6 +42,22 @@ nickname-never-remembered. Push held until the user checks locally.
 - **PROJ-055** Nicknames are **never remembered** (fg-nickname reads/writes removed,
   legacy key purged); invite link/QR (?mp=CODE) opens a nickname popup and joins
   straight into the lobby waiting area; join errors route into the popup.
+
+## MP multi-round batch (delivered 2026-12-28, user request — DEC-032/033)
+- **PROJ-056** SP-parity MP layout (Pool/Round left · Guesses/Finished right ·
+  search/Guess/💡/stats/gear/? bar), unlimited guesses with fewest-guesses →
+  fastest-time scoring (round + session), MP hints + manufacturer search,
+  host pool-count preview, dev-duo.html dual-view QA harness.
+- **PROJ-057** Multi-round refinements: round-over window waits for the winning tile
+  animation; non-hosts get a white "waiting for the host…" message in its left corner;
+  hints computed once per round (never repeat; identical across players sharing a
+  target) and reset fresh each round; hints bulb persists across rounds (fixed an
+  ordering bug that hid it from round 2 on); confetti + pop on every correct guess;
+  final round opens a custom **Game-over window** (confetti, game + round winners,
+  scoreboard, host-only **Restart** that wipes scores); host leaving mid-game
+  **promotes** the next player, host leaving at game end **ends the session for
+  everyone** (also fixed: roomState.hostId kept pointing at the gone host after a
+  promotion).
 
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass

@@ -36,6 +36,10 @@
     <button id="btnHostSolve">Host solve</button>
     <button id="btnGuestHint">Guest hint</button>
     <button id="btnMfrTest">Mfr search test</button>
+    <button id="btnNextRound">7 · Next round</button>
+    <button id="btnRestart">8 · Restart (final)</button>
+    <button id="btnHostLeave">9 · Host leaves</button>
+    <label>Rounds <input id="inpRounds" value="2" style="width:50px" /></label>
     <button id="btnReport">Report state</button>
     <button id="btnInspect">3 · Inspect layout</button>
     <button id="btnSpRef">4 · SP reference</button>
@@ -111,10 +115,24 @@
         const sug = d.getElementById("mpGuessSuggestions");
         if (sug && !sug.classList.contains("hidden") && sug.children.length)
           lines.push(`${label} suggestions: ${[...sug.children].slice(0, 3).map((c) => c.textContent).join(" | ")}`);
+        // Host-control visibility (promotion evidence)
+        const vis = (id) => { const el = d.getElementById(id); return el && !el.classList.contains("hidden"); };
+        lines.push(`${label} controls: players=${vis("btnMpPlayers")} stop=${vis("btnMpStop")} leave=${vis("btnMpGameLeave")} next=${vis("btnMpNext")} restart=${vis("btnMpRestart")}`);
       }
       const modal = $("guestFrame").contentDocument.getElementById("mpRoundModal");
-      if (modal && !modal.classList.contains("hidden"))
+      if (modal && !modal.classList.contains("hidden")) {
+        const waitEl = modal.querySelector("#mpWaitHost");
         lines.push("GUEST round modal OPEN: " + modal.textContent.replace(/\s+/g, " ").slice(0, 220));
+        if (waitEl && !waitEl.classList.contains("hidden")) lines.push(`GUEST waiting msg: "${waitEl.textContent}"`);
+      }
+      for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const fin = frame.contentDocument.getElementById("mpFinalModal");
+        if (fin && !fin.classList.contains("hidden")) {
+          lines.push(`${label} FINAL modal OPEN: ` + fin.textContent.replace(/\s+/g, " ").slice(0, 260));
+          const rb = fin.querySelector("#btnMpRestart");
+          lines.push(`${label} restart button visible=${rb && !rb.classList.contains("hidden")}`);
+        }
+      }
       log(lines.join("\n"));
     }
 
@@ -161,6 +179,9 @@
         setVal(h.contentDocument, "mpNick", "Host");
         h.contentDocument.getElementById("mpMfr").checked = true;   // manufacturer search
         h.contentDocument.getElementById("mpHints").checked = true; // hints
+        // Rounds from the harness input (default 2) so multi-round QA is quick.
+        const roundsEl = h.contentDocument.getElementById("mpRounds");
+        if (roundsEl) roundsEl.value = $("inpRounds").value || "2";
         h.contentDocument.getElementById("btnMpCreate").click();
         const code = await waitIn(h, (d) => {
           const el = d.getElementById("mpRoomCode");
@@ -221,6 +242,37 @@
       input.dispatchEvent(new Event("input", { bubbles: true }));
     }));
     $("btnReport").addEventListener("click", report);
+
+    // ---------- multi-round / final-window / host-leave drivers (user request 2026-12-28) ----------
+    // 7 · Next round: click the host's "Next round" button when the round-over modal is up.
+    $("btnNextRound").addEventListener("click", () => act(async () => {
+      const h = $("hostFrame");
+      const btn = h.contentDocument.getElementById("btnMpNext");
+      if (!btn || btn.classList.contains("hidden")) throw new Error("host Next round button not visible");
+      btn.click();
+      await sleep(800);
+      log("Host advanced to the next round.");
+      report();
+    }));
+    // 8 · Restart from the final window (host only button).
+    $("btnRestart").addEventListener("click", () => act(async () => {
+      const h = $("hostFrame");
+      const btn = h.contentDocument.getElementById("btnMpRestart");
+      if (!btn || btn.classList.contains("hidden")) throw new Error("restart button not visible");
+      btn.click();
+      await sleep(900);
+      log("Host restarted the game.");
+      report();
+    }));
+    // 9 · Host leaves mid-game: reload the host frame (drops its socket) — the guest
+    // must be PROMOTED to host (user request 2026-12-28). At game end the same action
+    // instead ends the session for everyone.
+    $("btnHostLeave").addEventListener("click", () => act(async () => {
+      await reloadFrame($("hostFrame"));
+      await sleep(900);
+      log("Host frame reloaded (socket dropped). Guest should now hold the host controls.");
+      report();
+    }));
 
     // ---------- UX measurement helpers (UX pass 2026-12-28) ----------
     // The snapshot tool cannot see inside iframes, so these buttons measure geometry in

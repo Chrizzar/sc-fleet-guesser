@@ -812,6 +812,14 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-players-btn:hover:not(:disabled) { border-color: var(--accent); background: #1a2440; }
 /* † leaver legend under the round/session scoreboard */
 .mp-left-legend { color: var(--muted); font-size: 0.8rem; margin: 8px 0 0; }
+/* Round-over footer (user request 2026-12-28): waiting-for-host message in the LEFT
+   corner, white, same text size as the buttons (0.95rem = global button size); the
+   Next round / Leave buttons stay on the right. */
+.mp-round-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
+.mp-round-btns { display: flex; gap: 12px; margin-left: auto; }
+.mp-wait-host { color: #fff; font-size: 0.95rem; font-weight: 600; }
+/* Final "Game over" window: the winner line is the headline of the dialog */
+.mp-final-winner { font-size: 1.25rem; font-weight: 800; color: #ffd65a; margin: 4px 0 2px; }
 
 /* Invite-link nickname popup (user request 2026-12-27): narrower panel, the input spans
    the full card width like the join screen's nickname field */
