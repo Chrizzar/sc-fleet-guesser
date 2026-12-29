@@ -2405,6 +2405,14 @@ $("btnMpWaitingLeave").addEventListener("click", mpLeaveRoom);
 // In-game leave goes through a confirmation dialog (user request 2026-12-29) —
 // same alertdialog pattern as the stop-game confirm (Tab trap, Escape/outside cancel).
 function openMpLeaveConfirm() {
+  // Solo-host warning (user request 2026-12-29): with NO other connected player in the
+  // room, leaving ends the game for everyone (the server terminates the session when
+  // the last player leaves) — say so instead of promising that other players continue.
+  const others = (mp.room?.players ?? []).filter((p) => !p.left && p.connected && p.id !== mp.playerId).length;
+  const solo = mpIsHost() && others === 0;
+  const bodyEl = $("mpLeaveBody");
+  bodyEl.textContent = t(solo ? "mpLeaveSoloBody" : "mpLeaveConfirmBody");
+  bodyEl.dataset.i18n = solo ? "mpLeaveSoloBody" : "mpLeaveConfirmBody";
   $("mpLeaveModal").classList.remove("hidden");
   $("btnMpLeaveCancel").focus();
 }

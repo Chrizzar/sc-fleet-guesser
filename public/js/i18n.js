@@ -133,6 +133,7 @@ export const STRINGS = {
     mpGuessTimeoutMsg: "Time's up: +1 guess, timer reset.",
     mpLeaveConfirmTitle: "Leave the game?",
     mpLeaveConfirmBody: "You will leave this session right away. The other players continue without you.",
+    mpLeaveSoloBody: "You are the only player in the room — leaving will end the game for everyone.",
     mpLeaveConfirmOk: "Leave",
     // Briefing gate + countdown + waiting room (user request 2026-12-29)
     briefingTitle: "Mission briefing",
@@ -361,6 +362,7 @@ export const STRINGS = {
     mpGuessTimeoutMsg: "Tiden er ude: +1 gæt, timer nulstillet.",
     mpLeaveConfirmTitle: "Forlad spillet?",
     mpLeaveConfirmBody: "Du forlader sessionen med det samme. De andre spillere fortsætter uden dig.",
+    mpLeaveSoloBody: "Du er den eneste spiller i rummet — at forlade vil afslutte spillet for alle.",
     mpLeaveConfirmOk: "Forlad",
     // Briefing-gate + nedtælling + venteværelse (brugernes ønske 2026-12-29)
     briefingTitle: "Missionbriefing",

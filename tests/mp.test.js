@@ -1,4 +1,4 @@
-﻿// mp.test.js ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â automated multi-client integration tests for the multiplayer server (PROJ-002a).
+// mp.test.js ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â automated multi-client integration tests for the multiplayer server (PROJ-002a).
 // Spawns dist/server.js on a private port and drives real WebSocket clients through:
 // nickname gate, room codes, style 2 (cross assignment), UNLIMITED guesses with
 // fewest-guesses ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ fastest-time scoring (user request 2026-12-28), duplicate-guess
@@ -923,6 +923,38 @@ test("multiplayer: idle player is removed from the game (user request 2026-12-29
   } finally {
     srv.kill();
   }
+});
+
+test("multiplayer: the last player leaving terminates the session (user request 2026-12-29)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "LPHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "LPGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  // Guest leaves first: the host is still here, so the session lives on
+  guest.send(JSON.stringify({ t: "leave" }));
+  await waitFor(hm, (m) => m.t === "playerLeft" && m.nickname === "LPGuest");
+  assert.ok(!hm.some((m) => m.t === "sessionEnd"), "session survives while one player remains");
+  // The host is now the LAST player: leaving must terminate the session (no hanging
+  // room). The leaver's own socket is skipped by broadcasts, so the proof is that the
+  // room no longer exists: a fresh join gets "noRoom".
+  host.send(JSON.stringify({ t: "leave" }));
+  await new Promise((r) => setTimeout(r, 500));
+  const probe = await connect();
+  const pm = messages(probe);
+  probe.send(JSON.stringify({ t: "join", code: hj.code, nickname: "LPProbe" }));
+  const gone = await waitFor(pm, (m) => m.t === "error", 4000);
+  assert.equal(gone.code, "noRoom", "the room is gone once the last player leaves");
+  probe.close();
+  guest.close();
+  host.close();
 });
 
 test("multiplayer: room capacity is 8 including the host", async () => {
