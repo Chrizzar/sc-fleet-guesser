@@ -1,7 +1,7 @@
-// mp.test.js ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â automated multi-client integration tests for the multiplayer server (PROJ-002a).
+// mp.test.js — automated multi-client integration tests for the multiplayer server (PROJ-002a).
 // Spawns dist/server.js on a private port and drives real WebSocket clients through:
 // nickname gate, room codes, style 2 (cross assignment), UNLIMITED guesses with
-// fewest-guesses ÃƒÂ¢Ã¢â‚¬Â Ã¢â‚¬â„¢ fastest-time scoring (user request 2026-12-28), duplicate-guess
+// fewest-guesses → fastest-time scoring (user request 2026-12-28), duplicate-guess
 // rejection, server-side hints, kick, session scoreboard incl. leavers, style 1 flow,
 // next-round and host stop. The server is spawned with MP_TEST_TARGET_ID so style-1
 // targets are deterministic (test-only env hook; never set in production).
@@ -45,7 +45,7 @@ function waitFor(list, pred, timeoutMs = 4000) {
       }
     }, 20);
     const t = setTimeout(() => {
-      // The interval MUST be cleared here too ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â a lingering interval keeps the
+      // The interval MUST be cleared here too — a lingering interval keeps the
       // event loop (and the test runner) alive forever after a failed wait.
       clearInterval(iv);
       reject(new Error("timeout waiting for message"));
@@ -185,7 +185,7 @@ test("multiplayer: style 2 round, unlimited guesses, fewest-guesses wins, kick, 
   const fbAnn = await waitFor(annMsgs, (m) => m.t === "feedback" && m.won === true);
   assert.equal(fbAnn.guesses, 2);
   // (The post-solve lock is asserted in the style-1 test, where the round stays open
-  //  after the host solves ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â with two players the round ends the moment both solve.)
+  //  after the host solves — with two players the round ends the moment both solve.)
 
   const end = await waitFor(annMsgs, (m) => m.t === "roundEnd");
   assert.equal(end.rows.length, 2);
@@ -374,7 +374,7 @@ test("multiplayer: style 1 same target for all, wrong guesses keep the round ope
   h1.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
   const fb = await waitFor(m1, (m) => m.t === "feedback");
   assert.ok(fb.cols.length && fb.cols.year, "feedback carries every column");
-  // Host solved (deterministic target) ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â guessing again while the round is still open
+  // Host solved (deterministic target) — guessing again while the round is still open
   // must be rejected with alreadySolved (the lock, user request 2026-12-28)
   h1.send(JSON.stringify({ t: "guess", shipId: shipIds[1] }));
   assert.equal((await waitFor(m1, (m) => m.t === "error" && m.code === "alreadySolved")).code, "alreadySolved");
@@ -584,7 +584,7 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   await waitFor(hm, (m) => m.t === "roundStart");
 
   // Guest burns the normal 3 hints, then takes the give-up popup's extra-hint
-  // path: the list holds one descriptor beyond the cap, so a 4th arrives ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â and
+  // path: the list holds one descriptor beyond the cap, so a 4th arrives — and
   // only once per round.
   for (let i = 0; i < 3; i++) {
     guest.send(JSON.stringify({ t: "hint" }));
@@ -605,7 +605,7 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
   const end = await waitFor(hm, (m) => m.t === "roundEnd");
   // The room state carries extraHintUsed so the client can gray out the popup button
-  // (checked on the LAST room broadcast ÃƒÂ¢Ã¢â€šÂ¬Ã¢â‚¬Â giveUp triggers one, after the hint was used)
+  // (checked on the LAST room broadcast — giveUp triggers one, after the hint was used)
   const rs = hm.filter((m) => m.t === "room").at(-1);
   const me = rs.room.players.find((p) => p.nickname === "GUGuest");
   assert.equal(me.extraHintUsed, true, "roomState exposes extraHintUsed");
@@ -650,7 +650,7 @@ test("multiplayer: a never-playing joiner does not top the final scoreboard (UX 
   const end = await waitFor(hm, (m) => m.t === "roundEnd");
   const sb = end.scoreboard;
   assert.equal(sb[sb.length - 1].nickname, "SFLate", "the never-playing joiner sorts to the bottom");
-  assert.notEqual(sb[0].nickname, "SFLate", "Ã¢â‚¬Â¦and cannot win the game with 0 guesses");
+  assert.notEqual(sb[0].nickname, "SFLate", "…and cannot win the game with 0 guesses");
   host.close();
   guest.close();
   late.close();
@@ -690,7 +690,7 @@ test("multiplayer: briefing gate blocks start until everyone is 'Understood'; co
     assert.ok(err, "start blocked while someone hasn't understood");
     // Both ready -> start proceeds, and a countdown precedes the round. Wait for the
     // room broadcast to show everyone ready FIRST (the client's Start button is
-    // gated the same way) Ã¢â‚¬â€ otherwise the host's start can overtake the guest's
+    // gated the same way) —” otherwise the host's start can overtake the guest's
     // ready message, which travels on a different socket with no ordering guarantee.
     host.send(JSON.stringify({ t: "ready" }));
     guest.send(JSON.stringify({ t: "ready" }));
@@ -873,7 +873,7 @@ test("multiplayer: stop works from the round-end (final) phase (user report 2026
   guest.send(JSON.stringify({ t: "giveUp" }));
   const end = await waitFor(hm, (m) => m.t === "roundEnd");
   assert.equal(end.final, true);
-  // The host stops FROM the final (round-end) phase Ã¢â‚¬â€ the window the user reported as dead
+  // The host stops FROM the final (round-end) phase —” the window the user reported as dead
   host.send(JSON.stringify({ t: "stop" }));
   const fin = await waitFor(hm, (m) => m.t === "sessionEnd");
   assert.equal(fin.reason, "hostStopped");

@@ -1,4 +1,4 @@
-﻿// mp.ts Ã¢â‚¬â€ multiplayer WebSocket layer (PROJ-002a, WR-045 spec, DEC-027/028).
+// mp.ts — multiplayer WebSocket layer (PROJ-002a, WR-045 spec, DEC-027/028).
 // Rooms are in-memory; ALL feedback is computed server-side from public/js/logic.js
 // so clients never hold the hidden target. Contract: docs/MP-PROTOCOL.md.
 //
@@ -59,7 +59,7 @@ type Player = {
   ready: boolean; // pressed "Understood" on the lobby briefing (start gate, user request 2026-12-29)
   waiting: boolean; // joined mid-game: sits in the waiting room until the NEXT round (user request 2026-12-29)
   participated: boolean; // took part in at least one round (scoreboard fairness, UX gate 2026-12-29)
-  lastActionAt?: number; // ms of the last action (guess/hint/pick/mouse) Ã¢â‚¬â€ idle-kick anchor
+  lastActionAt?: number; // ms of the last action (guess/hint/pick/mouse) — idle-kick anchor
   idleWarned: boolean; // the 1-minute idle warning was already sent for this idle spell
 };
 
@@ -82,7 +82,7 @@ const MAX_PLAYERS = 8;
 const MAX_HINTS = 3; // same cap as single-player (logic.js computeHints)
 const HINT_LIST_MAX = MAX_HINTS + 1; // one extra beyond the cap: the give-up popup's reward
 // Reconnect grace (user request 2026-12-29): a dropped socket keeps the player's slot,
-// score and round state for this long Ã¢â‚¬â€ refresh / browser-back lands back in the game.
+// score and round state for this long — refresh / browser-back lands back in the game.
 // Tests shorten it via MP_RECONNECT_GRACE_MS (never set in production).
 const RECONNECT_GRACE_MS = Number(process.env.MP_RECONNECT_GRACE_MS) > 0 ? Number(process.env.MP_RECONNECT_GRACE_MS) : 120_000;
 // Abandoned-room TTL: a room with zero connected players for this long ends itself.
@@ -189,7 +189,7 @@ function error(ws: WebSocket, code: string, message: string): void {
   send(ws, { t: "error", code, message });
 }
 // Scoreboard ordered by the session rule: fewest total guesses first, then fastest
-// total time ("whoever has less guesses at the top" Ã¢â‚¬â€ user request 2026-12-28).
+// total time ("whoever has less guesses at the top" — user request 2026-12-28).
 // Leavers sink to the bottom but keep their row (WR-045 req 10).
 function scoreboard(r: Room) {
   return r.players
@@ -205,7 +205,7 @@ function scoreboard(r: Room) {
     .sort((a, b) => {
       if (a.left !== b.left) return a.left ? 1 : -1;
       // Never-participating joiners sit below every player who actually played
-      // (UX gate 2026-12-29), but above nobody Ã¢â‚¬â€ leavers stay last.
+      // (UX gate 2026-12-29), but above nobody — leavers stay last.
       if (a.participated !== b.participated) return a.participated ? -1 : 1;
       if (a.guesses !== b.guesses) return a.guesses - b.guesses;
       if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
@@ -242,7 +242,7 @@ function derange(players: Player[], assignments: Record<string, string>): Record
   return out;
 }
 
-// A round ends when every active player has SOLVED it (unlimited guesses each Ã¢â‚¬â€
+// A round ends when every active player has SOLVED it (unlimited guesses each —
 // user request 2026-12-28). Previously "guessed once"; now "solved". Players who
 // GAVE UP are out of the round too (they stay in the game for the next round).
 function pendingSolvers(r: Room): Player[] {
@@ -311,7 +311,7 @@ async function beginRound(r: Room): Promise<void> {
   // Waiting-room joiners (user request 2026-12-29) take part from THIS round on.
   // Participation flag (UX gate 2026-12-29): a player who NEVER took part in a round
   // must not top the final scoreboard with 0 guesses while everyone else carries
-  // give-up/timeout penalties Ã¢â‚¬â€ they sort to the bottom instead.
+  // give-up/timeout penalties — they sort to the bottom instead.
   for (const p of r.players) if (!p.left && p.connected && !p.waiting) p.participated = true;
   for (const p of r.players) p.waiting = false;
   // Star Citizen-themed countdown before EVERY round (user request 2026-12-29):
@@ -341,7 +341,7 @@ async function beginRound(r: Room): Promise<void> {
   r.hintList = undefined;
   if (r.settings.style === 1) {
     // Test/QA hook: MP_TEST_TARGET_ID forces a deterministic target so automated
-    // clients (and manual browser QA) know the answer without any production leak Ã¢â‚¬â€
+    // clients (and manual browser QA) know the answer without any production leak —
     // the env var is never set on the hosted instance.
     const forced = process.env.MP_TEST_TARGET_ID;
     r.target = (forced && r.pool.find((e: any) => e.id === forced)) || logic.pickTarget(r.pool, null);
@@ -382,7 +382,7 @@ async function maybeAssignStyle2(r: Room): Promise<void> {
   for (const p of active(r)) picks[p.id] = p.pick as string;
   r.assignments = derange(active(r), picks);
   // Style 2 giver attribution (user request 2026-12-29): the derange step loses the
-  // pickerÃ¢â€ â€™target pairing, so recompute it here Ã¢â‚¬â€ "your ship came from <giver>".
+  // picker→target pairing, so recompute it here — "your ship came from <giver>".
   const givers: Record<string, string> = {};
   for (const p of active(r)) {
     const g = active(r).find((q) => picks[q.id] === r.assignments?.[p.id]);
@@ -410,7 +410,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         // Unique picks (user request 2026-12-29): every picked ship must go to exactly
         // ONE different player. Duplicate picks broke the derangement (two players could
         // end up with the same ship, or a player with their own pick), so they are
-        // rejected here Ã¢â‚¬â€ first come, first served.
+        // rejected here — first come, first served.
         if (active(r).some((q) => q.id !== me.id && q.pick === msg.shipId))
           return error(ws, "shipTaken", "That ship is already taken this round");
         me.pick = msg.shipId;
@@ -429,7 +429,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         const target = targetFor(r, me);
         const fb = logic.compareGuess(guessEntry, target);
         // The feedback cell bundle is built ONCE and reused for the history snapshot
-        // (compareGuess returns individual fields, not a cols object Ã¢â‚¬â€ the resume
+        // (compareGuess returns individual fields, not a cols object — the resume
         // path needs the exact same shape the live feedback message carries).
         const colsOut = {
           ship: fb.ship,
@@ -456,7 +456,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           me.timeMs += Math.max(0, me.solvedAt - (me.roundStart ?? me.solvedAt)) + (me.hintTimeMs ?? 0);
           // Solvers-so-far snapshot (user request 2026-12-28): the round-over window
           // opens PER PLAYER right after their solve, so solved players need the
-          // current result list + finished counter. Sent to SOLVED players only Ã¢â‚¬â€
+          // current result list + finished counter. Sent to SOLVED players only —
           // players still guessing never receive other players' rows (anti-cheat).
           const solvers = active(r).filter((p) => p.solved);
           const solversMsg = {
@@ -498,7 +498,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           return send(ws, { t: "hint", done: true, revealed: null });
         const h = all[me.hintIdx++];
         // Hint cost (user request 2026-12-29): +1 guess and +15 s on the player's
-        // totals Ã¢â‚¬â€ the bulb is no longer free. (The give-up popup's reward hint below
+        // totals — the bulb is no longer free. (The give-up popup's reward hint below
         // stays free: it compensates for forfeiting the round.)
         me.guesses += 1;
         me.roundGuesses += 1;
@@ -514,7 +514,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       }
       case "giveUpChoice": {
         // Button 1 of the give-up popup (user request 2026-12-28): "give it another
-        // try with 1 extra hint" Ã¢â‚¬â€ reveals the next unrevealed hint from the once-
+        // try with 1 extra hint" — reveals the next unrevealed hint from the once-
         // per-round list (the list holds one extra descriptor beyond the normal cap).
         // Once per round per player; works even when the session hints option is off.
         if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
@@ -528,7 +528,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       }
       case "giveUp": {
         // Button 2 of the give-up popup (user request 2026-12-28): forfeit THIS round
-        // only Ã¢â‚¬â€ no round win Ã¢â‚¬â€ with a penalty on the session totals: +10 guesses and
+        // only — no round win — with a penalty on the session totals: +10 guesses and
         // +5 minutes (scoreboard order + tie-break). The player stays in the game for
         // the next round. The round proceeds without them (pendingSolvers excludes
         // gave-up players), so the others can still finish.
@@ -716,7 +716,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         hintTimeMs: 0,
         gaveUp: false,
         extraHintUsed: false,
-        ready: midGameJoin, // already in the game Ã¢â‚¬â€ no briefing gate for waiting joiners
+        ready: midGameJoin, // already in the game — no briefing gate for waiting joiners
         waiting: midGameJoin,
         participated: false,
         idleWarned: false,
@@ -792,7 +792,7 @@ function markLeft(r: Room, p: Player): void {
   if (p.left) return;
   p.left = true;
   p.connected = false;
-  // A leaver is no longer the host Ã¢â‚¬â€ without this, roomState.hostId would keep
+  // A leaver is no longer the host — without this, roomState.hostId would keep
   // pointing at the gone host after a promotion and the new host's client
   // (mpIsHost) would never show the host controls.
   const wasHost = p.host;
@@ -819,7 +819,7 @@ function handleHostGone(r: Room, leftNickname?: string): void {
   if (next) {
     next.host = true;
     // leftNickname lets every remaining client tell the room WHO left and WHO
-    // took over (user request 2026-12-29) Ã¢â‚¬â€ they can then restart or stop.
+    // took over (user request 2026-12-29) — they can then restart or stop.
     broadcast(r, { t: "promoted", playerId: next.id, leftNickname: leftNickname ?? null });
     broadcastRoom(r);
   } else {
@@ -858,9 +858,9 @@ export function attachMultiplayer(server: Server): void {
       const r = conn.room;
       const p = conn.player;
       if (!r.players.includes(p) || p.left) return;
-      if (p.ws !== ws) return; // a rejoin already swapped in a newer socket Ã¢â‚¬â€ ignore the stale close
+      if (p.ws !== ws) return; // a rejoin already swapped in a newer socket — ignore the stale close
       // Dropped socket: HOLD the slot for the reconnect grace period (user request
-      // 2026-12-29) instead of leaving immediately Ã¢â‚¬â€ refresh / browser-back / signal
+      // 2026-12-29) instead of leaving immediately — refresh / browser-back / signal
       // loss can rejoin and continue the current game. The sweeper below turns an
       // expired grace into a real leave (host promotion / all-left end).
       if (p.connected) {
@@ -873,7 +873,7 @@ export function attachMultiplayer(server: Server): void {
   });
 
   // Heartbeat (stale-room repro 2026-12-29): dead sockets (device sleep, signal loss)
-  // never emit close on their own Ã¢â‚¬â€ ping every 30 s and terminate anything that
+  // never emit close on their own — ping every 30 s and terminate anything that
   // missed a pong, so rooms actually die when players vanish.
   setInterval(() => {
     for (const ws of wss.clients) {
@@ -888,10 +888,10 @@ export function attachMultiplayer(server: Server): void {
   }, 30_000);
 
   // Sweeper: (1) expired reconnect grace -> real leave (host-leave rules run there);
-  // (2) abandoned rooms Ã¢â‚¬â€ nobody connected and quiet for ROOM_IDLE_MS Ã¢â‚¬â€ end themselves;
+  // (2) abandoned rooms — nobody connected and quiet for ROOM_IDLE_MS — end themselves;
   // (3) idle-kick (user request 2026-12-29): a player who takes NO action at all
   // (no guess in a guessing round, no pick in a picking round) for IDLE_KICK_MS is
-  // removed from the game Ã¢â‚¬â€ they would otherwise hold the round open forever.
+  // removed from the game — they would otherwise hold the round open forever.
   // 1 s tick so a shortened test grace (MP_RECONNECT_GRACE_MS) is honoured quickly.
   setInterval(() => {
     const now = Date.now();
