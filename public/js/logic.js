@@ -182,8 +182,10 @@ export function buildShareText({ headline, grid, url }) {
 }
 
 // ---------- optional hints (user feature 2026-12-26) ----------
-// Deliberately weak: type, manufacturer initial, length band, role category, release era.
-// Capped at 3 per game, shuffled — "a little help", never a giveaway.
+// Deliberately weak — vagueness pass 2026-12-29 (user: "too easy to guess from the
+// hints"): manufacturer as an alphabet THIRD (not the exact initial), length as TWO
+// coarse bands, role as a soft category, era as a rough period. Capped per game,
+// shuffled — "a little help", never a giveaway.
 function roleCategory(roles) {
   const s = (roles ?? []).join(" ").toLowerCase();
   if (/combat|fighter|bomber|gunship|interceptor|gun ship|anti-|anti-air|anti-vehicle/.test(s)) return "combat";
@@ -201,12 +203,16 @@ function roleCategory(roles) {
 export function computeHints(target, rng = Math.random, max = 3) {
   const hints = [{ key: "hintType", arg: target.type }];
   const first = String(target.manufacturer ?? "").trim().charAt(0).toUpperCase();
-  if (first) hints.push({ key: "hintMfrFirst", arg: first });
+  if (first) {
+    // Alphabet THIRD instead of the exact initial: with ~15 manufacturers a single
+    // letter narrows the pool far too aggressively (user request 2026-12-29).
+    const c = first.charCodeAt(0);
+    const bucket = c <= "F".charCodeAt(0) ? "A–F" : c <= "M".charCodeAt(0) ? "G–M" : "N–Z";
+    hints.push({ key: "hintMfrAlpha", arg: bucket });
+  }
   if (target.lengthM != null) {
-    hints.push({
-      key: "hintLength",
-      arg: target.lengthM < 30 ? "short" : target.lengthM < 80 ? "medium" : "long",
-    });
+    // Two coarse bands (was three: 30/80 m) — vagueness pass 2026-12-29.
+    hints.push({ key: "hintLength", arg: target.lengthM < 60 ? "compact" : "large" });
   }
   const cat = roleCategory(target.roles);
   if (cat) hints.push({ key: "hintRole", arg: cat });

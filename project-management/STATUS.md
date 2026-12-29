@@ -1,9 +1,39 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-28 (round-over status placement, leave toast + "(left)" suffix,
-+1-hint gray-out — PROJ-060, user request). Verified: tests 39/39 (+2 new assertions);
-UX-specialist gate PASSED WITH FIXES (toast z-index over modals, player-list † leftover).
-Push held until the user checks locally.
+Last updated: 2026-12-29 (AI-led batch PROJ-061: hints rework, reconnect, waiting room,
+timer, briefing gate + countdown — user request). Verified: tests 50/50; UX-specialist
+gate PASSED WITH FIXES; protocol doc updated. Push held until the user checks locally.
+
+## PROJ-061 batch (delivered 2026-12-29, user request, AI-LED DELEGATED)
+- **Hints**: vaguer wording EN+DA (manufacturer as alphabet third, two length bands,
+  softer role/era); multiplayer hints COST +1 guess and +15 s (give-up reward hint and
+  single-player hints stay free — SP has no timer/score to penalise).
+- **Guesses-carry-over bug root-caused** (repro agent, 7 documented tests): zombie rooms
+  (no heartbeat) + ghost scoreboard rows. Fixed: ws ping/pong heartbeat, 2-minute
+  reconnect grace, abandoned-room TTL (10 min), rejoin replaces the player slot.
+- **Reconnect**: sessionStorage token + `rejoin` + server resume snapshot (board rows
+  with full feedback cols, headers, guess count, finished/total, hint state); "Welcome
+  back" toast; cookie/storage disclosure updated (EN+DA). User-reported resume gaps
+  (missing cols/headers/counters) fixed and protocol-verified.
+- **Leave confirmation** dialog for in-game/round-over/final-window Leave (lobby instant).
+- **Waiting room** for mid-game joiners (server `waiting` flag; they join next round):
+  room code, player list, briefing (how-to + settings + How-to-play), generated
+  SC-style ambient music (`public/js/music.js` — bowed strings/piano/wind, NO voices,
+  Dm progression) with Music on/off; music stops when the round begins; "<name> joined
+  the game" toast for everyone on mid-game joins (`playerJoined`).
+- **Per-guess timer**: host option (default off); ⏱ countdown top-right, amber ≤10 s;
+  timeout = +1 guess + reset, round continues (server-authoritative, 1 s granularity).
+- **Lobby briefing**: combined how-to + settings card, per-player "Understood" gate
+  (server-enforced `notReady`), "Understood: x/y" counter, re-rendered on language switch.
+- **3-2-1-Begin countdown** (SC-themed overlay) before EVERY round; round timers start
+  after it.
+- **Confetti** fires on the last tile (release year) — SP + MP.
+- **Style 2**: "Your ship came from ⟨name⟩" (self-pick degenerate case hidden); stats/
+  gear/? toolbar persists after picking.
+- **Scoreboard fairness** (UX gate): never-playing joiners sink to the bottom instead of
+  topping the board with 0 guesses.
+- **Scoreboard/UX polish from PROJ-060** retained: green quoted waiting messages,
+  "(left)" suffix, 🏳️ give-up marker, leave toast.
 
 ## PROJ-060 batch (delivered 2026-12-28, user request)
 - **Round-over windows**: host's personal window now reads "Round r/R: Waiting for all

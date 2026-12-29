@@ -217,10 +217,18 @@ test("computeHints: at most 3, valid keys, weak hints only", () => {
   const target = mk({ name: "Carrack", manufacturer: "Anvil Aerospace", roles: ["Expedition"], lengthM: 126, releaseYear: 2014 });
   const hints = computeHints(target);
   assert.ok(hints.length <= 3);
-  const valid = new Set(["hintType", "hintMfrFirst", "hintLength", "hintRole", "hintEra"]);
+  const valid = new Set(["hintType", "hintMfrAlpha", "hintLength", "hintRole", "hintEra"]);
   for (const h of hints) assert.ok(valid.has(h.key), h.key);
   // never contains the exact name or exact numbers
   for (const h of hints) assert.ok(!String(h.arg).includes("Carrack"));
+  // vagueness pass (user request 2026-12-29): manufacturer is an alphabet THIRD,
+  // length is one of TWO coarse bands — never the exact initial or the exact metres.
+  // (max 5 so every candidate hint is present regardless of the shuffle slice.)
+  const all = computeHints(target, Math.random, 5);
+  const mfr = all.find((h) => h.key === "hintMfrAlpha");
+  assert.ok(mfr && ["A–F", "G–M", "N–Z"].includes(mfr.arg), `alphabet bucket: ${mfr?.arg}`);
+  const len = all.find((h) => h.key === "hintLength");
+  assert.ok(len && ["compact", "large"].includes(len.arg), `length band: ${len?.arg}`);
 });
 
 test("displayValue: pledge-not-available two-line cell", () => {

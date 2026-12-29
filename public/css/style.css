@@ -760,6 +760,24 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-rounds { width: 80px; }
 .mp-code { width: 130px; text-transform: uppercase; letter-spacing: 0.25em; }
 .mp-lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
+/* Briefing card (user request 2026-12-29): settings list under the how-to text */
+.mp-briefing-list { margin: 8px 0 0; padding-left: 18px; color: var(--text); font-size: 0.9rem; }
+.mp-briefing-list li { margin: 2px 0; }
+/* Waiting room for mid-game joiners (user request 2026-12-29) */
+.mp-waiting-card { max-width: 540px; margin: 0 auto; text-align: center; }
+.mp-waiting-card h2 { margin-top: 0; }
+.mp-waiting-card .mp-players { text-align: left; }
+/* SC-themed 3-2-1-Begin countdown before every round (user request 2026-12-29) */
+.mp-countdown {
+  position: fixed; inset: 0; z-index: 1200;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at center, rgba(10, 16, 34, 0.88), rgba(4, 7, 16, 0.96));
+}
+.mp-countdown-num {
+  font-size: 7rem; font-weight: 800; color: #7fd4ff; letter-spacing: 0.08em;
+  text-shadow: 0 0 24px rgba(90, 180, 255, 0.55); font-variant-numeric: tabular-nums;
+}
+.mp-countdown-num.begin { font-size: 4.5rem; color: #4ade80; text-shadow: 0 0 24px rgba(74, 222, 128, 0.55); }
 .mp-code-big { font-size: 2.2rem; letter-spacing: 0.35em; margin: 4px 0; color: var(--accent); }
 .mp-qr { margin: 10px 0; }
 .mp-qr svg { width: 168px; height: 168px; }
@@ -821,6 +839,13 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-round-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
 .mp-round-btns { display: flex; gap: 12px; margin-left: auto; }
 .mp-wait-host { color: var(--text); font-size: 0.95rem; font-weight: 600; }
+/* Bright-green quoted part of the waiting status messages (user request 2026-12-29) */
+.mp-wait-msg { color: #4ade80; }
+/* Style-2 giver attribution in the game head (user request 2026-12-29) */
+.mp-pick-from { color: var(--muted); font-size: 0.85rem; }
+/* Per-guess countdown (user request 2026-12-29); turns amber under 10 s */
+.mp-guess-timer { color: var(--muted); font-size: 0.85rem; font-variant-numeric: tabular-nums; }
+.mp-guess-timer.warn { color: #ffb454; font-weight: 700; }
 /* Final "Game over" window: the winner line is the headline of the dialog */
 .mp-final-winner { font-size: 1.25rem; font-weight: 800; color: #ffd65a; margin: 4px 0 2px; }
 /* Final window heading rhythm (UX review 2026-12-28): "Game over" keeps margin-top 0

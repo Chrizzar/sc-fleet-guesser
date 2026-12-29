@@ -27,21 +27,27 @@ type Settings = {
   special: boolean;
   rounds: number;
   style: 1 | 2;
+  guessTimerSec: number; // 0 = off; else max seconds between guesses (user request 2026-12-29)
 };
 
 type Player = {
   id: string;
   ws: WebSocket;
+  token: string; // reconnect secret handed out on join, kept in the client's sessionStorage
   nickname: string;
   host: boolean;
   connected: boolean;
   left: boolean;
+  disconnectedAt?: number; // ms timestamp when the socket dropped (grace period starts)
   wins: number; // round wins across the session
   guesses: number; // total guesses across the session (scoreboard order)
   timeMs: number; // total solve time across the session (tie-break)
   solved: boolean; // solved the CURRENT round (guessing locked)
   roundGuesses: number; // guesses used in the current round
   guessedIds: Set<string>; // ships already guessed THIS round (duplicates don't count)
+  history: { shipId: string; cols: unknown }[]; // this round's guesses + feedback (reconnect resume)
+  hintTimeMs: number; // +15 s per bulb hint used THIS round (cost; user request 2026-12-29)
+  lastGuessAt?: number; // ms timestamp of the last counted guess (per-guess timer)
   roundStart?: number; // ms timestamp when the current round began
   solvedAt?: number; // ms timestamp of the winning guess this round
   guess?: string; // last ship id guessed this round (reveal row)
@@ -50,15 +56,19 @@ type Player = {
   hintList?: { key: string; arg: string }[]; // style 2: per-player hints, computed ONCE per round
   gaveUp: boolean; // gave up the CURRENT round (penalty applied; round proceeds)
   extraHintUsed: boolean; // the give-up popup's "try again + 1 hint" was used this round
+  ready: boolean; // pressed "Understood" on the lobby briefing (start gate, user request 2026-12-29)
+  waiting: boolean; // joined mid-game: sits in the waiting room until the NEXT round (user request 2026-12-29)
+  participated: boolean; // took part in at least one round (scoreboard fairness, UX gate 2026-12-29)
 };
 
 type Room = {
   code: string;
-  phase: "lobby" | "picking" | "guessing" | "roundEnd";
+  phase: "lobby" | "countdown" | "picking" | "guessing" | "roundEnd";
   round: number;
   settings: Settings;
   players: Player[]; // every player who ever joined (left flagged)
   pool: unknown[];
+  lastActivity: number; // ms timestamp of the last protocol message (abandoned-room TTL)
   target?: unknown;
   assignments?: Record<string, string>;
   hintList?: { key: string; arg: string }[]; // style 1: shared hints, computed ONCE per round
@@ -69,8 +79,20 @@ const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1 (MP-PROT
 const MAX_PLAYERS = 8;
 const MAX_HINTS = 3; // same cap as single-player (logic.js computeHints)
 const HINT_LIST_MAX = MAX_HINTS + 1; // one extra beyond the cap: the give-up popup's reward
+// Reconnect grace (user request 2026-12-29): a dropped socket keeps the player's slot,
+// score and round state for this long — refresh / browser-back lands back in the game.
+// Tests shorten it via MP_RECONNECT_GRACE_MS (never set in production).
+const RECONNECT_GRACE_MS = Number(process.env.MP_RECONNECT_GRACE_MS) > 0 ? Number(process.env.MP_RECONNECT_GRACE_MS) : 120_000;
+// Abandoned-room TTL: a room with zero connected players for this long ends itself.
+const ROOM_IDLE_MS = 10 * 60_000;
+// Pre-round countdown (user request 2026-12-29): 3-2-1-Begin before EVERY round.
+// Tests shorten it via MP_COUNTDOWN_MS (never set in production).
+const COUNTDOWN_MS = Number(process.env.MP_COUNTDOWN_MS) > 0 ? Number(process.env.MP_COUNTDOWN_MS) : 3000;
+// Test-only escape hatch for the lobby briefing gate (the gate itself is covered by
+// a dedicated test that runs against a server WITHOUT this flag; never set in prod).
+const SKIP_READY_GATE = process.env.MP_SKIP_READY_GATE === "1";
 
-const active = (r: Room) => r.players.filter((p) => !p.left && p.connected);
+const active = (r: Room) => r.players.filter((p) => !p.left && p.connected && !p.waiting);
 const nicknameOk = (s: unknown): s is string =>
   typeof s === "string" && s.trim().length > 0 && s.trim().length <= 16;
 
@@ -123,6 +145,7 @@ function roomState(r: Room) {
       special: r.settings.special,
     },
     poolSize: r.pool.length,
+    guessTimerSec: r.settings.guessTimerSec, // client draws the per-guess countdown (user request 2026-12-29)
     players: r.players.map((p) => ({
       id: p.id,
       nickname: p.nickname,
@@ -134,6 +157,8 @@ function roomState(r: Room) {
       solved: p.solved,
       gaveUp: p.gaveUp,
       extraHintUsed: p.extraHintUsed, // lets the client gray out the popup's "+1 hint" (user request 2026-12-28)
+      ready: p.ready, // lobby briefing gate (user request 2026-12-29)
+      waiting: p.waiting, // mid-game joiner sitting in the waiting room (user request 2026-12-29)
     })),
   };
 }
@@ -155,9 +180,13 @@ function scoreboard(r: Room) {
       guesses: p.guesses,
       timeMs: p.timeMs,
       left: p.left,
+      participated: p.participated,
     }))
     .sort((a, b) => {
       if (a.left !== b.left) return a.left ? 1 : -1;
+      // Never-participating joiners sit below every player who actually played
+      // (UX gate 2026-12-29), but above nobody — leavers stay last.
+      if (a.participated !== b.participated) return a.participated ? -1 : 1;
       if (a.guesses !== b.guesses) return a.guesses - b.guesses;
       if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
       return a.nickname.localeCompare(b.nickname);
@@ -225,7 +254,8 @@ function endRound(r: Room): void {
       playerId: p.id,
       shipId: p.guess ?? (r.assignments?.[p.id] ?? null),
       guesses: p.solved ? p.roundGuesses : null,
-      timeMs: p.solved ? Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) : null,
+      // Round time includes the +15 s hint costs (user request 2026-12-29)
+      timeMs: p.solved ? Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) + (p.hintTimeMs ?? 0) : null,
       won: p.id === winnerId,
       gaveUp: p.gaveUp,
     }))
@@ -255,16 +285,30 @@ async function beginRound(r: Room): Promise<void> {
     broadcast(r, { t: "error", code: "emptyPool", message: "No ships match the session filters" });
     return;
   }
+  // Waiting-room joiners (user request 2026-12-29) take part from THIS round on.
+  // Participation flag (UX gate 2026-12-29): a player who NEVER took part in a round
+  // must not top the final scoreboard with 0 guesses while everyone else carries
+  // give-up/timeout penalties — they sort to the bottom instead.
+  for (const p of r.players) if (!p.left && p.connected && !p.waiting) p.participated = true;
+  for (const p of r.players) p.waiting = false;
+  // Star Citizen-themed countdown before EVERY round (user request 2026-12-29):
+  // the client shows 3-2-1-Begin; the round's timers only start after it ends.
+  r.phase = "countdown";
+  broadcast(r, { t: "countdown", round: r.round, seconds: 3 });
+  await new Promise((res) => setTimeout(res, COUNTDOWN_MS));
   const now = Date.now();
   for (const p of r.players) {
     p.solved = false;
     p.roundGuesses = 0;
     p.roundStart = now;
+    p.lastGuessAt = now; // per-guess timer starts fresh each round
     p.solvedAt = undefined;
     p.guess = undefined;
     p.pick = undefined;
     p.hintIdx = 0;
     p.guessedIds = new Set();
+    p.history = [];
+    p.hintTimeMs = 0; // fresh hint-cost budget each round
     p.gaveUp = false;
     p.extraHintUsed = false;
   }
@@ -305,16 +349,24 @@ async function maybeAssignStyle2(r: Room): Promise<void> {
   const picks: Record<string, string> = {};
   for (const p of active(r)) picks[p.id] = p.pick as string;
   r.assignments = derange(active(r), picks);
+  // Style 2 giver attribution (user request 2026-12-29): the derange step loses the
+  // picker→target pairing, so recompute it here — "your ship came from <giver>".
+  const givers: Record<string, string> = {};
+  for (const p of active(r)) {
+    const g = active(r).find((q) => picks[q.id] === r.assignments?.[p.id]);
+    if (g) givers[p.id] = g.id;
+  }
   // Style 2: every player has their OWN target, so hints are computed once per round
   // per player (same guarantee: identical to themselves across requests, no repeats).
   // One extra descriptor beyond the cap backs the give-up popup's +1 hint reward.
   for (const p of active(r)) p.hintList = logic.computeHints(targetFor(r, p), Math.random, HINT_LIST_MAX);
   r.phase = "guessing";
-  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, givers, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
 }
 
 async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; room?: Room }): Promise<void> {
   const t = msg?.t;
+  if (conn.room) conn.room.lastActivity = Date.now(); // abandoned-room TTL anchor
   if (conn.player && conn.room) {
     const r = conn.room;
     const me = conn.player;
@@ -336,15 +388,31 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         const logic = await loadLogic();
         const target = targetFor(r, me);
         const fb = logic.compareGuess(guessEntry, target);
+        // The feedback cell bundle is built ONCE and reused for the history snapshot
+        // (compareGuess returns individual fields, not a cols object — the resume
+        // path needs the exact same shape the live feedback message carries).
+        const colsOut = {
+          ship: fb.ship,
+          manufacturer: fb.manufacturer,
+          roles: fb.roles,
+          length: fb.length,
+          cost: fb.cost,
+          cargo: fb.cargo,
+          crew: fb.crew,
+          year: fb.year,
+        };
         me.guessedIds.add(msg.shipId);
         me.guess = msg.shipId;
         me.guesses += 1; // session total (scoreboard)
         me.roundGuesses += 1; // this round (round scoring)
+        me.lastGuessAt = Date.now(); // per-guess timer anchor (user request 2026-12-29)
+        me.history.push({ shipId: msg.shipId, cols: colsOut }); // reconnect resume snapshot
         if (fb.won) {
           me.solved = true;
           me.solvedAt = Date.now();
-          // Session total solve time (scoreboard tie-break: fastest overall wins).
-          me.timeMs += Math.max(0, me.solvedAt - (me.roundStart ?? me.solvedAt));
+          // Session total solve time (scoreboard tie-break: fastest overall wins),
+          // including this round's +15 s hint costs (user request 2026-12-29).
+          me.timeMs += Math.max(0, me.solvedAt - (me.roundStart ?? me.solvedAt)) + (me.hintTimeMs ?? 0);
           // Solvers-so-far snapshot (user request 2026-12-28): the round-over window
           // opens PER PLAYER right after their solve, so solved players need the
           // current result list + finished counter. Sent to SOLVED players only —
@@ -360,7 +428,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
                 playerId: p.id,
                 shipId: p.guess ?? null,
                 guesses: p.roundGuesses,
-                timeMs: Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)),
+                timeMs: Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) + (p.hintTimeMs ?? 0),
               }))
               .sort((a, b) => a.guesses - b.guesses || a.timeMs - b.timeMs),
           };
@@ -372,16 +440,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           guesses: me.roundGuesses, // this round's count, like single-player's counter
           won: fb.won,
           entry: guessEntry, // full dataset entry so the client can render the row
-          cols: {
-            ship: fb.ship,
-            manufacturer: fb.manufacturer,
-            roles: fb.roles,
-            length: fb.length,
-            cost: fb.cost,
-            cargo: fb.cargo,
-            crew: fb.crew,
-            year: fb.year,
-          },
+          cols: colsOut,
         });
         broadcast(r, { t: "progress", finished: active(r).length - pendingSolvers(r).length, total: active(r).length });
         broadcastRoom(r); // live scoreboard/solved state for everyone
@@ -397,7 +456,14 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (me.hintIdx >= Math.min(MAX_HINTS, all.length))
           return send(ws, { t: "hint", done: true, revealed: null });
         const h = all[me.hintIdx++];
-        return send(ws, { t: "hint", done: false, revealed: h });
+        // Hint cost (user request 2026-12-29): +1 guess and +15 s on the player's
+        // totals — the bulb is no longer free. (The give-up popup's reward hint below
+        // stays free: it compensates for forfeiting the round.)
+        me.guesses += 1;
+        me.roundGuesses += 1;
+        me.hintTimeMs += 15_000;
+        me.lastGuessAt = Date.now(); // a hint counts as progress on the per-guess timer
+        return send(ws, { t: "hint", done: false, revealed: h, guesses: me.roundGuesses });
       }
       case "giveUpChoice": {
         // Button 1 of the give-up popup (user request 2026-12-28): "give it another
@@ -480,7 +546,16 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (!me.host) return error(ws, "notHost", "Host only");
         if (r.phase !== "lobby") return error(ws, "badPhase", "Already started");
         if (active(r).length < 2) return error(ws, "tooFew", "Need at least 2 players");
+        // Briefing gate (user request 2026-12-29): the game starts once EVERY player
+        // has confirmed they understood the rules/settings.
+        if (!SKIP_READY_GATE && active(r).some((p) => !p.ready)) return error(ws, "notReady", "Waiting for the other players to understand");
         await startRound(r);
+        return;
+      }
+      case "ready": {
+        // "Understood" on the lobby briefing (user request 2026-12-29)
+        me.ready = true;
+        broadcastRoom(r);
         return;
       }
       default:
@@ -505,12 +580,14 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         special: Boolean(s.special),
         rounds,
         style,
+        guessTimerSec: Math.min(600, Math.max(0, Math.round(Number(s.guessTimerSec) || 0))),
       };
       const code = makeCode();
-      const room: Room = { code, phase: "lobby", round: 0, settings, players: [], pool: [] };
+      const room: Room = { code, phase: "lobby", round: 0, settings, players: [], pool: [], lastActivity: Date.now() };
       const player: Player = {
         id: randomUUID(),
         ws,
+        token: randomUUID(),
         nickname: msg.nickname.trim(),
         host: true,
         connected: true,
@@ -522,15 +599,20 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         roundGuesses: 0,
         hintIdx: 0,
         guessedIds: new Set(),
+        history: [],
+        hintTimeMs: 0,
         gaveUp: false,
         extraHintUsed: false,
+        ready: false,
+        waiting: false,
+        participated: false,
       };
       room.players.push(player);
       rooms.set(code, room);
       conn.player = player;
       conn.room = room;
       room.pool = await loadPool(room.settings);
-      send(ws, { t: "joined", playerId: player.id, code, pool: minimalPool(room), poolSize: room.pool.length });
+      send(ws, { t: "joined", playerId: player.id, code, token: player.token, pool: minimalPool(room), poolSize: room.pool.length });
       broadcastRoom(room);
       return;
     }
@@ -538,12 +620,16 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       const room = rooms.get(String(msg.code ?? "").toUpperCase());
       if (!room) return error(ws, "noRoom", "Room not found");
       if (!nicknameOk(msg.nickname)) return error(ws, "badNickname", "Nickname required (1-16 chars)");
-      if (room.phase === "picking" || room.phase === "guessing")
-        return error(ws, "inProgress", "Round in progress — join between rounds");
-      if (active(room).length >= MAX_PLAYERS) return error(ws, "full", "Room is full (8 players)");
+      if (room.players.filter((p) => !p.left && p.connected).length >= MAX_PLAYERS)
+        return error(ws, "full", "Room is full (8 players)");
+      // Mid-game joiners no longer get rejected (user request 2026-12-29): they sit
+      // in the waiting room (with music) and take part from the NEXT round. The
+      // waiting flag keeps them out of active() until beginRound clears it.
+      const midGameJoin = room.phase === "picking" || room.phase === "guessing" || room.phase === "countdown";
       const player: Player = {
         id: randomUUID(),
         ws,
+        token: randomUUID(),
         nickname: msg.nickname.trim(),
         host: false,
         connected: true,
@@ -555,13 +641,59 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         roundGuesses: 0,
         hintIdx: 0,
         guessedIds: new Set(),
+        history: [],
+        hintTimeMs: 0,
         gaveUp: false,
         extraHintUsed: false,
+        ready: midGameJoin, // already in the game — no briefing gate for waiting joiners
+        waiting: midGameJoin,
+        participated: false,
       };
       room.players.push(player);
       conn.player = player;
       conn.room = room;
-      send(ws, { t: "joined", playerId: player.id, code: room.code, pool: minimalPool(room), poolSize: room.pool.length });
+      send(ws, { t: "joined", playerId: player.id, code: room.code, token: player.token, pool: minimalPool(room), poolSize: room.pool.length });
+      // "<name> joined the game" toast for everyone when someone joins MID-GAME
+      // (user request 2026-12-29); lobby joins are already visible in the player list.
+      if (midGameJoin) broadcast(room, { t: "playerJoined", playerId: player.id, nickname: player.nickname });
+      broadcastRoom(room);
+      return;
+    }
+    case "rejoin": {
+      // Accidental-disconnect recovery (user request 2026-12-29): the client kept
+      // {code, playerId, token} in sessionStorage and reconnects with it after a
+      // refresh / browser-back / dropped socket. The player's slot, score and current
+      // round state survived the disconnect (see the ws close handler); this swaps in
+      // the new socket and hands back a resume snapshot so the board rebuilds.
+      const room = rooms.get(String(msg.code ?? "").toUpperCase());
+      if (!room) return error(ws, "noRoom", "Room not found");
+      const p = room.players.find((x) => x.id === msg.playerId);
+      if (!p || p.token !== msg.token) return error(ws, "badToken", "Rejoin failed");
+      if (p.left) return error(ws, "gone", "That session has ended");
+      try { p.ws.close(); } catch { /* old socket is gone anyway */ }
+      p.ws = ws;
+      p.connected = true;
+      p.disconnectedAt = undefined;
+      conn.player = p;
+      conn.room = room;
+      send(ws, {
+        t: "joined", playerId: p.id, code: room.code, token: p.token, reconnected: true,
+        pool: minimalPool(room), poolSize: room.pool.length,
+        resume: {
+          phase: room.phase,
+          round: room.round,
+          guesses: p.roundGuesses,
+          solved: p.solved,
+          gaveUp: p.gaveUp,
+          pick: p.pick ?? null,
+          hintIdx: p.hintIdx,
+          history: p.history,
+          // Live counters so the resume rebuilds "Players Finished: x/y" exactly
+          // (user report 2026-12-29: it showed 0/0 after a refresh)
+          finished: active(room).length - pendingSolvers(room).length,
+          total: active(room).length,
+        },
+      });
       broadcastRoom(room);
       return;
     }
@@ -571,6 +703,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       if (!conn.player.host) return error(ws, "notHost", "Host only");
       if (r.phase !== "lobby") return error(ws, "badPhase", "Already started");
       if (active(r).length < 2) return error(ws, "tooFew", "Need at least 2 players");
+      if (!SKIP_READY_GATE && active(r).some((p) => !p.ready)) return error(ws, "notReady", "Waiting for the other players to understand");
       await startRound(r);
       return;
     }
@@ -628,6 +761,8 @@ export function attachMultiplayer(server: Server): void {
   wss.on("connection", (ws: WebSocket, req: IncomingMessage) => {
     void req;
     const conn: { player?: Player; room?: Room } = {};
+    (ws as any)._alive = true;
+    ws.on("pong", () => { (ws as any)._alive = true; });
     ws.on("message", (data) => {
       let msg: any;
       try {
@@ -642,11 +777,71 @@ export function attachMultiplayer(server: Server): void {
     });
     ws.on("close", () => {
       if (!conn.player || !conn.room) return;
-      // Mid-session disconnect: scoreboard entry survives, flagged as left (WR-045 req 10, DEC-027 rule 5).
-      // markLeft also applies the host-leave rules (promote / end session).
-      if (conn.room.players.includes(conn.player) && !conn.player.left) {
-        markLeft(conn.room, conn.player);
+      const r = conn.room;
+      const p = conn.player;
+      if (!r.players.includes(p) || p.left) return;
+      if (p.ws !== ws) return; // a rejoin already swapped in a newer socket — ignore the stale close
+      // Dropped socket: HOLD the slot for the reconnect grace period (user request
+      // 2026-12-29) instead of leaving immediately — refresh / browser-back / signal
+      // loss can rejoin and continue the current game. The sweeper below turns an
+      // expired grace into a real leave (host promotion / all-left end).
+      if (p.connected) {
+        p.connected = false;
+        p.disconnectedAt = Date.now();
+        broadcastRoom(r);
+        maybeEndRound(r); // a disconnected player can't hold the round open
       }
     });
   });
+
+  // Heartbeat (stale-room repro 2026-12-29): dead sockets (device sleep, signal loss)
+  // never emit close on their own — ping every 30 s and terminate anything that
+  // missed a pong, so rooms actually die when players vanish.
+  setInterval(() => {
+    for (const ws of wss.clients) {
+      if ((ws as any)._alive === false) {
+        (ws as any)._alive = true;
+        try { ws.terminate(); } catch { /* ignore */ }
+        continue;
+      }
+      (ws as any)._alive = false;
+      try { ws.ping(); } catch { /* ignore */ }
+    }
+  }, 30_000);
+
+  // Sweeper: (1) expired reconnect grace -> real leave (host-leave rules run there);
+  // (2) abandoned rooms — nobody connected and quiet for ROOM_IDLE_MS — end themselves.
+  // 1 s tick so a shortened test grace (MP_RECONNECT_GRACE_MS) is honoured quickly.
+  setInterval(() => {
+    const now = Date.now();
+    for (const r of [...rooms.values()]) {
+      for (const p of [...r.players]) {
+        if (!p.left && !p.connected && p.disconnectedAt && now - p.disconnectedAt > RECONNECT_GRACE_MS) markLeft(r, p);
+      }
+      if (!rooms.has(r.code)) continue;
+      const anyConnected = r.players.some((p) => !p.left && p.connected);
+      if (!anyConnected && now - (r.lastActivity ?? now) > ROOM_IDLE_MS) void endSession(r, "idle");
+    }
+  }, 1000);
+
+  // Per-guess timer (user request 2026-12-29): host option guessTimerSec (0 = off).
+  // On timeout: +1 guess on the player's totals, timer resets, round continues.
+  setInterval(() => {
+    const now = Date.now();
+    for (const r of [...rooms.values()]) {
+      const sec = r.settings.guessTimerSec;
+      if (r.phase !== "guessing" || sec <= 0) continue;
+      for (const p of active(r)) {
+        if (p.solved || p.gaveUp) continue;
+        const anchor = p.lastGuessAt ?? p.roundStart ?? now;
+        if (now - anchor >= sec * 1000) {
+          p.guesses += 1;
+          p.roundGuesses += 1;
+          p.lastGuessAt = now;
+          broadcast(r, { t: "guessTimeout", playerId: p.id, roundGuesses: p.roundGuesses, sessionGuesses: p.guesses });
+          broadcastRoom(r);
+        }
+      }
+    }
+  }, 1000);
 }

@@ -52,6 +52,15 @@
     <button id="btnJoinCheck">5 · Join-screen check</button>
     <button id="btnPickTest">6 · Picking phase</button>
     <button id="btnReset">Reset</button>
+    <label>Timer <input id="inpTimer" value="0" style="width:50px" title="Max seconds per guess (2026-12-29 QA)" /></label>
+    <button id="btnThirdJoin">15 · Third joiner (waiting room)</button>
+    <button id="btnMusicToggle">16 · Music toggle (third)</button>
+    <button id="btnLeaveDlg">17 · Leave dialog (guest)</button>
+    <button id="btnLeaveOk">18 · Leave confirm OK (guest)</button>
+    <button id="btnBothReady">19 · Both press Understood</button>
+    <button id="btnReloadGuest">20 · Reload guest frame (reconnect)</button>
+    <button id="btnHostGiveUp">21 · Host give up</button>
+    <button id="btnBothPick">22 · Both pick (style 2)</button>
   </div>
   <div class="panes">
     <div class="pane"><h2>Host view</h2><iframe id="hostFrame" src="/" title="Host view"></iframe></div>
@@ -131,6 +140,15 @@
         const yearTd = yrow?.lastElementChild;
         const yarrow = yearTd?.querySelector(".arrow");
         lines.push(`${label} yearCell: "${(yearTd?.textContent ?? "").trim()}" class="${yearTd?.className ?? "?"}" arrow="${yarrow?.className ?? "none"}"`);
+        // Newest board row's feedback (rows are PREPENDED — firstElementChild is newest):
+        // every cell's state + arrow for target solving
+        const nrow = d.getElementById("mpBoardBody")?.firstElementChild;
+        if (nrow) lines.push(`${label} newRow: ${[...nrow.children].map((td) => {
+          const ar = td.querySelector(".arrow");
+          const dir = ar ? (ar.className.includes("up") ? "^" : "v") : "";
+          const st = td.className.includes("green") ? "G" : td.className.includes("orange") ? "O" : td.className.includes("red") ? "R" : td.className.includes("neutral") ? "N" : "?";
+          return `"${(td.textContent ?? "").trim().slice(0, 14)}"${st}${dir}`;
+        }).join(" ")}`);
         const gu = d.getElementById("mpGiveUpModal");
         if (gu && !gu.classList.contains("hidden")) {
           // +1-hint button state (UX review 2026-12-28): disabled/grayed once used
@@ -179,6 +197,33 @@
         if (fin && !fin.classList.contains("hidden")) lines.push(`HOST finished: "${fin.textContent}"`);
         lines.push(`HOST scoreboard section hidden=${hmodal.querySelector("#mpScoreSection")?.classList.contains("hidden")}`);
       }
+      // 2026-12-29 feature lines: countdown, leave-confirm, waiting room, guess timer,
+      // briefing gate, style-2 attribution, music state. Collected FIRST so the snapshot
+      // excerpt (which truncates the tail) never cuts them off.
+      const featLines = [];
+      for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = frame.contentDocument;
+        const cd = d.getElementById("mpCountdown");
+        if (cd && !cd.classList.contains("hidden")) featLines.push(`${label} COUNTDOWN visible: "${d.getElementById("mpCountdownNum")?.textContent}"`);
+        const lm = d.getElementById("mpLeaveModal");
+        if (lm && !lm.classList.contains("hidden")) featLines.push(`${label} LEAVE-CONFIRM open: "${lm.textContent.replace(/\s+/g, " ").slice(0, 90)}" focus=${d.activeElement?.id ?? "?"}`);
+        const wr = d.getElementById("screen-mp-waiting");
+        if (wr && !wr.classList.contains("hidden")) featLines.push(`${label} WAITING ROOM: code=${txt(d, "mpWaitingCode")} players="${(d.getElementById("mpWaitingPlayers")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80)}" musicBtn="${txt(d, "btnMpMusic")}" fgMusic=${!!frame.contentWindow.FGMusic} started=${frame.contentWindow.FGMusic?.isStarted?.() ?? "?"} muted=${frame.contentWindow.FGMusic?.isMuted?.() ?? "?"}`);
+        const gt = d.getElementById("mpGuessTimer");
+        if (gt && !gt.classList.contains("hidden")) featLines.push(`${label} GUESS-TIMER: "${gt.textContent}" class="${gt.className}"`);
+        featLines.push(`${label} briefing: ready="${txt(d, "mpReadyCount")}" hint="${txt(d, "mpLobbyHint")}" list="${[...(d.getElementById("mpBriefingList")?.children ?? [])].map((li) => li.textContent).join(" | ")}" startDisabled=${d.getElementById("btnMpStart")?.disabled ?? "?"}`);
+        const pf = d.getElementById("mpPickFrom");
+        if (pf && !pf.classList.contains("hidden")) featLines.push(`${label} PICK-FROM: "${pf.textContent}"`);
+        // Confetti canvas presence (user request 2026-12-29): the celebration canvas exists
+        // only while particles fly — a report right after a solve proves it fired.
+        const conf = d.querySelector("canvas.confetti-canvas");
+        if (conf) featLines.push(`${label} CONFETTI: canvas present ${conf.width}x${conf.height}`);
+        // Waiting-message color (user request 2026-12-29): quoted part must be #4ade80.
+        const wmsg = d.querySelector("#mpWaitHost .mp-wait-msg");
+        if (wmsg) featLines.push(`${label} WAIT-MSG color=${frame.contentWindow.getComputedStyle(wmsg).color} text="${wmsg.textContent}" prefix="${(d.getElementById("mpWaitHost")?.firstChild?.textContent ?? "")}"`);
+        const combo = d.querySelector("#mpPickArea .mp-combo");
+        if (combo) featLines.push(`${label} pickRowVisible=${!combo.classList.contains("hidden")} toolsVisible=${[...d.querySelectorAll("#mpPickArea .toolbtn, #mpPickArea button")].filter((b) => !b.classList.contains("hidden")).map((b) => b.id || b.textContent.trim()).join(",")}`);
+      }
       const traceLines = [];
       for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
         const fin = frame.contentDocument.getElementById("mpFinalModal");
@@ -192,7 +237,7 @@
         const w = frame.contentDocument.getElementById("mpWaitHost");
         if (w) traceLines.push(`${label} waitEl classes="${w.className}"`);
       }
-      log(traceLines.concat(lines).join("\n"));
+      log(featLines.concat(traceLines, lines).join("\n"));
     }
 
     // Style-2 room: both frames land in the PICKING phase — verifies the stats/gear/?
@@ -244,6 +289,9 @@
         // Unreleased ships opt-in (needed for the unreleased-year arrow QA)
         const unreleasedEl = h.contentDocument.getElementById("mpUnreleased");
         if (unreleasedEl) unreleasedEl.checked = $("inpUnreleased").checked;
+        // Per-guess timer QA (2026-12-29): small values (5-10) make timeouts quick.
+        const timerEl = h.contentDocument.getElementById("mpGuessTimerSec");
+        if (timerEl) timerEl.value = $("inpTimer").value || "0";
         h.contentDocument.getElementById("btnMpCreate").click();
         const code = await waitIn(h, (d) => {
           const el = d.getElementById("mpRoomCode");
@@ -458,6 +506,129 @@
 
     // Guest frame → MP join screen: verify the live pool preview updates with the content
     // filters and check its placement/tidiness numbers.
+    // 15 · Third joiner (user request 2026-12-29): a NEW player joining mid-round must
+    // land in the waiting room (music + player list) and join automatically next round.
+    // NOTE: sessionStorage is shared per tab — the invite URL keeps this frame from
+    // auto-rejoining as an existing player.
+    $("btnThirdJoin").addEventListener("click", () => act(async () => {
+      const h = $("hostFrame");
+      const codeEl = h.contentDocument.getElementById("mpRoomCode");
+      const code = codeEl?.textContent?.trim();
+      if (!code || !/^[A-Z2-9]{6}$/.test(code)) throw new Error("no room code in host frame — run Setup first");
+      let pane = $("thirdPane");
+      if (!pane) {
+        pane = document.createElement("div");
+        pane.id = "thirdPane";
+        pane.className = "pane";
+        pane.innerHTML = `<h2>Third joiner</h2><iframe id="thirdFrame" title="Third joiner view"></iframe>`;
+        document.querySelector(".panes").appendChild(pane);
+      }
+      const f = $("thirdFrame");
+      await reloadFrame(f, `/?mp=${code}`);
+      await waitIn(f, (dd) => visible(dd.getElementById("mpNickModal")), 5000, "nick popup");
+      setVal(f.contentDocument, "mpNickModalInput", "Third");
+      f.contentDocument.getElementById("btnMpNickJoin").click();
+      await sleep(1200);
+      const d = f.contentDocument;
+      const scr = d.querySelector(".screen:not(.hidden)")?.id;
+      log(`THIRD: screen=${scr} waitingVisible=${visible(d.getElementById("screen-mp-waiting"))} code=${txt(d, "mpWaitingCode")} ` +
+        `players="${(d.getElementById("mpWaitingPlayers")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 100)}" ` +
+        `musicBtn="${txt(d, "btnMpMusic")}" fgMusic=${!!f.contentWindow.FGMusic} started=${f.contentWindow.FGMusic?.isStarted?.() ?? "?"} ` +
+        `phase=${f.contentWindow.__fgPhase ?? "?"}`);
+    }));
+
+    $("btnMusicToggle").addEventListener("click", () => act(async () => {
+      const f = $("thirdFrame");
+      if (!f) throw new Error("no third frame — run 15 first");
+      const d = f.contentDocument;
+      d.getElementById("btnMpMusic").click();
+      await sleep(300);
+      log(`MUSIC TOGGLE: btn="${txt(d, "btnMpMusic")}" isMuted=${f.contentWindow.FGMusic?.isMuted?.() ?? "?"} ` +
+        `masterGainState=${f.contentWindow.FGMusic?.isStarted?.() ?? "?"} (sound not judgeable — state check only)`);
+      d.getElementById("btnMpMusic").click();
+      await sleep(200);
+      log(`MUSIC TOGGLE back: btn="${txt(d, "btnMpMusic")}" isMuted=${f.contentWindow.FGMusic?.isMuted?.() ?? "?"}`);
+    }));
+
+    // 17/18 · Leave confirmation QA (user request 2026-12-29): in-game Leave opens the
+    // confirm; Escape cancels (17); the confirm button exits (18).
+    $("btnLeaveDlg").addEventListener("click", () => act(async () => {
+      const d = $("guestFrame").contentDocument;
+      d.getElementById("btnMpGameLeave").click();
+      await sleep(250);
+      const lm = d.getElementById("mpLeaveModal");
+      const open = !lm.classList.contains("hidden");
+      const focus1 = d.activeElement?.id ?? "?";
+      lm.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+      await sleep(200);
+      const closedByEsc = lm.classList.contains("hidden");
+      log(`LEAVE DIALOG: open=${open} focus=${focus1} text="${lm.textContent.replace(/\s+/g, " ").slice(0, 100)}" closedByEscape=${closedByEsc} screenAfter=${d.querySelector(".screen:not(.hidden)")?.id}`);
+    }));
+    $("btnLeaveOk").addEventListener("click", () => act(async () => {
+      const d = $("guestFrame").contentDocument;
+      d.getElementById("btnMpGameLeave").click();
+      await sleep(250);
+      d.getElementById("btnMpLeaveConfirm").click();
+      await sleep(900);
+      log(`LEAVE CONFIRMED: screen=${d.querySelector(".screen:not(.hidden)")?.id} (expect screen-mode)`);
+    }));
+
+    // 19 · Briefing gate QA: press "Understood" in both frames; report Start gating.
+    $("btnBothReady").addEventListener("click", () => act(async () => {
+      const lines = [];
+      for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = frame.contentDocument;
+        const before = d.getElementById("btnMpStart")?.disabled;
+        d.getElementById("btnMpReady").click();
+        await sleep(500);
+        lines.push(`${label}: startDisabledBefore=${before} afterReady: startDisabled=${d.getElementById("btnMpStart")?.disabled} readyDone=${txt(d, "mpReadyDone")} readyHidden=${d.getElementById("btnMpReady").classList.contains("hidden")} hint="${txt(d, "mpLobbyHint")}"`);
+      }
+      log(lines.join("\n"));
+    }));
+
+    // 20 · Reconnect QA (user request 2026-12-29): reload ONLY the guest frame mid-round.
+    // Its sessionStorage survives the reload in the same tab, so the app must silently
+    // rejoin and rebuild the board (host frame stays untouched — no identity clash).
+    $("btnReloadGuest").addEventListener("click", () => act(async () => {
+      await reloadFrame($("guestFrame"));
+      await sleep(800); // let the resume snapshot land
+      log("Guest frame reloaded mid-round (reconnect test).");
+      report();
+    }));
+    // 21 · Host give-up: confirms the give-up modal in the HOST frame (penalty applied,
+    // round proceeds until everyone solved/gave up).
+    $("btnHostGiveUp").addEventListener("click", () => act(async () => {
+      const d = $("hostFrame").contentDocument;
+      d.getElementById("btnMpGiveUp").click();
+      await sleep(250);
+      d.getElementById("btnGiveUpConfirm").click();
+      await sleep(900);
+      log("Host gave up the round.");
+      report();
+    }));
+
+    // 22 · Style-2 picks (user request 2026-12-29): both frames type an exact ship name
+    // into the pick search and press Place; when every active player picked, the server
+    // assigns targets and broadcasts roundStart (givers) — PICK-FROM lines appear.
+    $("btnBothPick").addEventListener("click", () => act(async () => {
+      const lines = [];
+      for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = frame.contentDocument;
+        await waitIn(frame, (dd) => {
+          const pa = dd.getElementById("mpPickArea");
+          return pa && !pa.classList.contains("hidden") ? true : false;
+        }, 9000, `${label} picking phase`);
+        setVal(d, "mpPickSearch", "100i");
+        await sleep(250);
+        d.getElementById("btnMpPick").click();
+        await sleep(400);
+        const combo = d.querySelector("#mpPickArea .mp-combo");
+        lines.push(`${label}: picked — pickRowHidden=${combo?.classList.contains("hidden")} toolsVisible=${[...d.querySelectorAll("#mpPickArea button")].filter((b) => !b.classList.contains("hidden")).map((b) => b.id).join(",")} phaseMsg="${(d.getElementById("mpPhaseMsg")?.textContent ?? "").slice(0, 50)}"`);
+      }
+      log(lines.join("\n"));
+      setTimeout(report, 1500); // roundStart (givers/PICK-FROM) lands after the last pick
+    }));
+
     $("btnJoinCheck").addEventListener("click", () => act(async () => {
       const g = $("guestFrame");
       await reloadFrame(g);

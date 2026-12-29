@@ -1,7 +1,7 @@
-// mp.test.js — automated multi-client integration tests for the multiplayer server (PROJ-002a).
+// mp.test.js â€” automated multi-client integration tests for the multiplayer server (PROJ-002a).
 // Spawns dist/server.js on a private port and drives real WebSocket clients through:
 // nickname gate, room codes, style 2 (cross assignment), UNLIMITED guesses with
-// fewest-guesses → fastest-time scoring (user request 2026-12-28), duplicate-guess
+// fewest-guesses â†’ fastest-time scoring (user request 2026-12-28), duplicate-guess
 // rejection, server-side hints, kick, session scoreboard incl. leavers, style 1 flow,
 // next-round and host stop. The server is spawned with MP_TEST_TARGET_ID so style-1
 // targets are deterministic (test-only env hook; never set in production).
@@ -45,7 +45,7 @@ function waitFor(list, pred, timeoutMs = 4000) {
       }
     }, 20);
     const t = setTimeout(() => {
-      // The interval MUST be cleared here too — a lingering interval keeps the
+      // The interval MUST be cleared here too â€” a lingering interval keeps the
       // event loop (and the test runner) alive forever after a failed wait.
       clearInterval(iv);
       reject(new Error("timeout waiting for message"));
@@ -106,7 +106,7 @@ before(async () => {
   shipIds = entries.filter((e) => e.type === "ship").slice(0, 3).map((e) => e.id);
   assert.ok(shipIds.length >= 3, "need at least three ships for tests");
   server = spawn(process.execPath, ["dist/server.js"], {
-    env: { ...process.env, PORT: String(PORT), MP_TEST_TARGET_ID: shipIds[0] },
+    env: { ...process.env, PORT: String(PORT), MP_TEST_TARGET_ID: shipIds[0], MP_RECONNECT_GRACE_MS: "1500", MP_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1" },
     stdio: "ignore",
   });
   // wait for the server to accept connections
@@ -185,7 +185,7 @@ test("multiplayer: style 2 round, unlimited guesses, fewest-guesses wins, kick, 
   const fbAnn = await waitFor(annMsgs, (m) => m.t === "feedback" && m.won === true);
   assert.equal(fbAnn.guesses, 2);
   // (The post-solve lock is asserted in the style-1 test, where the round stays open
-  //  after the host solves — with two players the round ends the moment both solve.)
+  //  after the host solves â€” with two players the round ends the moment both solve.)
 
   const end = await waitFor(annMsgs, (m) => m.t === "roundEnd");
   assert.equal(end.rows.length, 2);
@@ -314,6 +314,42 @@ test("multiplayer: hints are server-side, capped at 3, and gated by the session 
   guest2.close();
 });
 
+test("multiplayer: hints cost +1 guess and +15 s (user request 2026-12-29)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "CostHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: true, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "CostGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  // One bulb hint: the reply carries the charged round count (+1)
+  guest.send(JSON.stringify({ t: "hint" }));
+  const h = await waitFor(gm, (m) => m.t === "hint" && !m.done);
+  assert.equal(h.guesses, 1, "the hint charged +1 guess");
+  // Solve (target deterministic via MP_TEST_TARGET_ID): hint +1 and the win +1
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(gm, (m) => m.t === "feedback" && m.won === true);
+  // The host must solve too, or the round stays open (end = everyone solved)
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  const guestId = gm.find((m) => m.t === "joined").playerId;
+  const row = end.rows.find((r) => r.playerId === guestId);
+  assert.equal(row.guesses, 2, "hint (+1) + winning guess (+1) = 2 round guesses");
+  assert.ok(row.timeMs >= 15000, `solve time carries the +15 s hint cost (got ${row.timeMs})`);
+  const gs = end.scoreboard.find((p) => p.playerId === guestId);
+  assert.equal(gs.guesses, 2, "session total also carries the hint cost");
+  host.close();
+  guest.close();
+});
+
 test("multiplayer: style 1 same target for all, wrong guesses keep the round open, next round, host stop", async () => {
   const h1 = await connect();
   const m1 = messages(h1);
@@ -334,7 +370,7 @@ test("multiplayer: style 1 same target for all, wrong guesses keep the round ope
   h1.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
   const fb = await waitFor(m1, (m) => m.t === "feedback");
   assert.ok(fb.cols.length && fb.cols.year, "feedback carries every column");
-  // Host solved (deterministic target) — guessing again while the round is still open
+  // Host solved (deterministic target) â€” guessing again while the round is still open
   // must be rejected with alreadySolved (the lock, user request 2026-12-28)
   h1.send(JSON.stringify({ t: "guess", shipId: shipIds[1] }));
   assert.equal((await waitFor(m1, (m) => m.t === "error" && m.code === "alreadySolved")).code, "alreadySolved");
@@ -544,7 +580,7 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   await waitFor(hm, (m) => m.t === "roundStart");
 
   // Guest burns the normal 3 hints, then takes the give-up popup's extra-hint
-  // path: the list holds one descriptor beyond the cap, so a 4th arrives — and
+  // path: the list holds one descriptor beyond the cap, so a 4th arrives â€” and
   // only once per round.
   for (let i = 0; i < 3; i++) {
     guest.send(JSON.stringify({ t: "hint" }));
@@ -565,7 +601,7 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
   const end = await waitFor(hm, (m) => m.t === "roundEnd");
   // The room state carries extraHintUsed so the client can gray out the popup button
-  // (checked on the LAST room broadcast — giveUp triggers one, after the hint was used)
+  // (checked on the LAST room broadcast â€” giveUp triggers one, after the hint was used)
   const rs = hm.filter((m) => m.t === "room").at(-1);
   const me = rs.room.players.find((p) => p.nickname === "GUGuest");
   assert.equal(me.extraHintUsed, true, "roomState exposes extraHintUsed");
@@ -581,3 +617,164 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   host.close();
   guest.close();
 });
+
+test("multiplayer: a never-playing joiner does not top the final scoreboard (UX gate 2026-12-29)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "SFHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "SFGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  // Joins mid-round: waiting room, and with rounds=1 they NEVER play a round
+  const late = await connect();
+  const lm = messages(late);
+  late.send(JSON.stringify({ t: "join", code: hj.code, nickname: "SFLate" }));
+  await waitFor(lm, (m) => m.t === "joined");
+  // Both active players solve; the (final) round ends
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(gm, (m) => m.t === "feedback" && m.won === true);
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  const sb = end.scoreboard;
+  assert.equal(sb[sb.length - 1].nickname, "SFLate", "the never-playing joiner sorts to the bottom");
+  assert.notEqual(sb[0].nickname, "SFLate", "…and cannot win the game with 0 guesses");
+  host.close();
+  guest.close();
+  late.close();
+});
+
+test("multiplayer: briefing gate blocks start until everyone is 'Understood'; countdown precedes every round", async () => {
+  // Dedicated server WITHOUT the MP_SKIP_READY_GATE bypass (the suite's main server
+  // skips the gate so the pre-gate tests stay unchanged).
+  const gatePort = 3298;
+  const srv = spawn(process.execPath, ["dist/server.js"], {
+    env: { ...process.env, PORT: String(gatePort), MP_TEST_TARGET_ID: shipIds[0], MP_COUNTDOWN_MS: "50" },
+    stdio: "ignore",
+  });
+  try {
+    for (let i = 0; i < 50; i++) {
+      try { const r = await fetch(`http://localhost:${gatePort}/`); if (r.ok) break; } catch { /* not up yet */ }
+      await new Promise((res) => setTimeout(res, 100));
+    }
+    const open = () => new Promise((resolve, reject) => {
+      const s = new WebSocket(`ws://localhost:${gatePort}/`);
+      s.once("open", () => resolve(s));
+      s.once("error", reject);
+    });
+    const host = await open();
+    const hm = messages(host);
+    host.send(JSON.stringify({ t: "create", nickname: "GateHost",
+      settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+    }));
+    const hj = await waitFor(hm, (m) => m.t === "joined");
+    const guest = await open();
+    const gm = messages(guest);
+    guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "GateGuest" }));
+    await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+    // Nobody has pressed "Understood" -> start is rejected
+    host.send(JSON.stringify({ t: "start" }));
+    const err = await waitFor(hm, (m) => m.t === "error" && m.code === "notReady");
+    assert.ok(err, "start blocked while someone hasn't understood");
+    // Both ready -> start proceeds, and a countdown precedes the round. Wait for the
+    // room broadcast to show everyone ready FIRST (the client's Start button is
+    // gated the same way) — otherwise the host's start can overtake the guest's
+    // ready message, which travels on a different socket with no ordering guarantee.
+    host.send(JSON.stringify({ t: "ready" }));
+    guest.send(JSON.stringify({ t: "ready" }));
+    await waitFor(hm, (m) => m.t === "room" && m.room.players.every((p) => p.ready));
+    host.send(JSON.stringify({ t: "start" }));
+    const cd = await waitFor(hm, (m) => m.t === "countdown");
+    assert.equal(cd.seconds, 3);
+    const rs = await waitFor(hm, (m) => m.t === "roundStart");
+    assert.equal(rs.round, 1);
+    host.close();
+    guest.close();
+  } finally {
+    srv.kill();
+  }
+});
+
+test("multiplayer: mid-game joiner waits for the next round; per-guess timer penalises +1 and resets", async () => {
+  // --- waiting room ---
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "WRHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 2, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const g1 = await connect();
+  const g1m = messages(g1);
+  g1.send(JSON.stringify({ t: "join", code: hj.code, nickname: "WRGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  // Late joiner DURING guessing: allowed, flagged waiting, skips the briefing gate
+  const late = await connect();
+  const lm = messages(late);
+  late.send(JSON.stringify({ t: "join", code: hj.code, nickname: "WRLate" }));
+  await waitFor(lm, (m) => m.t === "joined");
+  const lateRoom = await waitFor(lm, (m) => m.t === "room" && m.room.players.some((p) => p.nickname === "WRLate"));
+  const lateP = lateRoom.room.players.find((p) => p.nickname === "WRLate");
+  assert.equal(lateP.waiting, true, "mid-game joiner is flagged waiting");
+  assert.equal(lateP.ready, true, "waiting joiner skips the briefing gate");
+  // The two active players solve; the round ends WITHOUT the waiting joiner
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  g1.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(g1m, (m) => m.t === "feedback" && m.won === true);
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  assert.equal(end.finished, 2, "the waiting joiner does not hold the round open");
+  // Next round: the waiting joiner is in
+  host.send(JSON.stringify({ t: "nextRound" }));
+  await waitFor(hm, (m) => m.t === "countdown");
+  const rs2 = await waitFor(lm, (m) => m.t === "roundStart");
+  assert.equal(rs2.round, 2, "the waiting joiner takes part from the next round");
+  host.close();
+  g1.close();
+  late.close();
+
+  // --- per-guess timer ---
+  const host2 = await connect();
+  const hm2 = messages(host2);
+  host2.send(JSON.stringify({
+    t: "create",
+    nickname: "TMHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1, guessTimerSec: 2 },
+  }));
+  const hj2 = await waitFor(hm2, (m) => m.t === "joined");
+  const guest2 = await connect();
+  const gm2 = messages(guest2);
+  guest2.send(JSON.stringify({ t: "join", code: hj2.code, nickname: "TMGuest" }));
+  await waitFor(hm2, (m) => m.t === "room" && m.room.players.length === 2);
+  host2.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm2, (m) => m.t === "roundStart");
+  const guestId2 = gm2.find((m) => m.t === "joined").playerId;
+  // No guesses for >2 s: timeout fires with +1, timer resets. NOTE: waitFor resolves
+  // on the FIRST match, so count the events instead of waiting twice on the same list.
+  const timeoutMsgs = () => hm2.filter((m) => m.t === "guessTimeout" && m.playerId === guestId2);
+  const waitCount = async (n) => {
+    for (let i = 0; i < 100; i++) {
+      if (timeoutMsgs().length >= n) return;
+      await new Promise((res) => setTimeout(res, 100));
+    }
+    throw new Error(`timeout waiting for ${n} guessTimeout events`);
+  };
+  await waitCount(1);
+  assert.equal(timeoutMsgs()[0].roundGuesses, 1, "first timeout charges +1 guess");
+  await waitCount(2);
+  assert.equal(timeoutMsgs()[1].roundGuesses, 2, "timer reset: the next timeout charges another +1");
+  host2.close();
+  guest2.close();
+});
+

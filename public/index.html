@@ -135,6 +135,10 @@
           </div>
           <label for="mpRounds" data-i18n="mpRounds">Rounds</label>
           <input id="mpRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+          <!-- Per-guess timer (user request 2026-12-29): host option, default off.
+               Timeout = +1 guess on the player's totals, timer resets, round continues. -->
+          <label for="mpGuessTimerSec" data-i18n="mpGuessTimerLabel">Max seconds per guess (0 = off)</label>
+          <input id="mpGuessTimerSec" class="search mp-rounds" type="number" min="0" max="600" value="0" />
           <div class="btn-row"><button id="btnMpCreate" data-i18n="mpCreate">Create room</button></div>
         </div>
         <div class="mp-card">
@@ -159,11 +163,47 @@
         <div class="mp-card">
           <h3 data-i18n="mpPlayers">Players</h3>
           <ul id="mpPlayerList" class="mp-players"></ul>
+          <p id="mpReadyCount" class="subtitle"></p>
           <p id="mpLobbyHint" class="subtitle"></p>
           <div class="btn-row">
             <button id="btnMpStart" data-i18n="mpStart">Start game</button>
             <button id="btnMpLeave" class="secondary" data-i18n="mpLeave">Leave</button>
           </div>
+        </div>
+        <!-- Briefing (user request 2026-12-29): the How-To-Play and the Game Settings in
+             ONE panel shown before the game; every player confirms with "Understood" and
+             the host may only start once everyone has. Reopenable via ⚙ / ? in game. -->
+        <div class="mp-card mp-briefing">
+          <h3 data-i18n="briefingTitle">Mission briefing</h3>
+          <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +1 guess and +15 seconds.</p>
+          <ul id="mpBriefingList" class="mp-briefing-list"></ul>
+          <div class="btn-row">
+            <button id="btnMpBriefingHelp" class="secondary" data-i18n="helpTitle">How to play</button>
+            <button id="btnMpReady" data-i18n="mpReady">Understood</button>
+          </div>
+          <p id="mpReadyDone" class="subtitle hidden" data-i18n="mpReadyDone">You're set — waiting for the other players…</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN: waiting room for mid-game joiners (user request 2026-12-29): ambient
+         music with a mute button; the player takes part automatically from the
+         NEXT round (the server keeps them out of active() until then). Late joiners
+         also see the briefing (how-to + settings) — same content as the lobby card. -->
+    <section id="screen-mp-waiting" class="screen hidden">
+      <div class="mp-card mp-waiting-card">
+        <h2 data-i18n="mpWaitingRoomTitle">You're in — the game is running</h2>
+        <p class="subtitle" data-i18n="mpWaitingRoomBody">The current round is still in progress. You'll join automatically when the next round begins.</p>
+        <p class="mp-code-big" id="mpWaitingCode">------</p>
+        <h3 data-i18n="briefingTitle">Mission briefing</h3>
+        <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +1 guess and +15 seconds.</p>
+        <ul id="mpWaitingBriefingList" class="mp-briefing-list"></ul>
+        <h3 data-i18n="mpPlayers">Players</h3>
+        <ul id="mpWaitingPlayers" class="mp-players"></ul>
+        <div class="btn-row">
+          <button id="btnMpWaitingHelp" class="secondary" data-i18n="helpTitle">How to play</button>
+          <button id="btnMpMusic" class="secondary" data-i18n="mpMusicOn">Music: on</button>
+          <button id="btnMpWaitingLeave" class="secondary" data-i18n="mpLeave">Leave</button>
         </div>
       </div>
     </section>
@@ -178,6 +218,8 @@
         <div class="mp-head-side">
           <div><span data-i18n="pool">Pool</span>: <strong id="mpPoolCount">0</strong></div>
           <div><span data-i18n="mpRound">Round</span>: <strong id="mpRoundLabel">–</strong></div>
+          <!-- Style-2 attribution (user request 2026-12-29): "Your ship came from …" -->
+          <div id="mpPickFrom" class="mp-pick-from hidden"></div>
         </div>
         <div class="mp-head-actions">
           <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
@@ -195,6 +237,8 @@
         <div class="mp-head-side mp-head-right">
           <div><span data-i18n="guesses">Guesses</span>: <strong id="mpGuessCount">0</strong></div>
           <div><span data-i18n="mpProgress">Players Finished</span>: <strong id="mpProgressLabel">0/0</strong></div>
+          <!-- Per-guess countdown (host option; user request 2026-12-29) -->
+          <div id="mpGuessTimer" class="mp-guess-timer hidden" aria-live="off"></div>
         </div>
       </div>
       <p id="mpPhaseMsg" class="subtitle"></p>
@@ -391,6 +435,19 @@
     </div>
   </div>
 
+  <!-- Leave-game confirmation (user request 2026-12-29): same alertdialog pattern as
+       the stop dialog; Escape / backdrop / Cancel keep the player in the game -->
+  <div id="mpLeaveModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="mpLeaveTitle" aria-describedby="mpLeaveBody">
+    <div class="modal-panel mp-giveup-panel">
+      <h3 id="mpLeaveTitle"><span class="warn-icon" aria-hidden="true">⚠️</span> <span data-i18n="mpLeaveConfirmTitle">Leave the game?</span></h3>
+      <p class="subtitle" id="mpLeaveBody" data-i18n="mpLeaveConfirmBody">You will leave this session right away. The other players continue without you.</p>
+      <div class="btn-row end">
+        <button id="btnMpLeaveCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
+        <button id="btnMpLeaveConfirm" class="danger" data-i18n="mpLeaveConfirmOk">Leave</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Multiplayer round-end / session-end modal (reveal + scoreboard; WR-045 req 10).
        The window opens PER PLAYER right after their solve (personal mode: solvers
        so far + waiting message) and upgrades to the full reveal on roundEnd. It is
@@ -477,6 +534,13 @@
        remaining player for a few seconds when someone leaves or is kicked -->
   <div id="mpToast" class="mp-toast hidden" role="status" aria-live="polite"></div>
 
+  <!-- Star Citizen-themed 3-2-1-Begin countdown before EVERY round (user request
+       2026-12-29): full-screen overlay; the server broadcasts "countdown" and the
+       round's own timers only start once it ends. -->
+  <div id="mpCountdown" class="mp-countdown hidden" aria-live="assertive">
+    <div id="mpCountdownNum" class="mp-countdown-num">3</div>
+  </div>
+
   <!-- In-game player list (host kick control, WR-045 "kick at any time") -->
   <div id="mpPlayersModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpPlayersTitle">
     <div class="modal-panel">
@@ -549,6 +613,9 @@
     <span class="footer-right" data-i18n="creditsRSI">All Credits to Roberts Space Industries</span>
   </footer>
 
+  <!-- Waiting-room ambient music (user request 2026-12-29): procedurally generated,
+       no assets; window.FGMusic API. Loaded as a plain script before the app module. -->
+  <script src="js/music.js"></script>
   <script type="module" src="js/app.js"></script>
 </body>
 </html>
