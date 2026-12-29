@@ -355,7 +355,9 @@
     </section>
   </main>
 
-  <!-- Current-game settings modal (gear button) -->
+  <!-- Current-game settings modal (gear button). Read-only table by default; the HOST
+       can open an EDIT form from the Game-over window (user request 2026-12-29) with a
+       one-click "Confirm and Restart game" so no second trip is needed. -->
   <div id="settingsModal" class="modal hidden" role="dialog" aria-modal="true">
     <div class="modal-panel help-modal">
       <button id="btnSettingsClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
@@ -363,6 +365,28 @@
       <table class="stats-table" id="settingsTable">
         <tbody id="settingsBody"></tbody>
       </table>
+      <div id="settingsEditForm" class="mp-settings-edit hidden">
+        <div class="mp-style">
+          <label><input type="radio" name="seStyle" id="seStyle1" checked /> <span data-i18n="mpStyle1">Everybody guesses the same ship</span></label>
+          <label><input type="radio" name="seStyle" id="seStyle2" /> <span data-i18n="mpStyle2">Each player picks a ship for someone else</span></label>
+        </div>
+        <div class="filter-box mp-filters">
+          <label><input type="checkbox" id="seShips" checked /> <span data-i18n="ships">Ships</span></label>
+          <label><input type="checkbox" id="seVehicles" checked /> <span data-i18n="groundVehicles">Ground Vehicles</span></label>
+          <label><input type="checkbox" id="seMfr" /> <span data-i18n="mfrSearch">Manufacturer search (easier)</span></label>
+          <label><input type="checkbox" id="seHints" /> <span data-i18n="hintsLabel">Hints (easier)</span></label>
+          <label><input type="checkbox" id="seUnreleased" /> <span data-i18n="includeUnreleased">Include Unreleased (harder)</span></label>
+          <label><input type="checkbox" id="seSpecial" /> <span data-i18n="specialLabel">Special editions (harder)</span></label>
+        </div>
+        <label for="seRounds" data-i18n="mpRounds">Rounds</label>
+        <input id="seRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+        <label for="seTimer" data-i18n="mpGuessTimerLabel">Max seconds per guess (0 = off)</label>
+        <input id="seTimer" class="search mp-rounds" type="number" min="0" max="600" value="0" />
+        <div class="btn-row end">
+          <button id="btnSettingsCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
+          <button id="btnSettingsConfirmRestart" data-i18n="mpConfirmRestart">Confirm and Restart game</button>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -528,12 +552,19 @@
           <tbody id="mpFinalScoreBody"></tbody>
         </table>
       </div>
-      <div class="btn-row end">
-        <button id="btnMpRestart" class="hidden" data-i18n="mpRestart">Restart game</button>
-        <!-- Host-only Stop beside Restart (user request 2026-12-29): ends the session
-             for everyone; the existing stop confirmation applies -->
-        <button id="btnMpStopFinal" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
-        <button id="btnMpFinalLeave" class="secondary" data-i18n="mpLeave">Leave</button>
+      <!-- Footer (user request 2026-12-29): Restart LEFT with "Edit game settings"
+           right beside it (host only); Stop Game / Leave stay in the right group -->
+      <div class="mp-final-foot">
+        <div class="mp-final-left">
+          <button id="btnMpRestart" class="hidden" data-i18n="mpRestart">Restart game</button>
+          <button id="btnMpEditSettings" class="secondary hidden" data-i18n="mpEditSettings">Edit game settings</button>
+        </div>
+        <div class="btn-row end">
+          <!-- Host-only Stop (user request 2026-12-29): ends the session for everyone;
+               the existing stop confirmation applies -->
+          <button id="btnMpStopFinal" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
+          <button id="btnMpFinalLeave" class="secondary" data-i18n="mpLeave">Leave</button>
+        </div>
       </div>
     </div>
   </div>

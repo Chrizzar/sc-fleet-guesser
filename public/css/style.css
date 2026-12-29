@@ -775,6 +775,20 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
    opened from (user report 2026-12-29: Leave on the final window appeared to do
    nothing because the confirm sat behind it). */
 #mpLeaveModal, #mpStopModal { z-index: 960; }
+/* The settings modal doubles as the EDITOR opened FROM the Game-over window
+   (PROJ-064, 2026-12-29): it must stack ABOVE that final window, not behind it
+   (same z-index 900 + later DOM order painted the editor out of sight).
+   Still below the leave/stop confirms (960). */
+#settingsModal { z-index: 950; }
+/* Game-over footer (user request 2026-12-29): Restart + Edit settings LEFT,
+   Stop Game / Leave RIGHT */
+.mp-final-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+.mp-final-left { display: flex; gap: 12px; }
+/* Settings edit form inside the gear modal (host, from the Game-over window) */
+.mp-settings-edit { margin-top: 12px; }
+.mp-settings-edit .mp-style { margin-bottom: 10px; }
+.mp-settings-edit .filter-box { margin-bottom: 10px; }
+.mp-settings-edit > label { display: block; margin: 8px 0 4px; }
 /* Waiting room for mid-game joiners (user request 2026-12-29) */
 .mp-waiting-card { max-width: 540px; margin: 0 auto; text-align: center; }
 .mp-waiting-card h2 { margin-top: 0; }

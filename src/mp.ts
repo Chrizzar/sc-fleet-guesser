@@ -339,7 +339,7 @@ async function beginRound(r: Room): Promise<void> {
     // "try again + 1 hint" reward (user request 2026-12-28).
     r.hintList = logic.computeHints(r.target, Math.random, HINT_LIST_MAX);
     r.phase = "guessing";
-    broadcastPlaying(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+    broadcastPlaying(r, { t: "roundStart", round: r.round, rounds: r.settings.rounds, guessTimerSec: r.settings.guessTimerSec, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
     broadcastRoom(r); // keep clients' phase/roster state fresh (e.g. after a restart)
   } else {
     // Picking phase: clients react to the room broadcast (phase === "picking");
@@ -374,7 +374,7 @@ async function maybeAssignStyle2(r: Room): Promise<void> {
   for (const p of active(r)) p.hintList = logic.computeHints(targetFor(r, p), Math.random, HINT_LIST_MAX);
   r.phase = "guessing";
   // broadcastPlaying: waiting-room joiners stay out of THIS round (user report 2026-12-29)
-  broadcastPlaying(r, { t: "roundStart", round: r.round, assignments: r.assignments, givers, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+  broadcastPlaying(r, { t: "roundStart", round: r.round, rounds: r.settings.rounds, guessTimerSec: r.settings.guessTimerSec, assignments: r.assignments, givers, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
 }
 
 async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; room?: Room }): Promise<void> {
@@ -541,9 +541,29 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       }
       case "restart": {
         // Host-only restart from the FINAL round-end window (user request 2026-12-28):
-        // same room, same players, scores wiped, back to round 1.
+        // same room, same players, scores wiped, back to round 1. Since 2026-12-29 the
+        // host may also carry NEW settings (edit-before-restart, user request 2026-12-29).
         if (!me.host) return error(ws, "notHost", "Host only");
         if (r.phase !== "roundEnd") return error(ws, "badPhase", "Round not finished");
+        if (msg.settings) {
+          const s = msg.settings;
+          if (!s.ships && !s.vehicles) return error(ws, "badFilter", "Pick at least one type");
+          const rounds = Number(s.rounds);
+          if (!Number.isInteger(rounds) || rounds < 1 || rounds > 20) return error(ws, "badRounds", "Rounds 1-20");
+          r.settings = {
+            ships: Boolean(s.ships),
+            vehicles: Boolean(s.vehicles),
+            includeUnreleased: Boolean(s.includeUnreleased),
+            mfrSearch: Boolean(s.mfrSearch),
+            hints: Boolean(s.hints),
+            special: Boolean(s.special),
+            rounds,
+            style: s.style === 2 ? 2 : 1,
+            guessTimerSec: Math.min(600, Math.max(0, Math.round(Number(s.guessTimerSec) || 0))),
+          };
+          // Everyone is told the settings changed and where to look (user request 2026-12-29)
+          broadcast(r, { t: "settingsChanged" });
+        }
         for (const p of r.players) {
           p.wins = 0;
           p.guesses = 0;

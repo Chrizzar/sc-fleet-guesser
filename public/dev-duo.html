@@ -72,6 +72,10 @@
     <button id="btnTitle31">31 · Title summary</button>
     <button id="btnReady32">32 · Third ready</button>
     <button id="btnStopGame33">33 · In-game stop (host)</button>
+    <button id="btnFoot34">34 · Final foot geometry</button>
+    <button id="btnEdit35">35 · Edit prefill + closes</button>
+    <button id="btnEditRestart36">36 · Edit + Confirm restart</button>
+    <button id="btnDa37">37 · DA strings (edit flow)</button>
   </div>
   <div class="panes">
     <div class="pane"><h2>Host view</h2><iframe id="hostFrame" src="/" title="Host view"></iframe></div>
@@ -889,6 +893,180 @@
       d.getElementById("langBtn").click();
       await sleep(100);
       d.querySelector('[data-lang="en"]').click();
+      log(lines.join("\n"));
+    }));
+
+    // ---------- PROJ-064 drivers (2026-12-29): edit-settings-before-restart QA ----------
+    // 34 · final-window footer geometry (desktop one-row + narrow wrap),
+    // 35 · edit-mode prefill / cancel / ✕ / gear-returns-to-read-only / guest read-only,
+    // 36 · Confirm and Restart applies settings + toast + new round 1,
+    // 37 · DA strings for the three new keys.
+    const r064 = (el) => { if (!el) return "missing"; const b = el.getBoundingClientRect(); return `(${b.x.toFixed(0)},${b.y.toFixed(0)} ${b.width.toFixed(0)}x${b.height.toFixed(0)})`; };
+    const v064 = (el) => el ? (el.classList.contains("hidden") ? "hidden" : "shown") : "missing";
+    const setFramesWidth = async (w) => {
+      const panes = document.querySelector(".panes");
+      if (w == null) {
+        panes.style.gridTemplateColumns = "1296px 1296px";
+        $("hostFrame").style.width = "1280px"; $("guestFrame").style.width = "1280px";
+      } else {
+        panes.style.gridTemplateColumns = `${w + 16}px ${w + 16}px`;
+        $("hostFrame").style.width = w + "px"; $("guestFrame").style.width = w + "px";
+      }
+      await sleep(350);
+    };
+
+    $("btnFoot34").addEventListener("click", () => act(async () => {
+      const measure = (label, d) => {
+        const foot = d.querySelector("#mpFinalModal .mp-final-foot");
+        const ids = ["btnMpRestart", "btnMpEditSettings", "btnMpStopFinal", "btnMpFinalLeave"];
+        const parts = ids.map((id) => { const el = d.getElementById(id); return `${id.replace("btnMp", "")}=${v064(el)} ${r064(el)}`; });
+        const rs = d.getElementById("btnMpRestart"), es = d.getElementById("btnMpEditSettings");
+        const rb = rs.getBoundingClientRect(), eb = es.getBoundingClientRect();
+        const fr = foot.getBoundingClientRect();
+        const wrapped = fr.height > Math.max(rb.height, eb.height) + 2;
+        return `${label}: ${parts.join(" | ")}\n  restart→edit sameRow=${Math.abs(rb.y - eb.y) < 2} editRightOfRestart=${eb.x >= rb.right} gap=${(eb.x - rb.right).toFixed(0)}px footH=${fr.height.toFixed(0)} wrapped=${wrapped} overflowX=${d.documentElement.scrollWidth > d.documentElement.clientWidth}`;
+      };
+      const lines = [];
+      const digest = [];
+      await setFramesWidth(null);
+      for (const [label, f] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        lines.push(measure(label, f.contentDocument));
+        const d = f.contentDocument;
+        const rb = d.getElementById("btnMpRestart").getBoundingClientRect();
+        const eb = d.getElementById("btnMpEditSettings").getBoundingClientRect();
+        const foot = d.querySelector("#mpFinalModal .mp-final-foot").getBoundingClientRect();
+        digest.push(`${label}:${Math.abs(rb.y - eb.y) < 2 ? "1row" : "WRAP"}/${eb.x >= rb.right ? "right" : "LEFT?"}/g${(eb.x - rb.right).toFixed(0)}/fH${foot.height.toFixed(0)}/ovf${d.documentElement.scrollWidth > d.documentElement.clientWidth ? "Y" : "N"}`);
+      }
+      await setFramesWidth(390);
+      for (const [label, f] of [["HOST@390", $("hostFrame")], ["GUEST@390", $("guestFrame")]]) {
+        lines.push(measure(label, f.contentDocument));
+        const d = f.contentDocument;
+        const foot = d.querySelector("#mpFinalModal .mp-final-foot");
+        const btn = foot.querySelector("button:not(.hidden)");
+        const fr = foot.getBoundingClientRect(), br = btn.getBoundingClientRect();
+        digest.push(`${label}:wrap${fr.height > br.height + 2 ? "Y" : "N"}/ovf${d.documentElement.scrollWidth > d.documentElement.clientWidth ? "Y" : "N"}`);
+      }
+      await setFramesWidth(null);
+      log(lines.join("\n"));
+      document.title = `F34 ${digest.join(" | ")}`;
+    }));
+
+    $("btnEdit35").addEventListener("click", () => act(async () => {
+      const f = $("hostFrame"), hd = f.contentDocument, w = f.contentWindow;
+      const lines = [];
+      const ck = []; // compact [name, ok] pairs for the title digest
+      hd.getElementById("btnMpEditSettings").click();
+      await sleep(300);
+      const sm = hd.getElementById("settingsModal"), tbl = hd.getElementById("settingsTable"), form = hd.getElementById("settingsEditForm"), fin = hd.getElementById("mpFinalModal");
+      const cx = Math.floor(hd.documentElement.clientWidth / 2), cy = Math.floor(hd.documentElement.clientHeight / 2);
+      const topEl = hd.elementFromPoint(cx, cy);
+      lines.push(`EDIT OPEN: modal=${v064(sm)} table=${v064(tbl)} form=${v064(form)} final=${v064(fin)} focus=${hd.activeElement?.id ?? "?"}`);
+      ck.push(["open" + (v064(sm) === "shown" && v064(tbl) === "hidden" && v064(form) === "shown" ? "" : "!")]);
+      const pf = {
+        style1: hd.getElementById("seStyle1").checked, style2: hd.getElementById("seStyle2").checked,
+        ships: hd.getElementById("seShips").checked, vehicles: hd.getElementById("seVehicles").checked,
+        mfr: hd.getElementById("seMfr").checked, hints: hd.getElementById("seHints").checked,
+        unreleased: hd.getElementById("seUnreleased").checked, special: hd.getElementById("seSpecial").checked,
+        rounds: hd.getElementById("seRounds").value, timer: hd.getElementById("seTimer").value,
+      };
+      lines.push(`prefill: ${JSON.stringify(pf)}`);
+      // Expected from the room created by Setup: style 1, ships+vehicles on, mfr+hints on,
+      // unreleased+special off, rounds 2, timer 0.
+      const pfOk = pf.style1 && !pf.style2 && pf.ships && pf.vehicles && pf.mfr && pf.hints && !pf.unreleased && !pf.special && pf.rounds === "2" && pf.timer === "0";
+      ck.push(["prefill" + (pfOk ? "" : "!")]);
+      const inSettings = !!topEl?.closest("#settingsModal");
+      lines.push(`stacking: settingsZ=${w.getComputedStyle(sm).zIndex} finalZ=${w.getComputedStyle(fin).zIndex} topAtCenter=${topEl ? (topEl.id || topEl.tagName + "." + String(topEl.className).split(" ")[0]) : "?"} inSettings=${inSettings} inFinal=${!!topEl?.closest("#mpFinalModal")}`);
+      ck.push(["stack" + (inSettings ? "" : "!")]);
+      hd.getElementById("btnSettingsCancel").click();
+      await sleep(200);
+      lines.push(`AFTER CANCEL: modal=${v064(sm)} form=${v064(form)} final=${v064(fin)}`);
+      ck.push(["cancel" + (v064(sm) === "hidden" && v064(fin) === "shown" ? "" : "!")]);
+      hd.getElementById("btnMpSettings").click();
+      await sleep(200);
+      lines.push(`MP GEAR AFTER CANCEL: modal=${v064(sm)} table=${v064(tbl)} form=${v064(form)}`);
+      ck.push(["gearRO" + (v064(tbl) === "shown" && v064(form) === "hidden" ? "" : "!")]);
+      hd.getElementById("btnSettingsClose").click();
+      await sleep(150);
+      lines.push(`AFTER X: modal=${v064(sm)}`);
+      hd.getElementById("btnMpEditSettings").click();
+      await sleep(200);
+      hd.getElementById("btnSettingsClose").click();
+      await sleep(150);
+      lines.push(`EDIT→X: modal=${v064(sm)} form=${v064(form)}`);
+      ck.push(["editX" + (v064(sm) === "hidden" && v064(form) === "hidden" ? "" : "!")]);
+      hd.getElementById("btnMpSettings").click();
+      await sleep(200);
+      lines.push(`MP GEAR AFTER X-FROM-EDIT: table=${v064(tbl)} form=${v064(form)}`);
+      ck.push(["gearRO2" + (v064(tbl) === "shown" && v064(form) === "hidden" ? "" : "!")]);
+      hd.getElementById("btnSettingsClose").click();
+      const gd = $("guestFrame").contentDocument;
+      lines.push(`GUEST: editBtn=${v064(gd.getElementById("btnMpEditSettings"))} restartBtn=${v064(gd.getElementById("btnMpRestart"))} stopBtn=${v064(gd.getElementById("btnMpStopFinal"))} leaveBtn=${v064(gd.getElementById("btnMpFinalLeave"))}`);
+      ck.push(["guestNoEdit" + (v064(gd.getElementById("btnMpEditSettings")) === "hidden" && v064(gd.getElementById("btnMpRestart")) === "hidden" && v064(gd.getElementById("btnMpStopFinal")) === "hidden" ? "" : "!")]);
+      gd.getElementById("btnMpSettings").click();
+      await sleep(200);
+      lines.push(`GUEST GEAR: table=${v064(gd.getElementById("settingsTable"))} form=${v064(gd.getElementById("settingsEditForm"))}`);
+      ck.push(["guestGearRO" + (v064(gd.getElementById("settingsTable")) === "shown" && v064(gd.getElementById("settingsEditForm")) === "hidden" ? "" : "!")]);
+      gd.getElementById("btnSettingsClose").click();
+      document.title = "F35 " + ck.map(([s]) => s).join(" ");
+      log(lines.join("\n"));
+    }));
+
+    $("btnEditRestart36").addEventListener("click", () => act(async () => {
+      const hd = $("hostFrame").contentDocument;
+      const lines = [];
+      hd.getElementById("btnMpEditSettings").click();
+      await sleep(250);
+      // Change: rounds 2→5, timer 0→45, hints forced ON (setup already turns them on;
+      // toggling OFF then ON proves the form is wired to the restart payload)
+      hd.getElementById("seHints").checked = true;
+      hd.getElementById("seRounds").value = "5";
+      hd.getElementById("seTimer").value = "45";
+      hd.getElementById("btnSettingsConfirmRestart").click();
+      const seen = { HOST: "", GUEST: "" };
+      const t0 = Date.now();
+      while (Date.now() - t0 < 5000) {
+        for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+          const t = fr.contentDocument.getElementById("mpToast");
+          if (t && !t.classList.contains("hidden") && t.textContent) seen[label] = t.textContent;
+        }
+        if (seen.HOST && seen.GUEST) break;
+        await sleep(150);
+      }
+      lines.push(`TOASTS: HOST="${seen.HOST}" GUEST="${seen.GUEST}"`);
+      lines.push(`after confirm: settingsModal=${v064(hd.getElementById("settingsModal"))} final=${v064(hd.getElementById("mpFinalModal"))}`);
+      await sleep(5000); // countdown (~3 s) + roundStart
+      const hd2 = $("hostFrame").contentDocument;
+      lines.push(`NEW GAME: screen=${hd2.querySelector(".screen:not(.hidden)")?.id} round=${hd2.getElementById("mpRoundLabel")?.textContent} pool=${hd2.getElementById("mpPoolCount")?.textContent} boardRows=${hd2.getElementById("mpBoardBody")?.children.length} headRight="${(hd2.querySelector(".mp-head-right")?.textContent ?? "").replace(/\s+/g, " ").trim()}"`);
+      hd2.getElementById("btnMpSettings").click();
+      await sleep(250);
+      const rows = [...hd2.getElementById("settingsBody").children].map((tr) => `${tr.children[0].textContent}=${tr.children[1].textContent}`);
+      lines.push(`GEAR TABLE: ${rows.join(" | ")}`);
+      const hintsRow = rows.find((r) => r.startsWith("Hints"));
+      hd2.getElementById("btnSettingsClose").click();
+      const gd2 = $("guestFrame").contentDocument;
+      lines.push(`GUEST NEW GAME: round=${gd2.getElementById("mpRoundLabel")?.textContent} screen=${gd2.querySelector(".screen:not(.hidden)")?.id}`);
+      const toastOk = /settings changed/i.test(seen.HOST) && /settings changed/i.test(seen.GUEST);
+      const gt = hd2.getElementById("mpGuessTimer");
+      const timerState = gt && !gt.classList.contains("hidden") ? `ON "${gt.textContent}"` : "OFF!";
+      document.title = `F36 toast=${toastOk ? "OK" : "N!"} round=${hd2.getElementById("mpRoundLabel")?.textContent} timer=${timerState} ${hintsRow ?? "?"} guestRound=${gd2.getElementById("mpRoundLabel")?.textContent} board=${hd2.getElementById("mpBoardBody")?.children.length}`;
+      log(lines.join("\n"));
+    }));
+
+    $("btnDa37").addEventListener("click", () => act(async () => {
+      const lines = [];
+      for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = fr.contentDocument;
+        d.getElementById("langBtn").click(); await sleep(120);
+        d.querySelector('[data-lang="da"]').click(); await sleep(150);
+        lines.push(`DA ${label}: edit="${d.getElementById("btnMpEditSettings").textContent}" confirm="${d.getElementById("btnSettingsConfirmRestart").textContent}" cancel="${d.getElementById("btnSettingsCancel").textContent}"`);
+      }
+      for (const fr of [$("hostFrame"), $("guestFrame")]) {
+        const d = fr.contentDocument;
+        d.getElementById("langBtn").click(); await sleep(120);
+        d.querySelector('[data-lang="en"]').click(); await sleep(150);
+      }
+      const hdDa = lines[0] ?? "";
+      document.title = "F37 " + hdDa.replace(/^DA HOST: /, "").slice(0, 160);
       log(lines.join("\n"));
     }));
   </script>

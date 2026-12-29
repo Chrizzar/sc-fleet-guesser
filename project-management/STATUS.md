@@ -1,9 +1,23 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-29 (PROJ-063 refinement batch: private kick, idle-kick, waiting-room
-text, host leave mid-game, unique style-2 picks, stop-on-final fix, late-joiner waiting
-room). Verified: tests 55/55; UX-specialist gate PASSED WITH FIXES. Push held until the
-user checks locally.
+Last updated: 2026-12-29 (PROJ-064: host can edit game settings from the Game-over window
+before restarting a new game). Verified: tests 57/57; UX-specialist gate PASSED WITH
+FIXES. Push held until the user checks locally.
+
+## PROJ-064 batch (delivered 2026-12-29, user request)
+- **Game-over footer rearranged**: Restart game LEFT with "Edit game settings" directly
+  to its right (host only); Stop Game / Leave in the right group; wraps cleanly on mobile.
+- **Edit mode in the settings modal**: style, six filters, rounds and guess timer,
+  pre-filled with the current session; "Confirm and Restart game" applies + restarts in
+  one click (no second trip); Cancel/✕ close without changes and the gear reopens
+  read-only afterwards.
+- **Server**: restart accepts new settings (validated exactly like create) and broadcasts
+  `settingsChanged` so every player is told to check the ⚙ button for the new values.
+- **Root-cause fix**: roundStart now carries rounds + guessTimerSec, so a settings edit
+  is honoured immediately (the gate had found the header freezing at the old round total
+  and a missing ⏱ countdown after editing Rounds/timer; client-side compensations remain
+  as fallbacks).
+- Non-hosts never see the editor; their gear modal stays read-only.
 
 ## PROJ-063 batch (delivered 2026-12-29, user request)
 - **Kick is private**: the "kicked" message goes to the VICTIM only — a lobby kick used to

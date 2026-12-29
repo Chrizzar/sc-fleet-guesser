@@ -683,10 +683,12 @@ function renderSettingsModal() {
   }
 }
 function openSettings() {
+  mpSettingsShowEdit(false);
   renderSettingsModal();
   $("settingsModal").classList.remove("hidden");
 }
 function closeSettings() {
+  mpSettingsShowEdit(false);
   $("settingsModal").classList.add("hidden");
 }
 $("btnSettings").addEventListener("click", openSettings);
@@ -1323,6 +1325,23 @@ function mpHandle(m) {
     case "room":
       mp.room = m.room;
       if (m.room.poolSize != null) $("mpPoolCount").textContent = String(m.room.poolSize);
+      // Edit-before-restart (PROJ-064, 2026-12-29): the server broadcasts roundStart
+      // BEFORE the fresh room state, and roundStart carries no "rounds" — so the
+      // header's "round/total" was set from the PRE-edit room and froze at the old
+      // total (host changes Rounds 2→5, everyone still sees "1/2"). Keep the label
+      // in sync with every room update.
+      if (m.room.rounds != null && mp.round > 0) $("mpRoundLabel").textContent = `${mp.round}/${m.room.rounds}`;
+      // Same ordering issue as the round label (PROJ-064): roundStart carries no
+      // guessTimerSec, so a round begun right after a timer EDIT anchored its
+      // countdown to the OLD value (0 → no timer drawn in the new round 1). The
+      // room broadcast directly after roundStart carries the new value — anchor
+      // the timer to it then. The server stays authoritative; this only draws
+      // the remaining seconds (same approximation as the resume path).
+      if (m.room.phase === "guessing" && mp.active && !mp.solved && !mp.gaveUp &&
+        (m.room.guessTimerSec ?? 0) > 0 && !mp.guessDeadline) {
+        mp.guessDeadline = Date.now() + m.room.guessTimerSec * 1000;
+        mpStartGuessTimer();
+      }
       mpApplyOptions(m.room.options);
       mpUpdateMyName();
       // Keep the waiting room live (player list + code) while its owner waits (user
@@ -1378,16 +1397,17 @@ function mpHandle(m) {
       // 2026-12-29: Begin! must stay as long as the numbers — the old immediate hide
       // here cut it off the moment roundStart arrived). Waiting-room music stops now.
       mpStopWaitingMusic();
-      // Per-guess timer: fresh anchor each round (user request 2026-12-29)
-      mp.guessDeadline = (m.options?.guessTimerSec ?? mp.room?.guessTimerSec ?? 0) > 0
-        ? Date.now() + (m.options?.guessTimerSec ?? mp.room?.guessTimerSec) * 1000
-        : 0;
+      // Per-guess timer: fresh anchor each round (user request 2026-12-29). roundStart
+      // carries guessTimerSec/rounds since the gate fix (UX review 2026-12-29), so a
+      // settings edit is honoured immediately instead of waiting for the room broadcast.
+      const tSec = m.guessTimerSec ?? mp.room?.guessTimerSec ?? 0;
+      mp.guessDeadline = tSec > 0 ? Date.now() + tSec * 1000 : 0;
       if (mp.guessDeadline) mpStartGuessTimer(); else mpStopGuessTimer();
       // Give Up is available to EVERY player while a round runs (user request
       // 2026-12-28); it hides again on solve / give-up / round end.
       $("btnMpGiveUp").classList.remove("hidden");
       $("mpBoardBody").innerHTML = "";
-      $("mpRoundLabel").textContent = `${mp.round}/${mp.room?.rounds ?? mp.round}`;
+      $("mpRoundLabel").textContent = `${mp.round}/${m.rounds ?? mp.room?.rounds ?? mp.round}`;
       // Style 2: "Your ship came from <giver>" (user request 2026-12-29); hidden in
       // style 1 and when no giver is known (e.g. a picker left before the round).
       const pf = $("mpPickFrom");
@@ -1575,6 +1595,11 @@ function mpHandle(m) {
       // "<name> joined the game" toast when someone joins MID-GAME (user request
       // 2026-12-29); lobby joins are visible in the player list instead.
       if (m.nickname) mpShowToast(t("mpPlayerJoined")(m.nickname));
+      return;
+    case "settingsChanged":
+      // Host edited the settings before restarting (user request 2026-12-29): tell
+      // everyone the values changed and where to look for them.
+      mpShowToast(t("mpSettingsChanged"));
       return;
     case "countdown": {
       // SC-themed 3-2-1-Begin before EVERY round (user request 2026-12-29). The
@@ -1820,10 +1845,61 @@ function renderMpSettingsModal() {
   }
 }
 $("btnMpSettings").addEventListener("click", () => {
+  mpSettingsShowEdit(false);
   renderMpSettingsModal();
   $("settingsModal").classList.remove("hidden");
 });
 $("btnMpHelp").addEventListener("click", openHelp);
+
+// ---------- settings edit mode (host, from the Game-over window; user request 2026-12-29) ----------
+// The gear modal doubles as the editor when the host opens "Edit game settings" on the
+// final window: same controls as the create screen + a one-click "Confirm and Restart
+// game" so the host never has to go back out. Everyone else only ever sees the table.
+function mpSettingsShowEdit(on) {
+  $("settingsTable").classList.toggle("hidden", on);
+  $("settingsEditForm").classList.toggle("hidden", !on);
+}
+function openMpSettingsEdit() {
+  const r = mp.room;
+  if (!r) return;
+  const o = r.options ?? {};
+  $("seStyle1").checked = (r.style ?? 1) === 1;
+  $("seStyle2").checked = r.style === 2;
+  $("seShips").checked = !!o.ships;
+  $("seVehicles").checked = !!o.vehicles;
+  $("seMfr").checked = !!o.mfrSearch;
+  $("seHints").checked = !!o.hints;
+  $("seUnreleased").checked = !!o.includeUnreleased;
+  $("seSpecial").checked = !!o.special;
+  $("seRounds").value = String(r.rounds ?? 3);
+  $("seTimer").value = String(r.guessTimerSec ?? 0);
+  mpSettingsShowEdit(true);
+  $("settingsModal").classList.remove("hidden");
+  $("btnSettingsCancel").focus();
+}
+$("btnMpEditSettings").addEventListener("click", openMpSettingsEdit);
+$("btnSettingsCancel").addEventListener("click", () => {
+  mpSettingsShowEdit(false);
+  $("settingsModal").classList.add("hidden");
+});
+$("btnSettingsConfirmRestart").addEventListener("click", () => {
+  mpSend({
+    t: "restart",
+    settings: {
+      ships: $("seShips").checked,
+      vehicles: $("seVehicles").checked,
+      includeUnreleased: $("seUnreleased").checked,
+      mfrSearch: $("seMfr").checked,
+      hints: $("seHints").checked,
+      special: $("seSpecial").checked,
+      rounds: Math.min(20, Math.max(1, Number($("seRounds").value) || 1)),
+      style: $("seStyle2").checked ? 2 : 1,
+      guessTimerSec: Math.min(600, Math.max(0, Math.round(Number($("seTimer").value) || 0))),
+    },
+  });
+  mpSettingsShowEdit(false);
+  $("settingsModal").classList.add("hidden");
+});
 
 function mpShowPicking() {
   // A new round's pick phase supersedes the round-end modal. Without this, a host (or bot)
@@ -2152,6 +2228,8 @@ function mpShowFinal(m) {
   // Host-only Stop Game beside Restart (user request 2026-12-29): ends the session
   // for everyone; the existing stop confirmation applies.
   $("btnMpStopFinal").classList.toggle("hidden", !mpIsHost());
+  // Host-only settings editor before a NEW game (user request 2026-12-29)
+  $("btnMpEditSettings").classList.toggle("hidden", !mpIsHost());
   $("mpFinalModal").classList.remove("hidden");
   // Confetti shower for the finale (sound included via playCelebration)
   try { playCelebration(); } catch { /* celebration must never break the window */ }
@@ -2507,7 +2585,7 @@ $("btnMpStopFinal").addEventListener("click", openMpStop);
 // its exit is the Leave button, the host's is Restart / Stop.
 $("mpFinalModal").addEventListener("keydown", (e) => {
   if (e.key !== "Tab") return;
-  const btns = [$("btnMpRestart"), $("btnMpStopFinal"), $("btnMpFinalLeave")].filter((b) => !b.classList.contains("hidden"));
+  const btns = [$("btnMpRestart"), $("btnMpEditSettings"), $("btnMpStopFinal"), $("btnMpFinalLeave")].filter((b) => !b.classList.contains("hidden"));
   if (!btns.length) return;
   const idx = btns.indexOf(document.activeElement);
   e.preventDefault();

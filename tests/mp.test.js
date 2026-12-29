@@ -925,6 +925,56 @@ test("multiplayer: idle player is removed from the game (user request 2026-12-29
   }
 });
 
+test("multiplayer: host edits settings from the game-over window before restarting (user request 2026-12-29)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "ESHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "ESGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  guest.send(JSON.stringify({ t: "giveUp" }));
+  const end = await waitFor(hm, (m) => m.t === "roundEnd");
+  assert.equal(end.final, true);
+  // Invalid settings are rejected (room stays on the final window)
+  host.send(JSON.stringify({ t: "restart", settings: { ships: true, vehicles: false, rounds: 99, style: 1 } }));
+  const bad = await waitFor(hm, (m) => m.t === "error" && m.code === "badRounds");
+  assert.ok(bad, "invalid rounds rejected");
+  // Valid edit: 3 rounds + manufacturer search on -> everyone told, new game starts
+  // with the new settings (style stays 1 so the round starts immediately)
+  const rsBefore = hm.filter((m) => m.t === "roundStart").length;
+  host.send(JSON.stringify({
+    t: "restart",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: true, hints: false, special: false, rounds: 3, style: 1, guessTimerSec: 0 },
+  }));
+  await waitFor(hm, (m) => m.t === "settingsChanged");
+  await waitFor(gm, (m) => m.t === "settingsChanged");
+  await waitFor(hm, (m) => m.t === "restarted");
+  // A NEW roundStart (the list already holds the original round 1)
+  await new Promise((res, rej) => {
+    const iv = setInterval(() => {
+      if (hm.filter((m) => m.t === "roundStart").length > rsBefore) { clearInterval(iv); res(); }
+    }, 20);
+    setTimeout(() => { clearInterval(iv); rej(new Error("timeout waiting for new roundStart")); }, 4000);
+  });
+  const rs = hm.filter((m) => m.t === "roundStart").at(-1);
+  assert.equal(rs.options.mfrSearch, true, "new options reach the clients");
+  const room = hm.filter((m) => m.t === "room").at(-1);
+  assert.equal(room.room.rounds, 3, "rounds updated");
+  assert.equal(room.room.style, 1, "style kept");
+  host.close();
+  guest.close();
+});
+
 test("multiplayer: the last player leaving terminates the session (user request 2026-12-29)", async () => {
   const host = await connect();
   const hm = messages(host);
