@@ -820,7 +820,7 @@ test("multiplayer: late joiner stays in the waiting room until the NEXT round (u
   late.close();
 });
 
-test("multiplayer: style-2 picks are unique and the derangement is true (user request 2026-12-29)", async () => {
+test("multiplayer: style-2 picks may duplicate and the derangement stays true (user request 2026-12-29)", async () => {
   const host = await connect();
   const hm = messages(host);
   host.send(JSON.stringify({
@@ -835,22 +835,44 @@ test("multiplayer: style-2 picks are unique and the derangement is true (user re
   await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
   host.send(JSON.stringify({ t: "start" }));
   await waitFor(hm, (m) => m.t === "room" && m.room.phase === "picking");
+  // DUPLICATE picks are allowed (user request 2026-12-29): both players pick the
+  // same ship; the round must still start and every pick must be in play.
   host.send(JSON.stringify({ t: "pick", shipId: shipIds[0] }));
-  // Duplicate pick rejected (first come, first served)
   guest.send(JSON.stringify({ t: "pick", shipId: shipIds[0] }));
-  const taken = await waitFor(gm, (m) => m.t === "error" && m.code === "shipTaken");
-  assert.ok(taken, "duplicate pick rejected");
-  guest.send(JSON.stringify({ t: "pick", shipId: shipIds[1] }));
-  const rs = await waitFor(hm, (m) => m.t === "roundStart");
-  const a = rs.assignments;
-  assert.notEqual(a[hj.playerId], shipIds[0], "host does not get their own pick");
-  assert.notEqual(a[gm.find((m) => m.t === "joined").playerId], shipIds[1], "guest does not get their own pick");
-  assert.notEqual(a[hj.playerId], a[gm.find((m) => m.t === "joined").playerId], "no two players share a ship");
-  // Giver attribution: each player's ship came from the OTHER player
-  assert.equal(rs.givers[hj.playerId], gm.find((m) => m.t === "joined").playerId);
-  assert.equal(rs.givers[gm.find((m) => m.t === "joined").playerId], hj.playerId);
+  const rs = await waitFor(hm, (m) => m.t === "roundStart", 6000);
+  const gid = gm.find((m) => m.t === "joined").playerId;
+  const targets = [rs.assignments[hj.playerId], rs.assignments[gid]];
+  assert.deepEqual([...targets].sort(), [shipIds[0], shipIds[0]], "both picks in play as targets");
   host.close();
   guest.close();
+
+  // With DISTINCT picks the derangement stays true: nobody gets their own ship.
+  const host2 = await connect();
+  const hm2 = messages(host2);
+  host2.send(JSON.stringify({
+    t: "create",
+    nickname: "UP2Host",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 2 },
+  }));
+  const hj2 = await waitFor(hm2, (m) => m.t === "joined");
+  const guest2 = await connect();
+  const gm2 = messages(guest2);
+  guest2.send(JSON.stringify({ t: "join", code: hj2.code, nickname: "UP2Guest" }));
+  await waitFor(hm2, (m) => m.t === "room" && m.room.players.length === 2);
+  host2.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm2, (m) => m.t === "room" && m.room.phase === "picking");
+  host2.send(JSON.stringify({ t: "pick", shipId: shipIds[0] }));
+  guest2.send(JSON.stringify({ t: "pick", shipId: shipIds[1] }));
+  const rs2 = await waitFor(hm2, (m) => m.t === "roundStart");
+  const gid2 = gm2.find((m) => m.t === "joined").playerId;
+  assert.notEqual(rs2.assignments[hj2.playerId], shipIds[0], "host does not get their own pick");
+  assert.notEqual(rs2.assignments[gid2], shipIds[1], "guest does not get their own pick");
+  assert.notEqual(rs2.assignments[hj2.playerId], rs2.assignments[gid2], "no two players share a ship");
+  // Giver attribution: each player's ship came from the OTHER player
+  assert.equal(rs2.givers[hj2.playerId], gid2);
+  assert.equal(rs2.givers[gid2], hj2.playerId);
+  host2.close();
+  guest2.close();
 });
 
 test("multiplayer: stop works from the round-end (final) phase (user report 2026-12-29)", async () => {

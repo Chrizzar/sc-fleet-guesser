@@ -236,9 +236,17 @@ function derange(players: Player[], assignments: Record<string, string>): Record
       return out;
     }
   }
-  // Fallback: rotate by one (guaranteed fixed-point-free for n >= 2).
+  // Fallback when duplicate picks (allowed since user request 2026-12-29) make a
+  // perfect self-avoiding arrangement impossible: greedy — give every player a ship
+  // that is not their own pick while any such ship remains, otherwise the best left.
+  const remaining = [...ships];
   const out: Record<string, string> = {};
-  ids.forEach((id, i) => (out[id] = ships[(i + 1) % ships.length]));
+  for (const p of players) {
+    let idx = remaining.findIndex((s) => s !== assignments[p.id]);
+    if (idx === -1) idx = 0;
+    out[p.id] = remaining[idx];
+    remaining.splice(idx, 1);
+  }
   return out;
 }
 
@@ -407,12 +415,10 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       case "pick": {
         if (r.phase !== "picking" || r.settings.style !== 2) return error(ws, "badPhase", "Not picking");
         if (!r.pool.some((e: any) => e.id === msg.shipId)) return error(ws, "badShip", "Ship not in session pool");
-        // Unique picks (user request 2026-12-29): every picked ship must go to exactly
-        // ONE different player. Duplicate picks broke the derangement (two players could
-        // end up with the same ship, or a player with their own pick), so they are
-        // rejected here — first come, first served.
-        if (active(r).some((q) => q.id !== me.id && q.pick === msg.shipId))
-          return error(ws, "shipTaken", "That ship is already taken this round");
+        // Duplicate picks are ALLOWED (user request 2026-12-29, supersedes the
+        // first-come-first-served guard): any player may pick any ship, even one
+        // already picked. derange() spreads the pick multiset over the players and
+        // avoids self-picks where a valid arrangement exists.
         me.pick = msg.shipId;
         touch(me);
         await maybeAssignStyle2(r);
