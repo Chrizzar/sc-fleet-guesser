@@ -1179,6 +1179,7 @@ function mpIsHost() {
 // ---------- waiting room + music (user request 2026-12-29) ----------
 let mpMusicMuted = false;
 let mpCountdownTick = 0;
+let mpCountdownTok = 0; // supersedes a pending "Begin!" hide when a new countdown starts
 function mpUpdateMusicBtn() {
   $("btnMpMusic").textContent = mpMusicMuted ? t("mpMusicOff") : t("mpMusicOn");
 }
@@ -1373,9 +1374,9 @@ function mpHandle(m) {
       $("mpRoundModal").classList.add("hidden");
       $("mpFinalModal").classList.add("hidden");
       $("mpRoundCount").classList.add("hidden");
-      // The countdown overlay ends when the round begins; waiting-room music stops
-      $("mpCountdown").classList.add("hidden");
-      clearInterval(mpCountdownTick);
+      // The countdown overlay runs its OWN "Begin!" display to the end (user request
+      // 2026-12-29: Begin! must stay as long as the numbers — the old immediate hide
+      // here cut it off the moment roundStart arrived). Waiting-room music stops now.
       mpStopWaitingMusic();
       // Per-guess timer: fresh anchor each round (user request 2026-12-29)
       mp.guessDeadline = (m.options?.guessTimerSec ?? mp.room?.guessTimerSec ?? 0) > 0
@@ -1582,6 +1583,7 @@ function mpHandle(m) {
       const el = $("mpCountdown");
       const numEl = $("mpCountdownNum");
       clearInterval(mpCountdownTick);
+      const tok = ++mpCountdownTok;
       let n = m.seconds ?? 3;
       numEl.classList.remove("begin");
       numEl.textContent = String(n);
@@ -1592,10 +1594,13 @@ function mpHandle(m) {
           clearInterval(mpCountdownTick);
           numEl.textContent = t("countdownBegin");
           numEl.classList.add("begin");
+          // "Begin!" stays for the same 1 s each number got (user request 2026-12-29);
+          // a newer countdown supersedes a pending hide.
           setTimeout(() => {
+            if (tok !== mpCountdownTok) return;
             el.classList.add("hidden");
             numEl.classList.remove("begin");
-          }, 700);
+          }, 1000);
         } else {
           numEl.textContent = String(n);
         }
