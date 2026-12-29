@@ -832,11 +832,16 @@ document.addEventListener("click", (e) => {
     !e.target.closest("#confirmResetModal .modal-panel") &&
     !e.target.closest("#btnStatsReset")
   ) closeConfirmReset();
-  // Stop-game confirmation cancels on outside click as well (same trigger exemption)
+  // Stop-game confirmation cancels on outside click as well (same trigger exemption).
+  // BOTH triggers must be exempt: the in-game head button AND the final-window
+  // "Stop Game" button — without #btnMpStopFinal the opening click bubbles here and
+  // closes the dialog instantly (user report 2026-12-29: "Stop does nothing at the
+  // end-game window" — the confirm opened and closed within the same click).
   if (
     !$("mpStopModal").classList.contains("hidden") &&
     !e.target.closest("#mpStopModal .modal-panel") &&
-    !e.target.closest("#btnMpStop")
+    !e.target.closest("#btnMpStop") &&
+    !e.target.closest("#btnMpStopFinal")
   ) closeMpStop();
 });
 for (const btn of document.querySelectorAll("#postMenu button")) {
@@ -1279,7 +1284,9 @@ function mpSyncHostControls() {
   const host = mpIsHost();
   $("btnMpPlayers").classList.toggle("hidden", !host);
   $("btnMpStop").classList.toggle("hidden", !host);
-  $("btnMpGameLeave").classList.toggle("hidden", host);
+  // The HOST can leave mid-game too (user request 2026-12-29): leaving promotes the
+  // next player, who is notified and can continue, restart or stop.
+  $("btnMpGameLeave").classList.remove("hidden");
   // If the round-over modal is open, keep its footer in sync with role AND mode:
   // "Next round" only for the host in FULL mode (round already over); the personal
   // mode and session-end views never show it (user request 2026-12-28).
@@ -1317,6 +1324,12 @@ function mpHandle(m) {
       if (m.room.poolSize != null) $("mpPoolCount").textContent = String(m.room.poolSize);
       mpApplyOptions(m.room.options);
       mpUpdateMyName();
+      // Keep the waiting room live (player list + code) while its owner waits (user
+      // request 2026-12-29): joins/leaves show up without a refresh.
+      if (!$("screen-mp-waiting").classList.contains("hidden")) {
+        $("mpWaitingCode").textContent = m.room.code;
+        mpRenderPlayers($("mpWaitingPlayers"));
+      }
       mpSyncHostControls();
       if (mp.pendingResume) {
         const z = mp.pendingResume;
@@ -1406,8 +1419,9 @@ function mpHandle(m) {
       // Host-only Stop game button (WR-045 req 7). It used to stay hidden forever — no
       // code ever revealed it, so the host could not stop a session (live QA 2026-12-27).
       $("btnMpStop").classList.toggle("hidden", !mpIsHost());
-      // Non-hosts: voluntary leave during the round (mirrors the lobby's Leave)
-      $("btnMpGameLeave").classList.toggle("hidden", mpIsHost());
+      // Voluntary leave during the round for EVERYONE including the host (user
+      // request 2026-12-29): the host's leave promotes the next player.
+      $("btnMpGameLeave").classList.remove("hidden");
       show("screen-mp-game");
       $("mpGuessSearch").focus();
       return;
@@ -1589,10 +1603,12 @@ function mpHandle(m) {
       return;
     }
     case "kicked":
+      // Only the VICTIM receives this now (the server stopped broadcasting it —
+      // user report 2026-12-29: a lobby kick used to dump the whole room).
       mp.intentionalLeave = true;
       mpClearSession();
       mpReset();
-      mpJoinError(t("mpKicked"));
+      mpJoinError(m.reason === "idle" ? t("mpIdleKicked") : t("mpKicked"));
       show("screen-mp-join");
       return;
     case "error": {
@@ -1810,7 +1826,8 @@ function mpShowPicking() {
   // modal with no close affordance (live QA deadlock, 2026-12-27).
   $("mpRoundModal").classList.add("hidden");
   $("btnMpPlayers").classList.toggle("hidden", !mpIsHost());
-  $("btnMpGameLeave").classList.toggle("hidden", mpIsHost());
+  // Leave visible for everyone incl. the host (user request 2026-12-29)
+  $("btnMpGameLeave").classList.remove("hidden");
   $("mpPhaseMsg").textContent = t("mpPickHint");
   $("mpPickArea").classList.remove("hidden");
   $("mpGuessBar").classList.add("hidden");
@@ -2424,7 +2441,12 @@ function openMpStop() {
 }
 function closeMpStop() {
   $("mpStopModal").classList.add("hidden");
-  if (!$("btnMpStop").classList.contains("hidden")) $("btnMpStop").focus();
+  // Return focus to whichever trigger opened the dialog (in-game head button OR the
+  // final-window Stop button) — focusing a hidden trigger is a no-op, so pick the
+  // visible one.
+  const trigger = !$("btnMpStop").classList.contains("hidden") ? $("btnMpStop")
+    : !$("btnMpStopFinal").classList.contains("hidden") ? $("btnMpStopFinal") : null;
+  trigger?.focus();
 }
 $("btnMpStop").addEventListener("click", openMpStop);
 $("btnMpStopCancel").addEventListener("click", closeMpStop);

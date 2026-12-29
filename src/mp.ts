@@ -88,6 +88,9 @@ const ROOM_IDLE_MS = 10 * 60_000;
 // Pre-round countdown (user request 2026-12-29): 3-2-1-Begin before EVERY round.
 // Tests shorten it via MP_COUNTDOWN_MS (never set in production).
 const COUNTDOWN_MS = Number(process.env.MP_COUNTDOWN_MS) > 0 ? Number(process.env.MP_COUNTDOWN_MS) : 3000;
+// Idle kick (user request 2026-12-29): zero action for this long during a round =
+// removed from the game. Tests shorten it via MP_IDLE_KICK_MS.
+const IDLE_KICK_MS = Number(process.env.MP_IDLE_KICK_MS) > 0 ? Number(process.env.MP_IDLE_KICK_MS) : 120_000;
 // Test-only escape hatch for the lobby briefing gate (the gate itself is covered by
 // a dedicated test that runs against a server WITHOUT this flag; never set in prod).
 const SKIP_READY_GATE = process.env.MP_SKIP_READY_GATE === "1";
@@ -122,6 +125,15 @@ function send(ws: WebSocket, msg: unknown): void {
 function broadcast(room: Room, msg: unknown, exceptId?: string): void {
   for (const p of room.players) {
     if (p.left || !p.connected || p.id === exceptId) continue;
+    send(p.ws, msg);
+  }
+}
+// Like broadcast() but SKIPS waiting-room joiners (user report 2026-12-29): a late
+// joiner must stay in the waiting room until the NEXT round's beginRound, so they
+// must not receive the current round's countdown/roundStart and jump into it.
+function broadcastPlaying(room: Room, msg: unknown): void {
+  for (const p of room.players) {
+    if (p.left || !p.connected || p.waiting) continue;
     send(p.ws, msg);
   }
 }
@@ -327,7 +339,7 @@ async function beginRound(r: Room): Promise<void> {
     // "try again + 1 hint" reward (user request 2026-12-28).
     r.hintList = logic.computeHints(r.target, Math.random, HINT_LIST_MAX);
     r.phase = "guessing";
-    broadcast(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+    broadcastPlaying(r, { t: "roundStart", round: r.round, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
     broadcastRoom(r); // keep clients' phase/roster state fresh (e.g. after a restart)
   } else {
     // Picking phase: clients react to the room broadcast (phase === "picking");
@@ -361,7 +373,8 @@ async function maybeAssignStyle2(r: Room): Promise<void> {
   // One extra descriptor beyond the cap backs the give-up popup's +1 hint reward.
   for (const p of active(r)) p.hintList = logic.computeHints(targetFor(r, p), Math.random, HINT_LIST_MAX);
   r.phase = "guessing";
-  broadcast(r, { t: "roundStart", round: r.round, assignments: r.assignments, givers, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+  // broadcastPlaying: waiting-room joiners stay out of THIS round (user report 2026-12-29)
+  broadcastPlaying(r, { t: "roundStart", round: r.round, assignments: r.assignments, givers, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
 }
 
 async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; room?: Room }): Promise<void> {
@@ -374,6 +387,12 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       case "pick": {
         if (r.phase !== "picking" || r.settings.style !== 2) return error(ws, "badPhase", "Not picking");
         if (!r.pool.some((e: any) => e.id === msg.shipId)) return error(ws, "badShip", "Ship not in session pool");
+        // Unique picks (user request 2026-12-29): every picked ship must go to exactly
+        // ONE different player. Duplicate picks broke the derangement (two players could
+        // end up with the same ship, or a player with their own pick), so they are
+        // rejected here — first come, first served.
+        if (active(r).some((q) => q.id !== me.id && q.pick === msg.shipId))
+          return error(ws, "shipTaken", "That ship is already taken this round");
         me.pick = msg.shipId;
         await maybeAssignStyle2(r);
         return;
@@ -501,9 +520,11 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (!victim || victim.left || victim.host) return error(ws, "badKick", "Cannot kick that player");
         victim.left = true;
         victim.connected = false;
-        send(victim.ws, { t: "error", code: "kicked", message: "Kicked by host" });
+        // PRIVATE to the victim only (user report 2026-12-29): broadcasting "kicked"
+        // made EVERY client run its kicked-handler and dump the whole room (including
+        // the host) onto the join screen. The room learns about it via playerLeft.
+        send(victim.ws, { t: "kicked", playerId: victim.id, reason: "host" });
         victim.ws.close();
-        broadcast(r, { t: "kicked", playerId: victim.id });
         // A kick also reads as "<name> left the game" for the remaining players (user request 2026-12-28)
         broadcast(r, { t: "playerLeft", playerId: victim.id, nickname: victim.nickname });
         broadcastRoom(r);
@@ -674,6 +695,9 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       p.ws = ws;
       p.connected = true;
       p.disconnectedAt = undefined;
+      // Fresh idle/timer anchor on resume (user request 2026-12-29): a player who was
+      // away must not be idle-kicked the moment they come back.
+      p.lastGuessAt = Date.now();
       conn.player = p;
       conn.room = room;
       send(ws, {
@@ -812,7 +836,10 @@ export function attachMultiplayer(server: Server): void {
   }, 30_000);
 
   // Sweeper: (1) expired reconnect grace -> real leave (host-leave rules run there);
-  // (2) abandoned rooms — nobody connected and quiet for ROOM_IDLE_MS — end themselves.
+  // (2) abandoned rooms — nobody connected and quiet for ROOM_IDLE_MS — end themselves;
+  // (3) idle-kick (user request 2026-12-29): a player who takes NO action at all
+  // (no guess in a guessing round, no pick in a picking round) for IDLE_KICK_MS is
+  // removed from the game — they would otherwise hold the round open forever.
   // 1 s tick so a shortened test grace (MP_RECONNECT_GRACE_MS) is honoured quickly.
   setInterval(() => {
     const now = Date.now();
@@ -821,6 +848,19 @@ export function attachMultiplayer(server: Server): void {
         if (!p.left && !p.connected && p.disconnectedAt && now - p.disconnectedAt > RECONNECT_GRACE_MS) markLeft(r, p);
       }
       if (!rooms.has(r.code)) continue;
+      // Idle kick (guessing: no guess since anchor; picking: never picked)
+      if (r.phase === "guessing" || r.phase === "picking") {
+        for (const p of [...r.players]) {
+          if (p.left || !p.connected || p.waiting || p.solved || p.gaveUp) continue;
+          if (r.phase === "picking" && p.pick) continue; // picked = acted
+          const anchor = r.phase === "picking" ? (p.roundStart ?? now) : (p.lastGuessAt ?? p.roundStart ?? now);
+          if (now - anchor > IDLE_KICK_MS) {
+            send(p.ws, { t: "kicked", playerId: p.id, reason: "idle" });
+            try { p.ws.close(); } catch { /* ignore */ }
+            markLeft(r, p);
+          }
+        }
+      }
       const anyConnected = r.players.some((p) => !p.left && p.connected);
       if (!anyConnected && now - (r.lastActivity ?? now) > ROOM_IDLE_MS) void endSession(r, "idle");
     }

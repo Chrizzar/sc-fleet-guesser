@@ -193,7 +193,10 @@
     <section id="screen-mp-waiting" class="screen hidden">
       <div class="mp-card mp-waiting-card">
         <h2 data-i18n="mpWaitingRoomTitle">You're in — the game is running</h2>
-        <p class="subtitle" data-i18n="mpWaitingRoomBody">The current round is still in progress. You'll join automatically when the next round begins.</p>
+        <!-- Two lines (user request 2026-12-29): the reassurance that they WILL join
+             next round is bright green, same as the other status reassurances -->
+        <p class="subtitle" data-i18n="mpWaitingRoomBody1">The current round is still in progress.</p>
+        <p class="subtitle"><span class="mp-wait-msg" data-i18n="mpWaitingRoomBody2">You'll join automatically when the next round begins.</span></p>
         <p class="mp-code-big" id="mpWaitingCode">------</p>
         <h3 data-i18n="briefingTitle">Mission briefing</h3>
         <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +1 guess and +15 seconds.</p>

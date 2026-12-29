@@ -1,9 +1,30 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-29 (PROJ-062 refinement batch: briefing settings format, fresh
-rounds, instant resume, own-name highlight, game-over Stop, leave/stop/promotion flows).
-Verified: tests 50/50; UX-specialist gate PASSED WITH FIXES. Push held until the user
-checks locally.
+Last updated: 2026-12-29 (PROJ-063 refinement batch: private kick, idle-kick, waiting-room
+text, host leave mid-game, unique style-2 picks, stop-on-final fix, late-joiner waiting
+room). Verified: tests 55/55; UX-specialist gate PASSED WITH FIXES. Push held until the
+user checks locally.
+
+## PROJ-063 batch (delivered 2026-12-29, user request)
+- **Kick is private**: the "kicked" message goes to the VICTIM only — a lobby kick used to
+  dump the whole room (host included) onto the join screen (user screenshot).
+- **Idle kick**: a player with no guess (or no pick) for 120 s during a round is removed
+  from the game (private "removed: no guesses" message, EN+DA); rejoining players get a
+  fresh idle anchor so a refresh can't trigger it.
+- **Waiting-room text**: two lines; the reassurance line renders bright green (#4ade80).
+- **Host can leave mid-game**: Leave button now shown to the host too; the existing
+  promotion flow takes over (promoted player notified, room notified "<old> left — <new>
+  is the new host").
+- **Style-2 picks are unique**: duplicate picks rejected (first come, first served), so
+  the derangement is always true — nobody receives their own pick, no two players share a
+  ship, giver attribution stays clean.
+- **Stop on the final window fixed**: the global outside-click handler closed the confirm
+  on the opening click (#btnMpStopFinal wasn't exempted) — reproduced, fixed, re-verified
+  live; confirm now stacks above the window and both players land on Choose Mission.
+- **Late joiners stay waiting**: roundStart/countdown broadcasts skip waiting-room
+  players, so a mid-round joiner is no longer pulled into the current round; the waiting
+  room live-updates its player list.
+- 8-player cap verified by test (9th join rejected).
 
 ## PROJ-061 batch (delivered 2026-12-29, user request, AI-LED DELEGATED)
 - **Hints**: vaguer wording EN+DA (manufacturer as alphabet third, two length bands,

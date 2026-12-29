@@ -315,6 +315,17 @@
       setVal(g.contentDocument, "mpNickModalInput", "Guest");
       g.contentDocument.getElementById("btnMpNickJoin").click();
       await waitIn(g, (dd) => visible(dd.getElementById("screen-mp-lobby")), 8000, "guest lobby");
+      // Briefing gate (user request 2026-12-29): Start stays disabled until EVERY
+      // player pressed "Understood" — the driver predates the gate, so press it here
+      // in both frames first (otherwise the room sits in the lobby forever).
+      for (const f of [h, g]) {
+        const readyBtn = f.contentDocument.getElementById("btnMpReady");
+        if (readyBtn && !readyBtn.classList.contains("hidden")) {
+          readyBtn.click();
+          await sleep(450);
+        }
+      }
+      await waitIn(h, (dd) => { const b = dd.getElementById("btnMpStart"); return b && !b.disabled; }, 8000, "start enabled");
       h.contentDocument.getElementById("btnMpStart").click();
       await sleep(900);
       widenFrames();
