@@ -138,6 +138,8 @@ export const STRINGS = {
     mpEditSettings: "Edit game settings",
     mpConfirmRestart: "Confirm and Restart game",
     mpSettingsChanged: "Game settings changed — open the ⚙ button (top right) to see them.",
+    mpIdleWarnTitle: "Still there?",
+    mpIdleWarnBody: "You will be removed for inactivity — move your mouse to keep playing.",
     // Briefing gate + countdown + waiting room (user request 2026-12-29)
     briefingTitle: "Mission briefing",
     briefingHow: "Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +1 guess and +15 seconds.",
@@ -370,6 +372,8 @@ export const STRINGS = {
     mpEditSettings: "Redigér spilindstillinger",
     mpConfirmRestart: "Bekræft og genstart spillet",
     mpSettingsChanged: "Spilindstillingerne er ændret — åbn ⚙-knappen (øverst til højre) for at se dem.",
+    mpIdleWarnTitle: "Er du stadig der?",
+    mpIdleWarnBody: "Du bliver fjernet på grund af inaktivitet — bevæg musen for at fortsætte.",
     // Briefing-gate + nedtælling + venteværelse (brugernes ønske 2026-12-29)
     briefingTitle: "Missionbriefing",
     briefingHow: "Gæt det skjulte skib på så få gæt som muligt. Hvert gæt farver statistikken: grøn = eksakt, orange = tæt (pile viser retningen), rød = forkert. Hvert 💡-hint koster +1 gæt og +15 sekunder.",

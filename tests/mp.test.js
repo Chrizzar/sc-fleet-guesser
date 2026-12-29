@@ -881,10 +881,10 @@ test("multiplayer: stop works from the round-end (final) phase (user report 2026
   guest.close();
 });
 
-test("multiplayer: idle player is removed from the game (user request 2026-12-29)", async () => {
+test("multiplayer: idle player gets a 1-minute warning, activity resets, then removal (user request 2026-12-29)", async () => {
   const port = 3294;
   const srv = spawn(process.execPath, ["dist/server.js"], {
-    env: { ...process.env, PORT: String(port), MP_TEST_TARGET_ID: shipIds[0], MP_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1", MP_IDLE_KICK_MS: "800" },
+    env: { ...process.env, PORT: String(port), MP_TEST_TARGET_ID: shipIds[0], MP_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1", MP_IDLE_KICK_MS: "2500", MP_IDLE_WARN_MS: "1200" },
     stdio: "ignore",
   });
   try {
@@ -911,11 +911,18 @@ test("multiplayer: idle player is removed from the game (user request 2026-12-29
     await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
     host.send(JSON.stringify({ t: "start" }));
     await waitFor(hm, (m) => m.t === "roundStart");
-    // Host solves; the guest never acts -> idle-kicked within ~IDLE window + sweeper tick
+    // Host solves; the guest never acts -> warning first (1 min scaled down by env)
     host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
     await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+    const warn = await waitFor(gm, (m) => m.t === "idleWarning", 6000);
+    assert.ok(warn.secondsLeft >= 1 && warn.secondsLeft <= 2, `warning carries the remaining seconds (got ${warn.secondsLeft})`);
+    // Activity resets the clock: no kick at the ORIGINAL anchor any more
+    guest.send(JSON.stringify({ t: "activity" }));
+    await new Promise((res) => setTimeout(res, 1600));
+    assert.ok(!gm.some((m) => m.t === "kicked"), "activity reset the idle clock (no kick yet)");
+    // ...but continued inactivity still removes the player after the full window
     const kick = await waitFor(gm, (m) => m.t === "kicked" && m.reason === "idle", 6000);
-    assert.ok(kick, "idle player receives the private idle-kick message");
+    assert.ok(kick, "idle player is removed after the full window");
     const left = await waitFor(hm, (m) => m.t === "playerLeft" && m.nickname === "IKGuest", 4000);
     assert.ok(left, "room is told the idle player left");
     host.close();

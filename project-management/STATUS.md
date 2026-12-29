@@ -1,8 +1,19 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-29 (PROJ-064: host can edit game settings from the Game-over window
-before restarting a new game). Verified: tests 57/57; UX-specialist gate PASSED WITH
-FIXES. Push held until the user checks locally.
+Last updated: 2026-12-29 (PROJ-065: toast over countdown, game-over waits for all tile
+animations, 5-min idle with 1-min warning overlay). Verified: tests 57/57; UX-specialist
+gate PASSED WITH FIXES. Push held until the user checks locally.
+
+## PROJ-065 batch (delivered 2026-12-29, user request)
+- **Toast over the countdown**: toast z-index 1300 > countdown 1200, so notices like
+  "Game settings changed…" stay visible over the 3-2-1-Begin overlay.
+- **Game-over timing**: round-end rows carry `solvedAt`; the FINAL window + confetti now
+  wait for ALL players' last green-tile animations (gave-up players fall back to local
+  timing). Verified live: window appeared ~2.5 s after the last solve, never instantly.
+- **Inactivity rework**: kick window 5 min (was 2), only for players in an active round;
+  from 4 min a full-screen warning overlay with a mm:ss countdown (EN+DA); any mouse/
+  keyboard activity sends `{t:"activity"}` which resets the server clock and dismisses
+  the overlay. Guesses, hints, picks and activity all count.
 
 ## PROJ-064 batch (delivered 2026-12-29, user request)
 - **Game-over footer rearranged**: Restart game LEFT with "Edit game settings" directly

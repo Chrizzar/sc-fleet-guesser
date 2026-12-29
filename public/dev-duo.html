@@ -76,6 +76,14 @@
     <button id="btnEdit35">35 · Edit prefill + closes</button>
     <button id="btnEditRestart36">36 · Edit + Confirm restart</button>
     <button id="btnDa37">37 · DA strings (edit flow)</button>
+    <button id="btnToast38">38 · Toast over countdown</button>
+    <button id="btnFinal39">39 · Final-round timing</button>
+    <button id="btnIdle40">40 · Idle overlay preview</button>
+    <button id="btnIdle41">41 · Hide idle overlay</button>
+    <button id="btnProbe42">42 · Probe+filter target</button>
+    <button id="btnSolve43">43 · Both solve + measure</button>
+    <button id="btnNarrow44">44 · Narrow frames (390)</button>
+    <button id="btnWatch45">45 · Watch countdown</button>
   </div>
   <div class="panes">
     <div class="pane"><h2>Host view</h2><iframe id="hostFrame" src="/" title="Host view"></iframe></div>
@@ -1067,6 +1075,267 @@
       }
       const hdDa = lines[0] ?? "";
       document.title = "F37 " + hdDa.replace(/^DA HOST: /, "").slice(0, 160);
+      log(lines.join("\n"));
+    }));
+
+    // ---------- PROJ-065 QA drivers (2026-12-29): toast-over-countdown, final-window
+    // timing, idle-overlay preview. Measurement helpers for the UX verification pass.
+    // 38 · Run FROM THE FINAL WINDOW: edit settings + confirm restart, then measure the
+    // "Game settings changed…" toast against the incoming round countdown in BOTH
+    // frames — the toast (z 1300) must paint ABOVE the countdown overlay (z 1200).
+    $("btnToast38").addEventListener("click", () => act(async () => {
+      const hd = $("hostFrame").contentDocument;
+      hd.getElementById("btnMpEditSettings").click();
+      await sleep(250);
+      hd.getElementById("seRounds").value = "3";
+      hd.getElementById("btnSettingsConfirmRestart").click();
+      const lines = [];
+      const t0 = Date.now();
+      let overlapped = false, topOK = true, samples = 0;
+      const cdSeq = { HOST: [], GUEST: [] }; // regression: full 3-2-1-Begin! sequence
+      while (Date.now() - t0 < 7000) {
+        for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+          const d = fr.contentDocument, w = fr.contentWindow;
+          const cd = d.getElementById("mpCountdown"), toast = d.getElementById("mpToast");
+          const cdVis = cd && !cd.classList.contains("hidden");
+          const tVis = toast && !toast.classList.contains("hidden");
+          if (cdVis) {
+            const v = d.getElementById("mpCountdownNum").textContent;
+            if (cdSeq[label][cdSeq[label].length - 1] !== v) cdSeq[label].push(v);
+          }
+          if (cdVis && tVis && samples < 6) {
+            overlapped = true; samples++;
+            const r = toast.getBoundingClientRect();
+            const top = d.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+            const inToast = !!top?.closest("#mpToast");
+            if (!inToast) topOK = false;
+            lines.push(`t+${Date.now() - t0} ${label}: countdown="${d.getElementById("mpCountdownNum").textContent}" toast="${toast.textContent}" toastZ=${w.getComputedStyle(toast).zIndex} cdZ=${w.getComputedStyle(cd).zIndex} topAtToast=${inToast ? "TOAST" : (top?.id || top?.tagName || "?")}`);
+          }
+        }
+        if (samples >= 6) break;
+        await sleep(120);
+      }
+      lines.push(`COUNTDOWN seq: HOST=[${cdSeq.HOST.join(",")}] GUEST=[${cdSeq.GUEST.join(",")}]`);
+      lines.push(`RESULT: overlap=${overlapped} toastOnTop=${topOK ? "YES" : "NO!"}`);
+      document.title = `F38 overlap=${overlapped} top=${topOK ? "OK" : "N!"} seq=${cdSeq.HOST.join(">")}`;
+      log(lines.join("\n"));
+    }));
+
+    // 39 · Run right after Start in a rounds=1 room (round 1 IS the final): records the
+    // countdown's 3-2-1-Begin! sequence, then BOTH players solve near-simultaneously;
+    // the final window must appear only after the last green-tile animation (~2.9 s),
+    // never instantly. Also checks the confetti canvas + winner line.
+    $("btnFinal39").addEventListener("click", () => act(async () => {
+      const lines = [];
+      const cdSeq = { HOST: [], GUEST: [] };
+      const pollCountdown = setInterval(() => {
+        for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+          const d = fr.contentDocument;
+          const cd = d.getElementById("mpCountdown");
+          if (cd && !cd.classList.contains("hidden")) {
+            const v = d.getElementById("mpCountdownNum").textContent;
+            if (cdSeq[label][cdSeq[label].length - 1] !== v) cdSeq[label].push(v);
+          }
+        }
+      }, 120);
+      await sleep(4600); // let the countdown finish
+      clearInterval(pollCountdown);
+      lines.push(`COUNTDOWN seq: HOST=[${cdSeq.HOST.join(",")}] GUEST=[${cdSeq.GUEST.join(",")}]`);
+      const t0 = Date.now();
+      await guessIn($("guestFrame"), $("inpTarget").value);
+      await guessIn($("hostFrame"), $("inpTarget").value);
+      const shown = { HOST: 0, GUEST: 0 };
+      while (Date.now() - t0 < 9000 && (!shown.HOST || !shown.GUEST)) {
+        for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+          if (!shown[label] && !fr.contentDocument.getElementById("mpFinalModal").classList.contains("hidden"))
+            shown[label] = Date.now() - t0;
+        }
+        await sleep(50);
+      }
+      // guessIn takes ~0.6 s per pane, so the LAST solve lands ~t0+1.2 s; the window
+      // must wait out max(solvedAt)+2884 ms → expect HOST/GUEST ≥ ~t0+3500 ms.
+      lines.push(`SOLVE t0 → final window: HOST=+${shown.HOST || "NEVER!"}ms GUEST=+${shown.GUEST || "NEVER!"}ms (expect ≥ ~3500 ms; instant ≈ 1200 ms = FAIL)`);
+      for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = fr.contentDocument;
+        const conf = d.querySelector("canvas.confetti-canvas");
+        lines.push(`${label} confetti=${conf ? "canvas-present" : "absent"} winner="${d.getElementById("mpFinalWinner")?.textContent}" roundWinner="${d.getElementById("mpFinalRoundWinner")?.textContent}"`);
+      }
+      const ok = shown.HOST >= 2500 && shown.GUEST >= 2500;
+      document.title = `F39 host=${shown.HOST} guest=${shown.GUEST} ${ok ? "OK" : "N!"}`;
+      log(lines.join("\n"));
+    }));
+
+    // 40 · Idle-overlay preview (production thresholds are 4/5 min — too long to
+    // observe live): force-show #mpIdleWarning in BOTH frames with a fake 0:47,
+    // log geometry/stacking/strings in EN, then in DA, then back to EN.
+    $("btnIdle40").addEventListener("click", () => act(async () => {
+      const lines = [];
+      const probe = (label, fr) => {
+        const d = fr.contentDocument, w = fr.contentWindow;
+        const el = d.getElementById("mpIdleWarning");
+        d.getElementById("mpIdleCount").textContent = "0:47";
+        el.classList.remove("hidden");
+        const cs = w.getComputedStyle(el);
+        const panel = d.querySelector(".mp-idle-panel").getBoundingClientRect();
+        const centered = Math.abs((panel.left + panel.right) / 2 - d.documentElement.clientWidth / 2) < 2 &&
+                         Math.abs((panel.top + panel.bottom) / 2 - d.documentElement.clientHeight / 2) < 2;
+        lines.push(`${label} IDLE: z=${cs.zIndex} (toast=1300 cd=1200 modals≤960) centered=${centered} panel=${panel.width.toFixed(0)}x${panel.height.toFixed(0)} title="${d.querySelector(".mp-idle-panel h3").textContent}" body="${d.querySelector(".mp-idle-panel p").textContent}" count="${d.getElementById("mpIdleCount").textContent}"`);
+      };
+      for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) probe(label, fr);
+      // DA pass
+      for (const fr of [$("hostFrame"), $("guestFrame")]) {
+        const d = fr.contentDocument;
+        d.getElementById("langBtn").click(); await sleep(120);
+        d.querySelector('[data-lang="da"]').click(); await sleep(150);
+      }
+      lines.push(`DA: title="${$("hostFrame").contentDocument.querySelector(".mp-idle-panel h3").textContent}" body="${$("hostFrame").contentDocument.querySelector(".mp-idle-panel p").textContent}"`);
+      for (const fr of [$("hostFrame"), $("guestFrame")]) {
+        const d = fr.contentDocument;
+        d.getElementById("langBtn").click(); await sleep(120);
+        d.querySelector('[data-lang="en"]').click(); await sleep(150);
+      }
+      document.title = "F40 idle overlay shown";
+      log(lines.join("\n"));
+    }));
+    // 41 · Hide the forced idle overlay again.
+    $("btnIdle41").addEventListener("click", () => act(async () => {
+      for (const fr of [$("hostFrame"), $("guestFrame")]) fr.contentDocument.getElementById("mpIdleWarning").classList.add("hidden");
+      log("Idle overlay hidden.");
+      document.title = "F41 hidden";
+    }));
+
+    // 42 · Target finder: the QA server on :3000 runs WITHOUT MP_TEST_TARGET_ID, so the
+    // harness defaults ("100i") do not apply. This driver guesses the ship currently
+    // named in the Target input through the GUEST frame, reads the board feedback of the
+    // newest row, and keeps every pool ship consistent with ALL observations (it fetches
+    // /data/ships.json and imports /js/logic.js — same code the game itself uses). The
+    // next most-splitting candidate is written back into the Target input: click 42
+    // again to probe it; repeat until the log says TARGET FOUND.
+    const p42 = { ready: false, pool: null, logic: null, obs: [], guessed: new Set(["orig-100i"]) };
+    $("btnProbe42").addEventListener("click", () => act(async () => {
+      const gf = $("hostFrame"); // host frame drives the probes; guest stays for the finale
+      const gd = gf.contentDocument;
+      if (!p42.ready) {
+        const j = await (await fetch("/data/ships.json")).json();
+        p42.pool = j.entries.filter((e) => (e.type === "ship" || e.type === "vehicle") && !e.unreleased && !e.special);
+        p42.logic = await import("/js/logic.js");
+        p42.ready = true;
+      }
+      // First probe: no observations yet — seed with the middle of the pool so the
+      // first click always works; afterwards the Target input carries the candidate.
+      let gEntry;
+      if (!p42.obs.length) {
+        gEntry = p42.pool[Math.floor(p42.pool.length / 2)];
+      } else {
+        const name = $("inpTarget").value.trim();
+        gEntry = p42.pool.find((e) => e.name.toLowerCase() === name.toLowerCase());
+        if (!gEntry) { log(`42: no pool ship named "${name}" — type an exact ship name`); return; }
+        if (p42.guessed.has(gEntry.id)) { log(`42: "${gEntry.name}" already guessed — pick another candidate from the log`); return; }
+      }
+      p42.guessed.add(gEntry.id);
+      // Guess through the host frame (exact-name resolve; no dropdown needed)
+      const before = gd.getElementById("mpBoardBody").children.length;
+      setVal(gd, "mpGuessSearch", gEntry.name);
+      await sleep(200);
+      gd.getElementById("btnMpGuess").click();
+      await waitIn(gf, (d) => d.getElementById("mpBoardBody").children.length > before, 4000, "board row");
+      await sleep(250);
+      // Newest row: 8 cells in COLUMNS order; state from the cell class, direction from .arrow
+      const row = gd.getElementById("mpBoardBody").firstElementChild;
+      const cells = [...row.children].map((td) => {
+        const s = td.className.includes("green") ? "G" : td.className.includes("orange") ? "O" : td.className.includes("red") ? "R" : td.className.includes("neutral") ? "N" : "?";
+        const ar = td.querySelector(".arrow");
+        return s + (ar ? (ar.className.includes("up") ? "^" : "v") : "-");
+      });
+      p42.obs.push({ id: gEntry.id, cells });
+      // Keep candidates consistent with every observation
+      const C = p42.logic.COLUMNS;
+      const vec = (fb) => C.map((col) => fb[col].state[0].toUpperCase() + (fb[col].dir === "up" ? "^" : fb[col].dir === "down" ? "v" : "-")).join("|");
+      p42.cands = p42.pool.filter((cand) => p42.obs.every((o) => {
+        const g = p42.pool.find((e) => e.id === o.id);
+        return vec(p42.logic.compareGuess(g, cand)) === o.cells.join("|");
+      }));
+      const rem = p42.cands;
+      if (rem.length <= 1) {
+        const t = rem[0];
+        $("inpTarget").value = t ? t.name : "";
+        log(`TARGET FOUND: ${t ? `${t.name} (${t.id})` : "none"} after ${p42.obs.length} probes`);
+        document.title = `F42 TARGET=${t?.name ?? "?"}`;
+        return;
+      }
+      // Greedy split: probe candidate whose feedback partitions the remainder most evenly
+      const sample = rem.length > 30 ? [...rem].sort(() => Math.random() - 0.5).slice(0, 30) : rem;
+      let best = null, bestScore = Infinity;
+      for (const c of sample) {
+        const groups = {};
+        for (const cand of rem) { const k = vec(p42.logic.compareGuess(c, cand)); groups[k] = (groups[k] ?? 0) + 1; }
+        const score = Object.values(groups).reduce((a, n) => a + n * n, 0);
+        if (score < bestScore) { bestScore = score; best = c; }
+      }
+      $("inpTarget").value = best.name;
+      log(`42: probe "${gEntry.name}" → ${p42.obs.length} obs, ${rem.length} candidates left → next: "${best.name}" (already in Target input; click 42 again)`);
+      document.title = `F42 cands=${rem.length} next=${best.name}`;
+    }));
+
+    // 43 · Both-solve + final-window measurement (run once the target is known, mid-round):
+    // guest + host solve near-simultaneously, then the final window must appear only
+    // after the LAST green-tile animation (~2.9 s after the later solve), not instantly.
+    $("btnSolve43").addEventListener("click", () => act(async () => {
+      const lines = [];
+      const t0 = Date.now();
+      await guessIn($("guestFrame"), $("inpTarget").value);
+      await guessIn($("hostFrame"), $("inpTarget").value);
+      const shown = { HOST: 0, GUEST: 0 };
+      while (Date.now() - t0 < 10000 && (!shown.HOST || !shown.GUEST)) {
+        for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+          if (!shown[label] && !fr.contentDocument.getElementById("mpFinalModal").classList.contains("hidden"))
+            shown[label] = Date.now() - t0;
+        }
+        await sleep(50);
+      }
+      lines.push(`t0 (before guest solve) → final window: HOST=+${shown.HOST || "NEVER!"}ms GUEST=+${shown.GUEST || "NEVER!"}ms`);
+      lines.push(`(guest solve ≈ t0+600, host ≈ t0+1200; expect window ≥ ~t0+4000 = last solve + ~2.9 s tile animation)`);
+      for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = fr.contentDocument;
+        const conf = d.querySelector("canvas.confetti-canvas");
+        lines.push(`${label} confetti=${conf ? "canvas-present" : "absent"} winner="${d.getElementById("mpFinalWinner")?.textContent}" roundWinner="${d.getElementById("mpFinalRoundWinner")?.textContent}"`);
+      }
+      const ok = shown.HOST >= 2500 && shown.GUEST >= 2500;
+      document.title = `F43 host=${shown.HOST} guest=${shown.GUEST} ${ok ? "OK" : "N!"}`;
+      log(lines.join("\n"));
+    }));
+
+    // 44 · Resize both frames to 390 px (narrow/mobile layout check; the idle overlay
+    // from driver 40 stays visible so the panel can be audited at mobile width).
+    $("btnNarrow44").addEventListener("click", () => act(async () => {
+      await setFramesWidth(390);
+      log("Frames narrowed to 390 px.");
+      document.title = "F44 narrow=390";
+    }));
+
+    // 45 · Countdown watcher: records the full 3-2-1-Begin! sequence of the NEXT
+    // countdown in both frames for ~6 s (regression: the countdown overlay still owns
+    // its own display and hides after Begin!).
+    $("btnWatch45").addEventListener("click", () => act(async () => {
+      const cdSeq = { HOST: [], GUEST: [] };
+      let hiddenAfter = 0;
+      const t0 = Date.now();
+      const timer = setInterval(() => {
+        for (const [label, fr] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+          const d = fr.contentDocument;
+          const cd = d.getElementById("mpCountdown");
+          if (cd && !cd.classList.contains("hidden")) {
+            const v = d.getElementById("mpCountdownNum").textContent;
+            if (cdSeq[label][cdSeq[label].length - 1] !== v) cdSeq[label].push(v);
+            hiddenAfter = 0;
+          } else if (cdSeq[label].length) hiddenAfter++;
+        }
+      }, 100);
+      await sleep(6000);
+      clearInterval(timer);
+      const lines = [`COUNTDOWN seq: HOST=[${cdSeq.HOST.join(",")}] GUEST=[${cdSeq.GUEST.join(",")}]`];
+      lines.push(`hidden-after-complete: HOST=${hiddenAfter > 5 ? "YES" : "?"} GUEST=${hiddenAfter > 5 ? "YES" : "?"} (polls)`);
+      document.title = `F45 HOST=[${cdSeq.HOST.join(",")}] GUEST=[${cdSeq.GUEST.join(",")}]`;
       log(lines.join("\n"));
     }));
   </script>

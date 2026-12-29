@@ -573,6 +573,16 @@
        remaining player for a few seconds when someone leaves or is kicked -->
   <div id="mpToast" class="mp-toast hidden" role="status" aria-live="polite"></div>
 
+  <!-- Idle warning (user request 2026-12-29): 1-minute countdown before an idle
+       removal; ANY mouse/keyboard activity dismisses it and resets the server clock -->
+  <div id="mpIdleWarning" class="mp-idle-warning hidden" role="alertdialog" aria-live="assertive">
+    <div class="mp-idle-panel">
+      <h3 data-i18n="mpIdleWarnTitle">Still there?</h3>
+      <p class="subtitle" data-i18n="mpIdleWarnBody">You will be removed for inactivity — move your mouse to keep playing.</p>
+      <p id="mpIdleCount" class="mp-idle-count">1:00</p>
+    </div>
+  </div>
+
   <!-- Star Citizen-themed 3-2-1-Begin countdown before EVERY round (user request
        2026-12-29): full-screen overlay; the server broadcasts "countdown" and the
        round's own timers only start once it ends. -->
