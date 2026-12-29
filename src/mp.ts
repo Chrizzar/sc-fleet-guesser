@@ -726,7 +726,7 @@ function markLeft(r: Room, p: Player): void {
   broadcast(r, { t: "playerLeft", playerId: p.id, nickname: p.nickname });
   broadcast(r, { t: "room", room: roomState(r) });
   maybeEndRound(r);
-  if (wasHost) handleHostGone(r);
+  if (wasHost) handleHostGone(r, p.nickname);
   else if (active(r).length === 0) void endSession(r, "allLeft");
 }
 
@@ -734,7 +734,7 @@ function markLeft(r: Room, p: Player): void {
 //  - game OVER (the final round-end window is up): the session ends for everyone,
 //  - game RUNNING (lobby, picking, guessing, or a non-final round-end): the next
 //    remaining player is promoted to host so the game can continue.
-function handleHostGone(r: Room): void {
+function handleHostGone(r: Room, leftNickname?: string): void {
   if (r.phase === "roundEnd" && r.round >= r.settings.rounds) {
     void endSession(r, "hostLeft");
     return;
@@ -742,7 +742,9 @@ function handleHostGone(r: Room): void {
   const next = r.players.find((p) => !p.left && p.connected && !p.host);
   if (next) {
     next.host = true;
-    broadcast(r, { t: "promoted", playerId: next.id });
+    // leftNickname lets every remaining client tell the room WHO left and WHO
+    // took over (user request 2026-12-29) — they can then restart or stop.
+    broadcast(r, { t: "promoted", playerId: next.id, leftNickname: leftNickname ?? null });
     broadcastRoom(r);
   } else {
     void endSession(r, "allLeft");

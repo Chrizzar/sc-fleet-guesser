@@ -760,9 +760,21 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-rounds { width: 80px; }
 .mp-code { width: 130px; text-transform: uppercase; letter-spacing: 0.25em; }
 .mp-lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
-/* Briefing card (user request 2026-12-29): settings list under the how-to text */
-.mp-briefing-list { margin: 8px 0 0; padding-left: 18px; color: var(--text); font-size: 0.9rem; }
-.mp-briefing-list li { margin: 2px 0; }
+/* Briefing card (user request 2026-12-29): settings list under the how-to text.
+   Image-2 format (user request 2026-12-29, PROJ-062): label left, value/On-Off right,
+   NO bullets, left-aligned even inside the centred waiting-room card. */
+.mp-briefing-list { list-style: none; margin: 8px 0 0; padding: 0; color: var(--text); font-size: 0.9rem; text-align: left; }
+.mp-briefing-list li { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; }
+.mp-briefing-list .bl-val { color: var(--muted); white-space: nowrap; }
+.mp-briefing-list .bl-val.on { color: var(--green); }
+/* Your own nickname in the game header centre (user request 2026-12-29) */
+.mp-my-name { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
+/* Your own row highlighted on scoreboards/stats (user request 2026-12-29) */
+.stats-table tr.mp-me-row td { color: var(--accent); font-weight: 600; }
+/* Confirm dialogs (leave/stop) must stack ABOVE the round-over/final windows they are
+   opened from (user report 2026-12-29: Leave on the final window appeared to do
+   nothing because the confirm sat behind it). */
+#mpLeaveModal, #mpStopModal { z-index: 960; }
 /* Waiting room for mid-game joiners (user request 2026-12-29) */
 .mp-waiting-card { max-width: 540px; margin: 0 auto; text-align: center; }
 .mp-waiting-card h2 { margin-top: 0; }

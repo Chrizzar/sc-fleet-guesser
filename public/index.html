@@ -201,7 +201,6 @@
         <h3 data-i18n="mpPlayers">Players</h3>
         <ul id="mpWaitingPlayers" class="mp-players"></ul>
         <div class="btn-row">
-          <button id="btnMpWaitingHelp" class="secondary" data-i18n="helpTitle">How to play</button>
           <button id="btnMpMusic" class="secondary" data-i18n="mpMusicOn">Music: on</button>
           <button id="btnMpWaitingLeave" class="secondary" data-i18n="mpLeave">Leave</button>
         </div>
@@ -222,6 +221,9 @@
           <div id="mpPickFrom" class="mp-pick-from hidden"></div>
         </div>
         <div class="mp-head-actions">
+          <!-- Your own nickname (user request 2026-12-29): always visible in the
+               header centre so players know who they are at a glance -->
+          <span id="mpMyName" class="mp-my-name hidden"></span>
           <button id="btnMpPlayers" class="mp-players-btn hidden" data-i18n="mpPlayers">Players</button>
           <!-- Host stop control beside Players (user request 2026-12-27); guarded by
                the #mpStopModal confirmation, red hover like the kick button -->
@@ -525,6 +527,9 @@
       </div>
       <div class="btn-row end">
         <button id="btnMpRestart" class="hidden" data-i18n="mpRestart">Restart game</button>
+        <!-- Host-only Stop beside Restart (user request 2026-12-29): ends the session
+             for everyone; the existing stop confirmation applies -->
+        <button id="btnMpStopFinal" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
         <button id="btnMpFinalLeave" class="secondary" data-i18n="mpLeave">Leave</button>
       </div>
     </div>

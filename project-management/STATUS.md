@@ -1,8 +1,9 @@
 # Project status snapshot — Fleet Guesser (Star Citizen ship guesser)
 
-Last updated: 2026-12-29 (AI-led batch PROJ-061: hints rework, reconnect, waiting room,
-timer, briefing gate + countdown — user request). Verified: tests 50/50; UX-specialist
-gate PASSED WITH FIXES; protocol doc updated. Push held until the user checks locally.
+Last updated: 2026-12-29 (PROJ-062 refinement batch: briefing settings format, fresh
+rounds, instant resume, own-name highlight, game-over Stop, leave/stop/promotion flows).
+Verified: tests 50/50; UX-specialist gate PASSED WITH FIXES. Push held until the user
+checks locally.
 
 ## PROJ-061 batch (delivered 2026-12-29, user request, AI-LED DELEGATED)
 - **Hints**: vaguer wording EN+DA (manufacturer as alphabet third, two length bands,

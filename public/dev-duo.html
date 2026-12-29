@@ -61,6 +61,17 @@
     <button id="btnReloadGuest">20 · Reload guest frame (reconnect)</button>
     <button id="btnHostGiveUp">21 · Host give up</button>
     <button id="btnBothPick">22 · Both pick (style 2)</button>
+    <button id="btnStopOpen">23 · Stop open (host)</button>
+    <button id="btnStopCancel">24 · Stop cancel</button>
+    <button id="btnStopOk">25 · Stop confirm OK (host)</button>
+    <button id="btnFinalLeaveOpen">26 · Leave open (guest final)</button>
+    <button id="btnFinalLeaveCancel">27 · Leave cancel (guest)</button>
+    <button id="btnFinalLeaveOk">28 · Leave OK (guest)</button>
+    <button id="btnHostLeaveConfirm">29 · Host leave confirm (in-game)</button>
+    <button id="btnDebug30">30 · Debug rooms</button>
+    <button id="btnTitle31">31 · Title summary</button>
+    <button id="btnReady32">32 · Third ready</button>
+    <button id="btnStopGame33">33 · In-game stop (host)</button>
   </div>
   <div class="panes">
     <div class="pane"><h2>Host view</h2><iframe id="hostFrame" src="/" title="Host view"></iframe></div>
@@ -224,6 +235,49 @@
         const combo = d.querySelector("#mpPickArea .mp-combo");
         if (combo) featLines.push(`${label} pickRowVisible=${!combo.classList.contains("hidden")} toolsVisible=${[...d.querySelectorAll("#mpPickArea .toolbtn, #mpPickArea button")].filter((b) => !b.classList.contains("hidden")).map((b) => b.id || b.textContent.trim()).join(",")}`);
       }
+      // PROJ-062 (2026-12-29) measurements: own-name header, me-row highlight,
+      // briefing list alignment/format, leave/stop confirm stacking, tile animation.
+      const p62frames = [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]];
+      if ($("thirdFrame")) p62frames.push(["THIRD", $("thirdFrame")]);
+      for (const [label, frame] of p62frames) {
+        const d = frame.contentDocument;
+        const w = frame.contentWindow;
+        if (!d || !w) continue;
+        const my = d.getElementById("mpMyName");
+        if (my) featLines.push(`${label} MYNAME: text="${my.textContent}" hidden=${my.classList.contains("hidden")} color=${w.getComputedStyle(my).color}`);
+        featLines.push(`${label} me-rows=${d.querySelectorAll(".mp-me-row").length} tileRows=${d.querySelectorAll("#mpBoardBody tr.tile").length}`);
+        const help = d.getElementById("btnMpWaitingHelp");
+        if (help) featLines.push(`${label} waiting-help-btn PRESENT (bug — should be removed)`);
+        // Briefing list geometry/format (lobby card AND waiting room card)
+        for (const id of ["mpBriefingList", "mpWaitingBriefingList"]) {
+          const list = d.getElementById(id);
+          if (!list || !list.children.length) continue;
+          const cs = w.getComputedStyle(list);
+          const li0 = list.children[0];
+          const lics = w.getComputedStyle(li0);
+          const r = list.getBoundingClientRect();
+          const n0 = li0.children[0].getBoundingClientRect();
+          const v0 = li0.children[li0.children.length - 1].getBoundingClientRect();
+          const screen = list.closest(".screen")?.id ?? "?";
+          featLines.push(`${label} BRIEF#${id}(${screen}): align=${cs.textAlign} bullets=${cs.listStyleType} liDisplay=${lics.display}/${lics.justifyContent} rows=${list.children.length} ` +
+            `nameX=${n0.left.toFixed(0)} valX=${v0.left.toFixed(0)}..${v0.right.toFixed(0)} list=${r.left.toFixed(0)}..${r.right.toFixed(0)} liOverflow=${li0.scrollWidth > li0.clientWidth}`);
+        }
+        // Confirm-dialog stacking over round/final windows (user report: leave appeared dead)
+        for (const [mid, what] of [["mpLeaveModal", "LEAVE"], ["mpStopModal", "STOP"]]) {
+          const m = d.getElementById(mid);
+          if (m && !m.classList.contains("hidden")) {
+            const cs = w.getComputedStyle(m);
+            featLines.push(`${label} ${what}-CONFIRM open: z=${cs.zIndex} display=${cs.display} visible=${m.getBoundingClientRect().height > 0}`);
+          }
+        }
+        for (const mid of ["mpRoundModal", "mpFinalModal"]) {
+          const m = d.getElementById(mid);
+          if (m && !m.classList.contains("hidden"))
+            featLines.push(`${label} ${mid} z=${w.getComputedStyle(m).zIndex}`);
+        }
+        const toast = d.getElementById("mpToast");
+        if (toast && !toast.classList.contains("hidden")) featLines.push(`${label} TOAST2: "${toast.textContent}"`);
+      }
       const traceLines = [];
       for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
         const fin = frame.contentDocument.getElementById("mpFinalModal");
@@ -244,6 +298,7 @@
     // trio relocates into the pick row and the head still measures cleanly.
     $("btnPickTest").addEventListener("click", () => act(async () => {
       const h = $("hostFrame"), g = $("guestFrame");
+      clearSessions();
       await reloadFrame(h);
       const d = h.contentDocument;
       d.getElementById("btnMultiPlayer").click();
@@ -273,10 +328,20 @@
       log("Panes reset.");
     });
 
+    // Stale auto-rejoin sessions (feature 2026-12-29) would make a reloaded frame
+    // silently rejoin the PREVIOUS room — the harness must clear them first, or the
+    // room code it reads belongs to the old room and the guest joins the wrong room.
+    function clearSessions() {
+      for (const f of [$("hostFrame"), $("guestFrame"), $("thirdFrame")]) {
+        try { f?.contentWindow?.sessionStorage?.removeItem("fg-mp-session"); } catch { /* gone */ }
+      }
+    }
+
     $("btnSetup").addEventListener("click", async () => {
       try {
         log("Setting up host…");
         const h = $("hostFrame");
+        clearSessions();
         await reloadFrame(h);
         h.contentDocument.getElementById("btnMultiPlayer").click();
         await waitIn(h, (d) => visible(d.getElementById("screen-mp-join")), 4000, "host join screen");
@@ -627,6 +692,156 @@
       }
       log(lines.join("\n"));
       setTimeout(report, 1500); // roundStart (givers/PICK-FROM) lands after the last pick
+    }));
+
+    // ---------- PROJ-062 drivers (2026-12-29): stop/leave from the final window,
+    // host leave-with-confirm mid-game ----------
+    $("btnStopOpen").addEventListener("click", () => act(async () => {
+      const d = $("hostFrame").contentDocument;
+      const btn = d.getElementById("btnMpStopFinal");
+      if (!btn || btn.classList.contains("hidden")) throw new Error("host Stop-final button not visible");
+      btn.click();
+      await sleep(300);
+      const m = d.getElementById("mpStopModal");
+      log(`STOP OPEN (from final): open=${!m.classList.contains("hidden")} focus=${d.activeElement?.id} text="${m.textContent.replace(/\s+/g, " ").slice(0, 120)}"`);
+      report();
+    }));
+    $("btnStopCancel").addEventListener("click", () => act(async () => {
+      const d = $("hostFrame").contentDocument;
+      d.getElementById("btnMpStopCancel").click();
+      await sleep(300);
+      const m = d.getElementById("mpStopModal");
+      log(`STOP CANCEL: closed=${m.classList.contains("hidden")} finalStillOpen=${!d.getElementById("mpFinalModal").classList.contains("hidden")}`);
+    }));
+    $("btnStopOk").addEventListener("click", () => act(async () => {
+      const hd = $("hostFrame").contentDocument, gd = $("guestFrame").contentDocument;
+      d0: {
+        const btn = hd.getElementById("btnMpStopFinal");
+        if (btn && !btn.classList.contains("hidden")) btn.click();
+        await sleep(250);
+        hd.getElementById("btnMpStopConfirm").click();
+      }
+      await sleep(1200);
+      const scr = (d) => d.querySelector(".screen:not(.hidden)")?.id;
+      const toast = (d) => { const t = d.getElementById("mpToast"); return t && !t.classList.contains("hidden") ? t.textContent : "(none)"; };
+      log(`STOP CONFIRMED: HOST screen=${scr(hd)} toast="${toast(hd)}" | GUEST screen=${scr(gd)} toast="${toast(gd)}"`);
+      document.title = `STOP H=${scr(hd)} "${toast(hd)}" | G=${scr(gd)} "${toast(gd)}"`;
+    }));
+    $("btnFinalLeaveOpen").addEventListener("click", () => act(async () => {
+      const d = $("guestFrame").contentDocument;
+      const btn = d.getElementById("btnMpFinalLeave");
+      if (!btn || btn.classList.contains("hidden")) throw new Error("guest Leave-final button not visible");
+      btn.click();
+      await sleep(300);
+      report();
+    }));
+    $("btnFinalLeaveCancel").addEventListener("click", () => act(async () => {
+      const d = $("guestFrame").contentDocument;
+      d.getElementById("btnMpLeaveCancel").click();
+      await sleep(250);
+      log(`LEAVE CANCEL (final): closed=${d.getElementById("mpLeaveModal").classList.contains("hidden")} finalStillOpen=${!d.getElementById("mpFinalModal").classList.contains("hidden")}`);
+    }));
+    $("btnFinalLeaveOk").addEventListener("click", () => act(async () => {
+      const d = $("guestFrame").contentDocument;
+      const btn = d.getElementById("btnMpFinalLeave");
+      if (btn && !btn.classList.contains("hidden")) btn.click();
+      await sleep(250);
+      d.getElementById("btnMpLeaveConfirm").click();
+      await sleep(900);
+      log(`LEAVE OK (final): guest screen=${d.querySelector(".screen:not(.hidden)")?.id} (expect screen-mode)`);
+    }));
+    $("btnHostLeaveConfirm").addEventListener("click", () => act(async () => {
+      const hd = $("hostFrame").contentDocument;
+      hd.getElementById("btnMpGameLeave").click();
+      await sleep(250);
+      hd.getElementById("btnMpLeaveConfirm").click();
+      await sleep(1400);
+      const gd = $("guestFrame").contentDocument;
+      const toast = (d) => { const t = d.getElementById("mpToast"); return t && !t.classList.contains("hidden") ? t.textContent : "(none)"; };
+      log(`HOST LEAVE CONFIRMED: HOST screen=${hd.querySelector(".screen:not(.hidden)")?.id} (expect screen-mode) | ` +
+        `GUEST screen=${gd.querySelector(".screen:not(.hidden)")?.id} toast="${toast(gd)}"`);
+      // Capture ALL toasts into the title IMMEDIATELY (the 4 s toast window plus tool
+      // round-trip latency would otherwise miss the third player's promotion toast).
+      const t3 = $("thirdFrame")?.contentDocument;
+      document.title = `HL H=${hd.querySelector(".screen:not(.hidden)")?.id} G="${toast(gd)}" T="${t3 ? toast(t3) : "-"}"`;
+      report();
+    }));
+
+    // 31 · Title summary: compact state into document.title (survives snapshot truncation)
+    $("btnTitle31").addEventListener("click", () => {
+      const parts = [];
+      const frames = [["H", $("hostFrame")], ["G", $("guestFrame")]];
+      if ($("thirdFrame")) frames.push(["T", $("thirdFrame")]);
+      for (const [label, frame] of frames) {
+        const d = frame.contentDocument;
+        const scr = d.querySelector(".screen:not(.hidden)")?.id?.replace("screen-mp-", "") ?? "?";
+        const modal = ["mpRoundModal", "mpFinalModal", "mpLeaveModal", "mpStopModal", "mpGiveUpModal", "mpNickModal"]
+          .filter((id) => { const m = d.getElementById(id); return m && !m.classList.contains("hidden"); }).join("+") || "-";
+        const nrows = d.getElementById("mpBoardBody")?.children.length ?? 0;
+        const meRows = d.querySelectorAll(".mp-me-row").length;
+        const toast = d.getElementById("mpToast");
+        const vis = (id) => { const el = d.getElementById(id); return el && !el.classList.contains("hidden"); };
+        const gt = d.getElementById("mpGuessTimer");
+        parts.push(`${label}:${scr} m=${modal} g=${d.getElementById("mpGuessCount")?.textContent} fin=${d.getElementById("mpProgressLabel")?.textContent} rows=${nrows} me=${meRows}` +
+          (vis("btnMpGiveUp") ? " giveUp=ON" : "") +
+          (gt && !gt.classList.contains("hidden") ? ` timer="${gt.textContent}"` : "") +
+          (toast && !toast.classList.contains("hidden") ? ` toast="${toast.textContent}"` : ""));
+      }
+      document.title = parts.join(" | ");
+    });
+
+    // 33 · In-game stop (host head button) → stop confirmation → confirm; captures
+    // the screens+toasts into the title immediately (4 s toast window).
+    $("btnStopGame33").addEventListener("click", () => act(async () => {
+      // Operates on whichever frame currently holds the host (after promotion that
+      // may be the guest frame): find the frame whose btnMpStop is visible.
+      const frames = [["H", $("hostFrame")], ["G", $("guestFrame")]];
+      const hit = frames.find(([, f]) => {
+        const d0 = f?.contentDocument;
+        // The frame must ACTUALLY be showing the game screen (a left/disconnected
+        // frame keeps stale head buttons without the hidden class inside its hidden screen)
+        if (d0?.querySelector(".screen:not(.hidden)")?.id !== "screen-mp-game") return false;
+        const el = d0?.getElementById("btnMpStop");
+        return el && !el.classList.contains("hidden");
+      });
+      if (!hit) throw new Error("no visible in-game Stop button");
+      const [label, frame] = hit;
+      const d = frame.contentDocument;
+      d.getElementById("btnMpStop").click();
+      await sleep(300);
+      const m = d.getElementById("mpStopModal");
+      const open = m && !m.classList.contains("hidden");
+      d.getElementById("btnMpStopConfirm").click();
+      await sleep(1200);
+      const toast = (doc) => { const t = doc.getElementById("mpToast"); return t && !t.classList.contains("hidden") ? t.textContent : "(none)"; };
+      const scr = (doc) => doc.querySelector(".screen:not(.hidden)")?.id;
+      const other = label === "H" ? $("guestFrame").contentDocument : $("hostFrame").contentDocument;
+      log(`INGAME STOP (${label}): confirmOpen=${open} | ${label} screen=${scr(d)} toast="${toast(d)}" | other screen=${scr(other)} toast="${toast(other)}"`);
+      document.title = `IGSTOP ${label}: open=${open} ${label}=${scr(d)} "${toast(d)}" other=${scr(other)} "${toast(other)}"`;
+    }));
+
+    // 32 · Third presses "Understood" (lobby ready gate with 3 players)
+    $("btnReady32").addEventListener("click", () => act(async () => {
+      const f = $("thirdFrame");
+      if (!f) throw new Error("no third frame");
+      const d = f.contentDocument;
+      d.getElementById("btnMpReady").click();
+      await sleep(600);
+      log(`THIRD READY: readyDone="${(d.getElementById("mpReadyDone")?.textContent ?? "").slice(0, 60)}" hidden=${d.getElementById("btnMpReady").classList.contains("hidden")}`);
+    }));
+
+    // 30 · Debug: room codes / player lists / session storage in both frames
+    $("btnDebug30").addEventListener("click", () => act(async () => {
+      const lines = [];
+      for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
+        const d = frame.contentDocument, w = frame.contentWindow;
+        const sess = (() => { try { return w.sessionStorage.getItem("fg-mp-session"); } catch { return "?"; } })();
+        lines.push(`${label}: url=${w.location.href} screen=${d.querySelector(".screen:not(.hidden)")?.id} ` +
+          `roomCode="${(d.getElementById("mpRoomCode")?.textContent ?? "").trim()}" ` +
+          `players="${(d.getElementById("mpPlayerList")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80)}" ` +
+          `ready="${(d.getElementById("mpReadyCount")?.textContent ?? "")}" session=${sess}`);
+      }
+      log(lines.join("\n"));
     }));
 
     $("btnJoinCheck").addEventListener("click", () => act(async () => {
