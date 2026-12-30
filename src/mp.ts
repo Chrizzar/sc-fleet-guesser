@@ -16,7 +16,7 @@ import { WebSocketServer, type WebSocket } from "ws";
 // TypeScript does not need declarations for a file outside rootDir.
 // Compiled to dist/, so one level up is the project root.
 const LOGIC_URL = new URL("../public/js/logic.js", import.meta.url).href;
-const DATA_PATH = fileURLToPath(new URL("../data/ships.json", import.meta.url));
+const DATA_PATH = fileURLToPath(new URL("../data/vehicles.json", import.meta.url));
 
 type Settings = {
   ships: boolean;
@@ -47,6 +47,9 @@ type Player = {
   guessedIds: Set<string>; // ships already guessed THIS round (duplicates don't count)
   history: { shipId: string; cols: unknown }[]; // this round's guesses + feedback (reconnect resume)
   hintTimeMs: number; // +15 s per bulb hint used THIS round (cost; user request 2026-12-29)
+  hintsUsed: number; // bulb hints used across the SESSION (scoreboard "g+h" notation, sprint 2026-12-30 item 5)
+  roundHints: number; // bulb hints used THIS round (round table "g+h" notation)
+  openingHint?: { key: string; arg: string } | null; // the free vague opening hint handed out at round start (sprint item 6)
   lastGuessAt?: number; // ms timestamp of the last counted guess (per-guess timer)
   roundStart?: number; // ms timestamp when the current round began
   solvedAt?: number; // ms timestamp of the winning guess this round
@@ -71,6 +74,7 @@ type Room = {
   players: Player[]; // every player who ever joined (left flagged)
   pool: unknown[];
   lastActivity: number; // ms timestamp of the last protocol message (abandoned-room TTL)
+  pickCountdown?: boolean; // style 2: the all-picked countdown overlay is running (sprint item 8)
   target?: unknown;
   assignments?: Record<string, string>;
   hintList?: { key: string; arg: string }[]; // style 1: shared hints, computed ONCE per round
@@ -80,7 +84,10 @@ const rooms = new Map<string, Room>();
 const CODE_ALPHABET = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789"; // no O/0/I/1 (MP-PROTOCOL)
 const MAX_PLAYERS = 8;
 const MAX_HINTS = 3; // same cap as single-player (logic.js computeHints)
-const HINT_LIST_MAX = MAX_HINTS + 1; // one extra beyond the cap: the give-up popup's reward
+// Hint list size (sprint 2026-12-30 item 6): one FREE vague opening hint at round
+// start (list[0], handed out automatically) + the normal cap of 3 bulb hints +
+// one extra descriptor beyond the cap for the give-up popup's "try again + 1 hint".
+const HINT_LIST_MAX = MAX_HINTS + 2;
 // Reconnect grace (user request 2026-12-29): a dropped socket keeps the player's slot,
 // score and round state for this long — refresh / browser-back lands back in the game.
 // Tests shorten it via MP_RECONNECT_GRACE_MS (never set in production).
@@ -90,12 +97,25 @@ const ROOM_IDLE_MS = 10 * 60_000;
 // Pre-round countdown (user request 2026-12-29): 3-2-1-Begin before EVERY round.
 // Tests shorten it via MP_COUNTDOWN_MS (never set in production).
 const COUNTDOWN_MS = Number(process.env.MP_COUNTDOWN_MS) > 0 ? Number(process.env.MP_COUNTDOWN_MS) : 3000;
+// Style-2 pick countdown (sprint 2026-12-30 item 8): once EVERY player has locked in
+// a ship, the client shows "All players have chosen a vehicle / The game will begin
+// in" (1.5 s) then 3-2-1-Begin! (1 s each) before the guessing round starts. The
+// server waits the full 5.5 s so the client's "Begin!" is not cut off by roundStart.
+// Tests shorten it via MP_PICK_COUNTDOWN_MS (never set in production).
+const PICK_COUNTDOWN_MS = Number(process.env.MP_PICK_COUNTDOWN_MS) > 0 ? Number(process.env.MP_PICK_COUNTDOWN_MS) : 5500;
+// Host kick gate (sprint 2026-12-30 item 10): the host's kick control in the
+// inactivity list unlocks once a player has been idle for this long.
+const KICK_IDLE_MS = 300_000;
 // Idle kick (user request 2026-12-29, revised same day): a player in an active round
 // who takes NO action (no guess/hint/pick/mouse activity) for IDLE_KICK_MS is removed;
 // from IDLE_WARN_MS on they get a 1-minute on-screen warning first, and any activity
 // ("activity" message, incl. mouse moves) resets the clock. Tests shorten both via
 // MP_IDLE_KICK_MS / MP_IDLE_WARN_MS.
-const IDLE_KICK_MS = Number(process.env.MP_IDLE_KICK_MS) > 0 ? Number(process.env.MP_IDLE_KICK_MS) : 300_000;
+// IDLE_KICK_MS is 10 minutes (sprint 2026-12-30 item 10, raised from 5): the HOST
+// gains a kick control for players idle ≥ KICK_IDLE_MS (5 min) via the inactivity
+// list, so the automatic removal must fire LATER than that or the host control
+// could never be used. Warning still arrives 1 minute before removal.
+const IDLE_KICK_MS = Number(process.env.MP_IDLE_KICK_MS) > 0 ? Number(process.env.MP_IDLE_KICK_MS) : 600_000;
 const IDLE_WARN_MS = Number(process.env.MP_IDLE_WARN_MS) > 0
   ? Number(process.env.MP_IDLE_WARN_MS)
   : Math.max(0, IDLE_KICK_MS - 60_000);
@@ -173,6 +193,7 @@ function roomState(r: Room) {
       left: p.left,
       wins: p.wins,
       guesses: p.guesses,
+      hints: p.hintsUsed, // session bulb hints — the scoreboard's "g+h" notation (sprint item 5)
       timeMs: p.timeMs,
       solved: p.solved,
       gaveUp: p.gaveUp,
@@ -190,6 +211,9 @@ function error(ws: WebSocket, code: string, message: string): void {
 }
 // Scoreboard ordered by the session rule: fewest total guesses first, then fastest
 // total time ("whoever has less guesses at the top" — user request 2026-12-28).
+// Sprint 2026-12-30 item 5: hints are tracked SEPARATELY from guesses (no more
+// +1-guess inflation) and sort between guesses and time; clients render them as
+// the "g+h" notation (5+2 = 5 guesses and 2 hints).
 // Leavers sink to the bottom but keep their row (WR-045 req 10).
 function scoreboard(r: Room) {
   return r.players
@@ -198,6 +222,7 @@ function scoreboard(r: Room) {
       nickname: p.nickname,
       wins: p.wins,
       guesses: p.guesses,
+      hints: p.hintsUsed,
       timeMs: p.timeMs,
       left: p.left,
       participated: p.participated,
@@ -208,6 +233,7 @@ function scoreboard(r: Room) {
       // (UX gate 2026-12-29), but above nobody — leavers stay last.
       if (a.participated !== b.participated) return a.participated ? -1 : 1;
       if (a.guesses !== b.guesses) return a.guesses - b.guesses;
+      if ((a.hints ?? 0) !== (b.hints ?? 0)) return (a.hints ?? 0) - (b.hints ?? 0);
       if (a.timeMs !== b.timeMs) return a.timeMs - b.timeMs;
       return a.nickname.localeCompare(b.nickname);
     });
@@ -282,6 +308,7 @@ function endRound(r: Room): void {
       playerId: p.id,
       shipId: p.guess ?? (r.assignments?.[p.id] ?? null),
       guesses: p.solved ? p.roundGuesses : null,
+      hints: p.roundHints, // this round's bulb hints — "g+h" notation (sprint item 5)
       // Absolute solve time so clients can wait for EVERY player's last green-tile
       // animation before the final window (user request 2026-12-29)
       solvedAt: p.solved ? (p.solvedAt ?? null) : null,
@@ -342,6 +369,8 @@ async function beginRound(r: Room): Promise<void> {
     p.guessedIds = new Set();
     p.history = [];
     p.hintTimeMs = 0; // fresh hint-cost budget each round
+    p.roundHints = 0; // fresh bulb-hint counter each round (sprint item 5)
+    p.openingHint = null; // fresh free opening hint each round (sprint item 6)
     p.gaveUp = false;
     p.extraHintUsed = false;
   }
@@ -361,11 +390,17 @@ async function beginRound(r: Room): Promise<void> {
     r.hintList = logic.computeHints(r.target, Math.random, HINT_LIST_MAX);
     r.phase = "guessing";
     broadcastPlaying(r, { t: "roundStart", round: r.round, rounds: r.settings.rounds, guessTimerSec: r.settings.guessTimerSec, assignments: null, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+    sendOpeningHints(r); // free vague opening hint for every player (sprint item 6)
     broadcastRoom(r); // keep clients' phase/roster state fresh (e.g. after a restart)
   } else {
     // Picking phase: clients react to the room broadcast (phase === "picking");
     // roomState already carries poolSize + options for the head counters.
     r.phase = "picking";
+    // The pick dropdown must offer THIS round's pool (user report 2026-12-30 item 4):
+    // after a restart with changed settings the clients' pool was still the previous
+    // game's (roundStart only arrives AFTER picking), so old entries were pickable
+    // and failed with "Ship not in session pool".
+    broadcast(r, { t: "pool", pool: minimalPool(r) });
     broadcastRoom(r);
   }
 }
@@ -381,10 +416,42 @@ function touch(p: Player): void {
   p.idleWarned = false;
 }
 
+// Free opening hint (sprint 2026-12-30 item 6): every player is handed ONE free,
+// intentionally vague hint for their first guess the moment the round begins. It is
+// list[0] of the once-per-round hint list (already vague by design), so the bulb
+// hints continue with list[1..] and nothing repeats. The hint costs nothing: no
+// extra guess, no time penalty. Sent per player (style 2 gives everyone a target
+// of their own); delivered even when the session's hints option is off — the bulb
+// toggle controls the PAID hints, this one is a freebie.
+function sendOpeningHints(r: Room): void {
+  for (const p of active(r)) {
+    const all = r.settings.style === 2 ? (p.hintList ?? []) : (r.hintList ?? []);
+    const h = all[0];
+    if (!h) continue;
+    p.hintIdx = Math.max(p.hintIdx, 1); // the bulb continues after the free hint
+    p.openingHint = h;
+    send(p.ws, { t: "openingHint", revealed: h });
+  }
+}
+
 async function maybeAssignStyle2(r: Room): Promise<void> {
   if (r.phase !== "picking") return;
   const need = active(r).filter((p) => !p.pick);
   if (need.length) return;
+  // All ships locked in (sprint 2026-12-30 item 8): full-screen countdown overlay
+  // ("All players have chosen a vehicle / The game will begin in" 1.5 s, then
+  // 3-2-1-Begin! 1 s each) BEFORE the guessing round starts. The flag keeps a
+  // second pick/room message from re-triggering the countdown mid-flight AND from
+  // jumping the assignment ahead of it.
+  if (r.pickCountdown) return; // countdown in flight — assignment runs when it ends
+  r.pickCountdown = true;
+  broadcast(r, { t: "pickCountdown" });
+  await new Promise((res) => setTimeout(res, PICK_COUNTDOWN_MS));
+  r.pickCountdown = false;
+  if (r.phase !== "picking") return; // room ended / changed during the countdown
+  // Re-check: someone may have dropped (or a waiting joiner became active) while
+  // the overlay ran — only proceed while EVERY active player still has a pick.
+  if (active(r).some((p) => !p.pick)) return;
   const logic = await loadLogic();
   const picks: Record<string, string> = {};
   for (const p of active(r)) picks[p.id] = p.pick as string;
@@ -403,6 +470,7 @@ async function maybeAssignStyle2(r: Room): Promise<void> {
   r.phase = "guessing";
   // broadcastPlaying: waiting-room joiners stay out of THIS round (user report 2026-12-29)
   broadcastPlaying(r, { t: "roundStart", round: r.round, rounds: r.settings.rounds, guessTimerSec: r.settings.guessTimerSec, assignments: r.assignments, givers, pool: minimalPool(r), poolSize: r.pool.length, options: roomState(r).options });
+  sendOpeningHints(r); // free vague opening hint for every player (sprint item 6)
 }
 
 async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; room?: Room }): Promise<void> {
@@ -457,6 +525,11 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (fb.won) {
           me.solved = true;
           me.solvedAt = Date.now();
+          // Solving counts as the last activity: a player waiting in the Round-Over
+          // window is exempt from the idle-kick timer (sprint 2026-12-30 item 4 —
+          // the sweeper already skips solved players; this makes the exemption
+          // explicit and re-anchors the clock for the waiting phase).
+          touch(me);
           // Session total solve time (scoreboard tie-break: fastest overall wins),
           // including this round's +15 s hint costs (user request 2026-12-29).
           me.timeMs += Math.max(0, me.solvedAt - (me.roundStart ?? me.solvedAt)) + (me.hintTimeMs ?? 0);
@@ -475,6 +548,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
                 playerId: p.id,
                 shipId: p.guess ?? null,
                 guesses: p.roundGuesses,
+                hints: p.roundHints, // "g+h" notation (sprint item 5)
                 timeMs: Math.max(0, (p.solvedAt ?? 0) - (p.roundStart ?? 0)) + (p.hintTimeMs ?? 0),
               }))
               .sort((a, b) => a.guesses - b.guesses || a.timeMs - b.timeMs),
@@ -500,17 +574,20 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
         if (!r.settings.hints) return error(ws, "hintsOff", "Hints are disabled for this session");
         const all = r.settings.style === 2 ? (me.hintList ?? []) : (r.hintList ?? []);
-        if (me.hintIdx >= Math.min(MAX_HINTS, all.length))
+        // hintIdx starts at 1 (the free opening hint took list[0] — sprint item 6),
+        // so the cap allows MAX_HINTS bulb hints beyond it (list has MAX_HINTS + 2).
+        if (me.hintIdx >= Math.min(MAX_HINTS + 1, all.length))
           return send(ws, { t: "hint", done: true, revealed: null });
         const h = all[me.hintIdx++];
-        // Hint cost (user request 2026-12-29): +1 guess and +15 s on the player's
-        // totals — the bulb is no longer free. (The give-up popup's reward hint below
-        // stays free: it compensates for forfeiting the round.)
-        me.guesses += 1;
-        me.roundGuesses += 1;
+        // Hint accounting (sprint 2026-12-30 item 5): hints NO LONGER inflate the
+        // guess counters — they are tracked separately and shown as the "g+h"
+        // notation (5+2 = 5 guesses and 2 hints). The +15 s time cost stays.
+        // (The give-up popup's reward hint stays free, as before.)
+        me.hintsUsed += 1;
+        me.roundHints += 1;
         me.hintTimeMs += 15_000;
         me.lastGuessAt = Date.now(); // a hint counts as progress on the per-guess timer
-        return send(ws, { t: "hint", done: false, revealed: h, guesses: me.roundGuesses });
+        return send(ws, { t: "hint", done: false, revealed: h, guesses: me.roundGuesses, hints: me.roundHints });
       }
       case "activity": {
         // Mouse moves / key presses while the idle warning is up reset the clock
@@ -534,16 +611,17 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
       }
       case "giveUp": {
         // Button 2 of the give-up popup (user request 2026-12-28): forfeit THIS round
-        // only — no round win — with a penalty on the session totals: +10 guesses and
-        // +5 minutes (scoreboard order + tie-break). The player stays in the game for
-        // the next round. The round proceeds without them (pendingSolvers excludes
-        // gave-up players), so the others can still finish.
+        // only — no round win — with a penalty on the session totals (scoreboard order
+        // + tie-break). The player stays in the game for the next round. The round
+        // proceeds without them (pendingSolvers excludes gave-up players), so the
+        // others can still finish. Penalty reduced to +5 guesses / +3 minutes
+        // (sprint 2026-12-30 item 7, from +10 / +5).
         if (r.phase !== "guessing") return error(ws, "badPhase", "Not guessing");
         if (me.solved || me.gaveUp) return error(ws, "roundOver", "Round already over for you");
         me.gaveUp = true;
         touch(me);
-        me.guesses += 10; // penalty on the session total (scoreboard order)
-        me.timeMs += 5 * 60 * 1000; // +5 minutes on the session total (tie-break)
+        me.guesses += 5; // penalty on the session total (scoreboard order)
+        me.timeMs += 3 * 60 * 1000; // +3 minutes on the session total (tie-break)
         broadcast(r, { t: "progress", finished: active(r).length - pendingSolvers(r).length, total: active(r).length });
         broadcastRoom(r);
         maybeEndRound(r);
@@ -553,18 +631,33 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         if (!me.host) return error(ws, "notHost", "Host only");
         const victim = r.players.find((p) => p.id === msg.playerId);
         if (!victim || victim.left || victim.host) return error(ws, "badKick", "Cannot kick that player");
-        victim.left = true;
-        victim.connected = false;
         // PRIVATE to the victim only (user report 2026-12-29): broadcasting "kicked"
         // made EVERY client run its kicked-handler and dump the whole room (including
         // the host) onto the join screen. The room learns about it via playerLeft.
         send(victim.ws, { t: "kicked", playerId: victim.id, reason: "host" });
         victim.ws.close();
+        if (r.phase === "lobby") {
+          // Lobby (room-start) kick: same silent removal as a lobby leave (sprint
+          // 2026-12-30 item 1) — no "<name> left" toast, no "(left)" row.
+          markLeft(r, victim);
+          return;
+        }
+        victim.left = true;
+        victim.connected = false;
         // A kick also reads as "<name> left the game" for the remaining players (user request 2026-12-28)
         broadcast(r, { t: "playerLeft", playerId: victim.id, nickname: victim.nickname });
         broadcastRoom(r);
         maybeEndRound(r);
         return;
+      }
+      case "ping": {
+        // Host-only nudge from the inactivity list (user report 2026-12-30 item 2):
+        // the target gets a toast; nothing else changes on their side.
+        if (!me.host) return error(ws, "notHost", "Host only");
+        const target = r.players.find((p) => p.id === msg.playerId);
+        if (!target || target.left || !target.connected || target.id === me.id)
+          return error(ws, "badPing", "Cannot ping that player");
+        return send(target.ws, { t: "ping", fromNickname: me.nickname });
       }
       case "nextRound": {
         if (!me.host) return error(ws, "notHost", "Host only");
@@ -602,6 +695,7 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         for (const p of r.players) {
           p.wins = 0;
           p.guesses = 0;
+          p.hintsUsed = 0; // scoreboard "g+h" notation starts fresh (sprint item 5)
           p.timeMs = 0;
         }
         broadcast(r, { t: "restarted" });
@@ -677,6 +771,9 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         guessedIds: new Set(),
         history: [],
         hintTimeMs: 0,
+        hintsUsed: 0,
+        roundHints: 0,
+        openingHint: null,
         gaveUp: false,
         extraHintUsed: false,
         ready: false,
@@ -720,6 +817,9 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
         guessedIds: new Set(),
         history: [],
         hintTimeMs: 0,
+        hintsUsed: 0,
+        roundHints: 0,
+        openingHint: null,
         gaveUp: false,
         extraHintUsed: false,
         ready: midGameJoin, // already in the game — no briefing gate for waiting joiners
@@ -765,10 +865,12 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           phase: room.phase,
           round: room.round,
           guesses: p.roundGuesses,
+          hints: p.roundHints, // "g+h" notation survives a refresh (sprint item 5)
           solved: p.solved,
           gaveUp: p.gaveUp,
           pick: p.pick ?? null,
           hintIdx: p.hintIdx,
+          openingHint: p.openingHint ?? null, // the free opening hint is restored too (sprint item 6)
           history: p.history,
           // Live counters so the resume rebuilds "Players Finished: x/y" exactly
           // (user report 2026-12-29: it showed 0/0 after a refresh)
@@ -796,6 +898,22 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
 
 function markLeft(r: Room, p: Player): void {
   if (p.left) return;
+  // LOBBY (room-start area) leavers are removed SILENTLY (sprint 2026-12-30 item 1):
+  // no "<name> left the game" toast and no "(left)" row on the player list /
+  // scoreboards — the player simply disappears from the pre-game room. Host
+  // promotion still happens when the lobby host leaves, so the room can start.
+  if (r.phase === "lobby") {
+    p.left = true;
+    p.connected = false;
+    const wasHost = p.host;
+    p.host = false;
+    const idx = r.players.indexOf(p);
+    if (idx >= 0) r.players.splice(idx, 1);
+    broadcastRoom(r);
+    if (wasHost) handleHostGone(r);
+    else if (!r.players.some((q) => !q.left && q.connected)) void endSession(r, "allLeft");
+    return;
+  }
   p.left = true;
   p.connected = false;
   // A leaver is no longer the host — without this, roomState.hostId would keep
@@ -926,6 +1044,24 @@ export function attachMultiplayer(server: Server): void {
       }
       const anyConnected = r.players.some((p) => !p.left && p.connected);
       if (!anyConnected && now - (r.lastActivity ?? now) > ROOM_IDLE_MS) void endSession(r, "idle");
+      // Inactivity list feed (sprint 2026-12-30 item 10): the HOST receives every
+      // connected player's current idle duration once per second and renders it in
+      // the inactivity modal; the kick control there unlocks at KICK_IDLE_MS (5 min).
+      // Never sent to non-host clients.
+      const host = r.players.find((p) => p.host && !p.left && p.connected);
+      if (host) {
+        send(host.ws, {
+          t: "idleState",
+          kickAfterMs: KICK_IDLE_MS,
+          players: r.players
+            .filter((p) => !p.left && p.connected)
+            .map((p) => ({
+              playerId: p.id,
+              idleMs: Math.max(0, now - (p.lastActionAt ?? p.roundStart ?? now)),
+              exempt: p.solved || p.gaveUp || p.waiting, // round-over waiters / give-ups are not idle-kick targets
+            })),
+        });
+      }
     }
   }, 1000);
 

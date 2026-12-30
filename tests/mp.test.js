@@ -101,12 +101,12 @@ function waitForTake(list, pred, timeoutMs = 4000, from = 0) {
 
 before(async () => {
   // Read the dataset FIRST so the server can be spawned with a deterministic target
-  const data = JSON.parse(readFileSync(new URL("../data/ships.json", import.meta.url), "utf8"));
+  const data = JSON.parse(readFileSync(new URL("../data/vehicles.json", import.meta.url), "utf8"));
   const entries = data?.entries ?? [];
   shipIds = entries.filter((e) => e.type === "ship").slice(0, 3).map((e) => e.id);
   assert.ok(shipIds.length >= 3, "need at least three ships for tests");
   server = spawn(process.execPath, ["dist/server.js"], {
-    env: { ...process.env, PORT: String(PORT), MP_TEST_TARGET_ID: shipIds[0], MP_RECONNECT_GRACE_MS: "1500", MP_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1" },
+    env: { ...process.env, PORT: String(PORT), MP_TEST_TARGET_ID: shipIds[0], MP_RECONNECT_GRACE_MS: "1500", MP_COUNTDOWN_MS: "50", MP_PICK_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1" },
     stdio: "ignore",
   });
   // wait for the server to accept connections
@@ -318,7 +318,7 @@ test("multiplayer: hints are server-side, capped at 3, and gated by the session 
   guest2.close();
 });
 
-test("multiplayer: hints cost +1 guess and +15 s (user request 2026-12-29)", async () => {
+test("multiplayer: hints are tracked separately from guesses and cost +15 s (sprint 2026-12-30 item 5)", async () => {
   const host = await connect();
   const hm = messages(host);
   host.send(JSON.stringify({
@@ -333,11 +333,13 @@ test("multiplayer: hints cost +1 guess and +15 s (user request 2026-12-29)", asy
   await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
   host.send(JSON.stringify({ t: "start" }));
   await waitFor(hm, (m) => m.t === "roundStart");
-  // One bulb hint: the reply carries the charged round count (+1)
+  // One bulb hint: hints NO LONGER inflate the guess counters — the reply carries
+  // the unchanged round guess count and the new hint count.
   guest.send(JSON.stringify({ t: "hint" }));
   const h = await waitFor(gm, (m) => m.t === "hint" && !m.done);
-  assert.equal(h.guesses, 1, "the hint charged +1 guess");
-  // Solve (target deterministic via MP_TEST_TARGET_ID): hint +1 and the win +1
+  assert.equal(h.guesses, 0, "a hint no longer charges a guess");
+  assert.equal(h.hints, 1, "the hint reply carries the round hint count");
+  // Solve (target deterministic via MP_TEST_TARGET_ID)
   guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
   await waitFor(gm, (m) => m.t === "feedback" && m.won === true);
   // The host must solve too, or the round stays open (end = everyone solved)
@@ -346,10 +348,12 @@ test("multiplayer: hints cost +1 guess and +15 s (user request 2026-12-29)", asy
   const end = await waitFor(hm, (m) => m.t === "roundEnd");
   const guestId = gm.find((m) => m.t === "joined").playerId;
   const row = end.rows.find((r) => r.playerId === guestId);
-  assert.equal(row.guesses, 2, "hint (+1) + winning guess (+1) = 2 round guesses");
+  assert.equal(row.guesses, 1, "the round table keeps pure guesses (hints are separate)");
+  assert.equal(row.hints, 1, "the round table carries the hint count for the g+h notation");
   assert.ok(row.timeMs >= 15000, `solve time carries the +15 s hint cost (got ${row.timeMs})`);
   const gs = end.scoreboard.find((p) => p.playerId === guestId);
-  assert.equal(gs.guesses, 2, "session total also carries the hint cost");
+  assert.equal(gs.guesses, 1, "session total keeps pure guesses");
+  assert.equal(gs.hints, 1, "session total carries the hint count");
   host.close();
   guest.close();
 });
@@ -616,8 +620,10 @@ test("multiplayer: give-up applies penalties, skips the round win, extra hint on
   assert.equal(guestRow.won, false);
   assert.equal(hostRow.won, true, "the solver takes the round win");
   const gs = end.scoreboard.find((p) => p.playerId === guestId);
-  assert.ok(gs.guesses >= 10, "give-up penalty added guesses to the session total");
-  assert.ok(gs.timeMs >= 300000, "give-up penalty added 5 minutes to the session total");
+  // Penalty reduced to +5 guesses / +3 minutes (sprint 2026-12-30 item 7); the guest
+  // used hints too, which no longer inflate the guess total.
+  assert.equal(gs.guesses, 5, "give-up penalty added exactly +5 guesses to the session total");
+  assert.ok(gs.timeMs >= 180000, "give-up penalty added 3 minutes to the session total");
   host.close();
   guest.close();
 });
@@ -1017,9 +1023,14 @@ test("multiplayer: the last player leaving terminates the session (user request 
   const gm = messages(guest);
   guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "LPGuest" }));
   await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
-  // Guest leaves first: the host is still here, so the session lives on
+  // Guest leaves first: the host is still here, so the session lives on.
+  // LOBBY leavers are removed SILENTLY (sprint 2026-12-30 item 1): no "left the
+  // game" toast and no "(left)" row — the room broadcast simply drops the player.
   guest.send(JSON.stringify({ t: "leave" }));
-  await waitFor(hm, (m) => m.t === "playerLeft" && m.nickname === "LPGuest");
+  const lobbyRoom = await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 1);
+  assert.ok(!lobbyRoom.room.players.some((p) => p.nickname === "LPGuest"), "the lobby leaver is gone from the roster");
+  await new Promise((r) => setTimeout(r, 250));
+  assert.ok(!hm.some((m) => m.t === "playerLeft" && m.nickname === "LPGuest"), "no '<name> left' toast for a lobby leaver");
   assert.ok(!hm.some((m) => m.t === "sessionEnd"), "session survives while one player remains");
   // The host is now the LAST player: leaving must terminate the session (no hanging
   // room). The leaver's own socket is skipped by broadcasts, so the proof is that the
@@ -1064,6 +1075,196 @@ test("multiplayer: room capacity is 8 including the host", async () => {
   assert.ok(full, "9th player rejected");
   for (const s of sockets) s.close();
   g8.close();
+});
+
+// ---------- sprint 2026-12-30 additions ----------
+
+test("multiplayer: every player gets one free opening hint at round start (sprint item 6)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "OHHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: true, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "OHGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  // BOTH players receive the free opening hint (the server hands it out regardless
+  // of the hints setting — the bulb toggle controls the PAID hints).
+  const oh = await waitFor(gm, (m) => m.t === "openingHint");
+  assert.ok(oh.revealed && oh.revealed.key, "opening hint carries a descriptor");
+  const ohH = await waitFor(hm, (m) => m.t === "openingHint");
+  assert.ok(ohH.revealed && ohH.revealed.key, "host gets the opening hint too");
+  // Style 1: everyone guesses the SAME target, so the free hints are identical.
+  assert.equal(oh.revealed.key, ohH.revealed.key, "style 1 opening hints are identical");
+  // The bulb continues AFTER the free hint (no repeats) and still pays hints.
+  guest.send(JSON.stringify({ t: "hint" }));
+  const h1 = await waitFor(gm, (m) => m.t === "hint" && !m.done);
+  assert.notEqual(h1.revealed.key, oh.revealed.key, "the bulb hint does not repeat the opening hint");
+  host.close();
+  guest.close();
+});
+
+test("multiplayer: style 2 shows the pick countdown after all ships are locked in (sprint item 8)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "PCHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 2 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "PCGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.phase === "picking");
+  // The countdown must NOT run while someone still has to pick
+  await new Promise((r) => setTimeout(r, 200));
+  assert.ok(!hm.some((m) => m.t === "pickCountdown"), "no countdown while picks are pending");
+  host.send(JSON.stringify({ t: "pick", shipId: shipIds[0] }));
+  guest.send(JSON.stringify({ t: "pick", shipId: shipIds[1] }));
+  // Once ALL picked: pickCountdown arrives BEFORE the guessing roundStart
+  const pc = await waitFor(hm, (m) => m.t === "pickCountdown");
+  const rs = await waitFor(hm, (m) => m.t === "roundStart");
+  assert.ok(hm.indexOf(pc) < hm.indexOf(rs), "pickCountdown precedes the roundStart");
+  // Both players also get the free opening hint in the new round
+  const oh = await waitFor(gm, (m) => m.t === "openingHint");
+  assert.ok(oh.revealed, "style 2 players get their own opening hint");
+  host.close();
+  guest.close();
+});
+
+test("multiplayer: the host receives a live inactivity feed with idle durations (sprint item 10)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "ILHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "ILGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  // The feed is host-only: the guest must NEVER see idleState
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  const feed = await waitForTake(hm, (m) => m.t === "idleState");
+  assert.ok(feed, "host receives the idleState feed");
+  assert.equal(feed.kickAfterMs, 300000, "kick unlocks after 5 minutes");
+  assert.equal(feed.players.length, 2, "both connected players are listed");
+  for (const p of feed.players) {
+    assert.ok(typeof p.idleMs === "number" && p.idleMs >= 0, "idle duration is a number");
+  }
+  await new Promise((r) => setTimeout(r, 1200));
+  assert.ok(!gm.some((m) => m.t === "idleState"), "the feed is never sent to non-host clients");
+  host.close();
+  guest.close();
+});
+
+// ---------- user report 2026-12-30 follow-ups ----------
+
+test("multiplayer: the host can ping a player; non-host pings are rejected", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "PGHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "PGGuest" }));
+  const guestId = (await waitFor(gm, (m) => m.t === "joined")).playerId;
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  // Guest (non-host) cannot ping
+  guest.send(JSON.stringify({ t: "ping", playerId: hj.playerId }));
+  assert.equal((await waitFor(gm, (m) => m.t === "error" && m.code === "notHost")).code, "notHost");
+  // Host pings the guest -> the guest gets the toast message with the host's name
+  host.send(JSON.stringify({ t: "ping", playerId: guestId }));
+  const ping = await waitFor(gm, (m) => m.t === "ping");
+  assert.equal(ping.fromNickname, "PGHost", "the ping names the host");
+  host.close();
+  guest.close();
+});
+
+test("multiplayer: a restart with changed filters swaps the pool; the pick phase gets the fresh pool (user report item 4)", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "PSHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "PSGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  const oldPool = hm.filter((m) => m.t === "roundStart").at(-1).pool;
+  assert.ok(oldPool.some((e) => shipIds.includes(e.id)), "game 1 pool contains ships");
+  // Both solve -> final roundEnd
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+  guest.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(gm, (m) => m.t === "feedback" && m.won === true);
+  await waitFor(hm, (m) => m.t === "roundEnd" && m.final === true);
+  // Restart with VEHICLES ONLY
+  const rsBefore = hm.filter((m) => m.t === "roundStart").length;
+  host.send(JSON.stringify({
+    t: "restart",
+    settings: { ships: false, vehicles: true, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 1 },
+  }));
+  const rs = await new Promise((resolve, reject) => {
+    const iv = setInterval(() => {
+      const hits = hm.filter((m) => m.t === "roundStart");
+      if (hits.length > rsBefore) { clearInterval(iv); clearTimeout(t); resolve(hits.at(-1)); }
+    }, 20);
+    const t = setTimeout(() => { clearInterval(iv); reject(new Error("timeout waiting for the restarted roundStart")); }, 5000);
+  });
+  assert.ok(rs.pool.length > 0, "the new game has a pool");
+  assert.ok(!rs.pool.some((e) => shipIds.includes(e.id)), "the new pool contains NO ships from the old game");
+  // Guessing an old ship is refused server-side...
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  assert.equal((await waitFor(hm, (m) => m.t === "error" && m.code === "badShip")).code, "badShip");
+  host.close();
+  guest.close();
+});
+
+test("multiplayer: the style-2 pick phase broadcasts the fresh pool BEFORE picking starts", async () => {
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "PPHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 1, style: 2 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "PPGuest" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "room" && m.room.phase === "picking");
+  // The pick dropdown can only be as fresh as the last "pool" message: it must
+  // arrive with (or before) the picking phase so stale pools are never offered.
+  const poolMsg = await waitFor(hm, (m) => m.t === "pool");
+  assert.ok(poolMsg.pool.length > 0, "the picking phase carries the current pool");
+  const pickingIdx = hm.findIndex((m) => m.t === "room" && m.room.phase === "picking");
+  assert.ok(hm.indexOf(poolMsg) <= pickingIdx + 1, "the pool message precedes/equals the picking broadcast");
+  host.close();
+  guest.close();
 });
 
 

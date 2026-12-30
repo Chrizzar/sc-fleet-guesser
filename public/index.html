@@ -171,15 +171,16 @@
           </div>
         </div>
         <!-- Briefing (user request 2026-12-29): the How-To-Play and the Game Settings in
-             ONE panel shown before the game; every player confirms with "Understood" and
-             the host may only start once everyone has. Reopenable via ⚙ / ? in game. -->
+             ONE panel shown before the game; every player confirms with "Ready" and
+             the host may only start once everyone has. The "How to play" button was
+             REMOVED (sprint 2026-12-30 item 1): the instructions are visible above.
+             Reopenable via ⚙ / ? in game. -->
         <div class="mp-card mp-briefing">
           <h3 data-i18n="briefingTitle">Mission briefing</h3>
-          <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +1 guess and +15 seconds.</p>
+          <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +15 seconds.</p>
           <ul id="mpBriefingList" class="mp-briefing-list"></ul>
           <div class="btn-row">
-            <button id="btnMpBriefingHelp" class="secondary" data-i18n="helpTitle">How to play</button>
-            <button id="btnMpReady" data-i18n="mpReady">Understood</button>
+            <button id="btnMpReady" class="ready-btn" data-i18n="mpReady">Ready</button>
           </div>
           <p id="mpReadyDone" class="subtitle hidden" data-i18n="mpReadyDone">You're set — waiting for the other players…</p>
         </div>
@@ -199,7 +200,7 @@
         <p class="subtitle"><span class="mp-wait-msg" data-i18n="mpWaitingRoomBody2">You'll join automatically when the next round begins.</span></p>
         <p class="mp-code-big" id="mpWaitingCode">------</p>
         <h3 data-i18n="briefingTitle">Mission briefing</h3>
-        <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +1 guess and +15 seconds.</p>
+        <p class="subtitle" data-i18n="briefingHow">Guess the hidden ship in as few guesses as possible. Every guess colours the stats: green = exact, orange = close (arrows show which way), red = wrong. Each 💡 hint costs +15 seconds.</p>
         <ul id="mpWaitingBriefingList" class="mp-briefing-list"></ul>
         <h3 data-i18n="mpPlayers">Players</h3>
         <ul id="mpWaitingPlayers" class="mp-players"></ul>
@@ -272,6 +273,18 @@
         <button id="btnMpHint" class="bulb hidden" data-i18n-title="hint" title="Hint">💡</button>
         <span id="mpHintText" class="hint-text" aria-live="polite"></span>
         <span id="mpTools" class="mp-tools">
+          <!-- Inactivity list (sprint 2026-12-30 item 10): host-only, LEFT of the
+               Stats button; shows every player's idle duration and unlocks the kick
+               control after 5 minutes of inactivity. Also exposed in the Round-Over
+               and Game-Over windows. -->
+          <button id="btnMpIdle" class="roundbtn hidden" data-i18n-title="mpIdleTitle" title="Inactivity" aria-label="Inactivity">
+            <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="13.5" r="7.5" />
+              <path d="M12 10 V13.5 L14.5 16" />
+              <path d="M9.5 2.5 H14.5" />
+              <path d="M12 2.5 V6" />
+            </svg>
+          </button>
           <button id="btnMpStatsOpen" class="roundbtn" data-i18n-title="mpStatsTitle" title="Session statistics" aria-label="Session statistics">
             <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true">
               <path d="M4 19.5 H20 V21 H4 Z" />
@@ -506,17 +519,24 @@
             <tbody id="mpScoreBody"></tbody>
           </table>
         </div>
+        <!-- Footnote for the "g+h" notation (sprint 2026-12-30 item 5); only shown
+             when at least one row actually used hints -->
+        <p id="mpScoreNote" class="mp-left-legend hidden"></p>
       </div>
       <!-- ‡ legend (UX pass 2026-12-28): the round-over table flags players who gave up
            THIS round with ‡ so the penalty numbers on the scoreboard have an explanation -->
       <p id="mpGaveUpLegend" class="mp-left-legend hidden" data-i18n="mpGaveUpMark">🏳️ = gave up this round</p>
       <!-- Footer row (user request 2026-12-28): round status LEFT (host's full reveal),
            waiting message LEFT (players), Next round / Leave buttons RIGHT. The † leaver
-           legend was removed — leavers now read "Name (left)" on every scoreboard. -->
+           legend was removed — leavers now read "Name (left)" on every scoreboard.
+           Sprint 2026-12-30: music mute toggle (item 4) and the host's inactivity-list
+           button (item 10) join the right-hand group. -->
       <div class="mp-round-foot">
         <span id="mpRoundCount" class="mp-round-count hidden"></span>
         <span id="mpWaitHost" class="mp-wait-host hidden"></span>
         <span class="mp-round-btns">
+          <button id="btnMpRoundMusic" class="ghost-btn" data-i18n="mpMusicOn">Music: on</button>
+          <button id="btnMpRoundIdle" class="ghost-btn hidden" data-i18n-title="mpIdleTitle" title="Inactivity">⏱ Inactivity</button>
           <button id="btnMpNext" data-i18n="mpNextRound">Next round</button>
           <button id="btnMpEndLeave" class="secondary" data-i18n="mpLeave">Leave</button>
         </span>
@@ -530,7 +550,7 @@
   <div id="mpGiveUpModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="mpGiveUpTitle" aria-describedby="mpGiveUpBody">
     <div class="modal-panel mp-giveup-panel" tabindex="-1">
       <h3 id="mpGiveUpTitle" data-i18n="mpGiveUpTitle">Give up this round?</h3>
-      <p class="subtitle" id="mpGiveUpBody" data-i18n="mpGiveUpBody">You forfeit this round — no points — and take a penalty: +10 guesses to your total and +5 minutes. You still play the next round.</p>
+      <p class="subtitle" id="mpGiveUpBody" data-i18n="mpGiveUpBody">You forfeit this round — no points — and take a penalty: +5 guesses to your total and +3 minutes. You still play the next round.</p>
       <div class="btn-row end">
         <button id="btnGiveUpTry" data-i18n="mpGiveUpTry">Give it another try (+1 hint)</button>
         <button id="btnGiveUpConfirm" class="secondary" data-i18n="mpGiveUpConfirm">Give Up</button>
@@ -552,6 +572,8 @@
           <tbody id="mpFinalScoreBody"></tbody>
         </table>
       </div>
+      <!-- Footnote for the "g+h" notation (sprint 2026-12-30 item 5) -->
+      <p id="mpFinalScoreNote" class="mp-left-legend hidden"></p>
       <!-- Footer (user request 2026-12-29): Restart LEFT with "Edit game settings"
            right beside it (host only); Stop Game / Leave stay in the right group -->
       <div class="mp-final-foot">
@@ -560,6 +582,8 @@
           <button id="btnMpEditSettings" class="secondary hidden" data-i18n="mpEditSettings">Edit game settings</button>
         </div>
         <div class="btn-row end">
+          <!-- Host-only inactivity list (sprint 2026-12-30 item 10) -->
+          <button id="btnMpFinalIdle" class="ghost-btn hidden" data-i18n-title="mpIdleTitle" title="Inactivity">⏱ Inactivity</button>
           <!-- Host-only Stop (user request 2026-12-29): ends the session for everyone;
                the existing stop confirmation applies -->
           <button id="btnMpStopFinal" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
@@ -585,9 +609,25 @@
 
   <!-- Star Citizen-themed 3-2-1-Begin countdown before EVERY round (user request
        2026-12-29): full-screen overlay; the server broadcasts "countdown" and the
-       round's own timers only start once it ends. -->
+       round's own timers only start once it ends. The same overlay is reused for the
+       style-2 pick countdown (sprint 2026-12-30 item 8): the two lines (#mpCountdownL1/
+       #mpCountdownL2) show for 1.5 s before the numbers take over. -->
   <div id="mpCountdown" class="mp-countdown hidden" aria-live="assertive">
+    <p id="mpCountdownL1" class="mp-countdown-line hidden"></p>
+    <p id="mpCountdownL2" class="mp-countdown-line hidden"></p>
     <div id="mpCountdownNum" class="mp-countdown-num">3</div>
+  </div>
+
+  <!-- Inactivity list (sprint 2026-12-30 item 10): host-only modal showing every
+       connected player's idle duration; the kick control unlocks after 5 minutes
+       of inactivity. Opened from the button left of Stats, the Round-Over window
+       and the Game-Over window. -->
+  <div id="mpIdleModal" class="modal hidden" role="dialog" aria-modal="true" aria-labelledby="mpIdleListTitle">
+    <div class="modal-panel">
+      <button id="btnMpIdleClose" class="modal-close" data-i18n-title="closeLabel" title="Close" aria-label="Close">✕</button>
+      <h3 id="mpIdleListTitle" data-i18n="mpIdleTitle">Inactivity</h3>
+      <ul id="mpIdleList" class="mp-players"></ul>
+    </div>
   </div>
 
   <!-- In-game player list (host kick control, WR-045 "kick at any time") -->

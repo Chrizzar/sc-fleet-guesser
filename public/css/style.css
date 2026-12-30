@@ -410,7 +410,8 @@ table.board td.orange .role-plain { color: #201503; text-shadow: none; }
 /* Ship column: coloured hue around the border; image zoomed to fill the box;
    column only as wide as the longest ship name + padding */
 table.board td.ship-cell {
-  border: 3px solid transparent;
+  /* Correctness-indicator border thickened 3px → 6px (sprint 2026-12-30 item 9) */
+  border: 6px solid transparent;
   background-size: cover;
   background-repeat: no-repeat;
   background-position: center;
@@ -526,10 +527,14 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
    (user feedback 2026-12-27: it was oversized inside the card) */
 #btnCookieOk { font-size: 0.85rem; padding: 6px 12px; }
 
-/* Hint bulb button + hint text (user feature 2026-12-26) */
+/* Hint bulb button + hint text (user feature 2026-12-26).
+   Sprint 2026-12-30 item 3: the idle bulb was nearly invisible on dark themes
+   (grayscale + 55 % opacity on a dark panel). The resting state now keeps a
+   clearly visible warm tint and border; the hover/lit animation (glow + full
+   colour) is unchanged. */
 .bulb {
   background: var(--panel2);
-  border: 2px solid var(--cell-border);
+  border: 2px solid rgba(255, 214, 90, 0.55);
   border-radius: 50%;
   width: 42px;
   height: 42px;
@@ -540,8 +545,8 @@ table.board td.tile { animation: tileIn 0.3s ease-out backwards; }
   display: flex;
   align-items: center;
   justify-content: center;
-  filter: grayscale(1) opacity(0.55);
-  transition: filter 0.15s, box-shadow 0.15s;
+  filter: grayscale(0.35) opacity(0.95);
+  transition: filter 0.15s, box-shadow 0.15s, border-color 0.15s;
   flex: 0 0 auto;
 }
 .bulb:hover, .bulb.lit {
@@ -767,6 +772,16 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-briefing-list li { display: flex; justify-content: space-between; gap: 12px; margin: 3px 0; }
 .mp-briefing-list .bl-val { color: var(--muted); white-space: nowrap; }
 .mp-briefing-list .bl-val.on { color: var(--green); }
+/* Briefing emphasis (user request 2026-12-30): the Game style description stays
+   green (bold was tried and removed again — user preference), Off reads red,
+   small gap between the session-shape rows and the content filters, and the
+   "You're set…" reassurance in green */
+.mp-briefing-list .mp-brief-style .bl-val { color: var(--green); }
+/* Brighter red than --red (#b3262e reads 2.88:1 on the dark panel — design
+   audit 2026-12-30); still unmistakably red for the Off state */
+.mp-briefing-list .bl-val.off { color: #f87171; }
+.mp-briefing-list .mp-brief-gap { height: 10px; margin: 0; }
+#mpReadyDone { color: #4ade80; }
 /* Your own nickname in the game header centre (user request 2026-12-29) */
 .mp-my-name { color: var(--accent); font-weight: 700; font-size: 0.9rem; }
 /* Your own row highlighted on scoreboards/stats (user request 2026-12-29) */
@@ -802,7 +817,8 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 /* SC-themed 3-2-1-Begin countdown before every round (user request 2026-12-29) */
 .mp-countdown {
   position: fixed; inset: 0; z-index: 1200;
-  display: flex; align-items: center; justify-content: center;
+  /* column: the pick-countdown lines (sprint item 8) stack above the number */
+  display: flex; flex-direction: column; gap: 14px; align-items: center; justify-content: center;
   background: radial-gradient(ellipse at center, rgba(10, 16, 34, 0.88), rgba(4, 7, 16, 0.96));
 }
 .mp-countdown-num {
@@ -873,6 +889,30 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-wait-host { color: var(--text); font-size: 0.95rem; font-weight: 600; }
 /* Bright-green quoted part of the waiting status messages (user request 2026-12-29) */
 .mp-wait-msg { color: #4ade80; }
+/* "Ready" confirm button in the mission briefing (sprint 2026-12-30 item 2):
+   bright green so the gate action is impossible to miss */
+.ready-btn {
+  background: #4ade80;
+  color: #052e16;
+  font-weight: 800;
+}
+.ready-btn:hover:not(:disabled) { background: #6ee7a0; filter: none; }
+/* Pick-countdown overlay lines (sprint 2026-12-30 item 8): the two sentences shown
+   above the numbers while every ship is locked in */
+.mp-countdown-line {
+  margin: 0;
+  font-size: 1.6rem;
+  font-weight: 700;
+  color: #7fd4ff;
+  text-align: center;
+  text-shadow: 0 0 18px rgba(90, 180, 255, 0.45);
+  max-width: min(92vw, 720px);
+}
+.mp-countdown-line + .mp-countdown-line { margin-top: 10px; }
+/* Inactivity list (sprint 2026-12-30 item 10): name | idle duration | Ping | Kick */
+.mp-idle-row { gap: 10px; }
+.mp-idle-row .mp-idle-name { flex: 1 1 auto; }
+.mp-idle-time { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 0.9rem; min-width: 3.2em; text-align: right; }
 /* Style-2 giver attribution in the game head (user request 2026-12-29) */
 .mp-pick-from { color: var(--muted); font-size: 0.85rem; }
 /* Per-guess countdown (user request 2026-12-29); turns amber under 10 s */

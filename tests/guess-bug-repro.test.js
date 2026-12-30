@@ -131,7 +131,7 @@ function createMsg(nick, opts = {}) {
 // ---------- server lifecycle ----------
 
 before(async () => {
-  const data = JSON.parse(readFileSync(new URL("../data/ships.json", import.meta.url), "utf8"));
+  const data = JSON.parse(readFileSync(new URL("../data/vehicles.json", import.meta.url), "utf8"));
   shipIds = data.entries.filter((e) => e.type === "ship").slice(0, 4).map((e) => e.id);
   assert.ok(shipIds.length >= 4, "need four ship ids (target + 3 wrong guesses)");
 
@@ -292,8 +292,9 @@ test("scenario 3: restart wipes wins/guesses/timeMs and all per-round state", as
   g1.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
   const end1 = await waitFor(hm, (m) => m.t === "roundEnd"); // rounds=1 -> final
   assert.ok(end1.final === true);
-  // Guest: 1 wrong guess + 1 hint (+1, cost added 2026-12-29) + 1 solve = 3 session guesses
-  assert.ok(end1.scoreboard.find((p) => p.nickname === "S3Guest").guesses === 3);
+  // Guest: 1 wrong guess + 1 hint (tracked SEPARATELY since sprint 2026-12-30 —
+  // hints no longer inflate the guess total) + 1 solve = 2 session guesses
+  assert.ok(end1.scoreboard.find((p) => p.nickname === "S3Guest").guesses === 2);
 
   // Host restarts from the final window.
   host.send(JSON.stringify({ t: "restart" }));
@@ -507,7 +508,7 @@ test("scenario 6: style-2 picking broadcasts carry session guess totals in roomS
 // ============================================================================
 // 7. giveUp penalties: per-round or leaking?
 // ============================================================================
-test("scenario 7: giveUp +10 guesses/+5min is session-scoped by design, cleared per round", async () => {
+test("scenario 7: giveUp +5 guesses/+3min is session-scoped by design, cleared per round", async () => {
   const host = await connect();
   const hm = messages(host);
   host.send(JSON.stringify(createMsg("S7Host", { rounds: 2 })));
@@ -527,7 +528,8 @@ test("scenario 7: giveUp +10 guesses/+5min is session-scoped by design, cleared 
   await waitFor(hm, (m) => m.t === "roundEnd" && m.round === 1);
   const sb1 = (await waitFor(hm, (m) => m.t === "roundEnd" && m.round === 1)).scoreboard;
   const g7 = sb1.find((p) => p.nickname === "S7Guest");
-  assert.ok(g7.guesses >= 10, "give-up penalty lands on the session total");
+  // Penalty reduced to +5 guesses / +3 minutes (sprint 2026-12-30 item 7)
+  assert.ok(g7.guesses >= 5, "give-up penalty lands on the session total");
   console.log("[scenario 7] after round-1 giveUp:", JSON.stringify(sb1.map((p) => ({ n: p.nickname, g: p.guesses, t: p.timeMs }))));
 
   // Round 2: gaveUp flag must be cleared; the penalty must NOT re-apply.
@@ -541,7 +543,7 @@ test("scenario 7: giveUp +10 guesses/+5min is session-scoped by design, cleared 
   host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
   const end2 = await waitFor(hm, (m) => m.t === "roundEnd" && m.round === 2);
   const g7c = end2.scoreboard.find((p) => p.nickname === "S7Guest");
-  assert.ok(g7c.guesses >= 20, "second give-up adds another +10 (session-scoped by design)");
+  assert.ok(g7c.guesses >= 10, "second give-up adds another +5 (session-scoped by design)");
   console.log("[note] scenario 7: penalties intentionally persist within a session; they reset " +
     "only via restart (test 3) or a brand-new room (test 1). No cross-round re-application bug, " +
     "but a zombie room (test 4c) would carry these into what feels like a new game.");
