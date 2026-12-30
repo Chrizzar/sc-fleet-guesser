@@ -106,7 +106,7 @@ before(async () => {
   shipIds = entries.filter((e) => e.type === "ship").slice(0, 3).map((e) => e.id);
   assert.ok(shipIds.length >= 3, "need at least three ships for tests");
   server = spawn(process.execPath, ["dist/server.js"], {
-    env: { ...process.env, PORT: String(PORT), MP_TEST_TARGET_ID: shipIds[0], MP_RECONNECT_GRACE_MS: "1500", MP_COUNTDOWN_MS: "50", MP_PICK_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1" },
+    env: { ...process.env, PORT: String(PORT), MP_TEST_TARGET_ID: shipIds[0], MP_RECONNECT_GRACE_MS: "1500", MP_COUNTDOWN_MS: "50", MP_PICK_COUNTDOWN_MS: "50", MP_SKIP_READY_GATE: "1", MP_ROUND_HOLD_MS: "400" },
     stdio: "ignore",
   });
   // wait for the server to accept connections
@@ -1265,6 +1265,56 @@ test("multiplayer: the style-2 pick phase broadcasts the fresh pool BEFORE picki
   assert.ok(hm.indexOf(poolMsg) <= pickingIdx + 1, "the pool message precedes/equals the picking broadcast");
   host.close();
   guest.close();
+});
+
+test("multiplayer: refreshing mid-round does not auto-finish the round (disconnect hold)", async () => {
+  // User report 2026-12-30: a player refreshing WHILE the host had already solved
+  // lost the round — the old close handler ended the round the moment the socket
+  // dropped (the refresher was the last unsolved player). The disconnect hold must
+  // keep the round open long enough for the auto-rejoin, and still release it
+  // shortly after a drop the player never returns from.
+  const host = await connect();
+  const hm = messages(host);
+  host.send(JSON.stringify({
+    t: "create",
+    nickname: "DHHost",
+    settings: { ships: true, vehicles: false, includeUnreleased: false, mfrSearch: false, hints: false, special: false, rounds: 2, style: 1 },
+  }));
+  const hj = await waitFor(hm, (m) => m.t === "joined");
+  const guest = await connect();
+  const gm = messages(guest);
+  guest.send(JSON.stringify({ t: "join", code: hj.code, nickname: "DHGuest" }));
+  const gj = await waitFor(gm, (m) => m.t === "joined");
+  await waitFor(hm, (m) => m.t === "room" && m.room.players.length === 2);
+  host.send(JSON.stringify({ t: "start" }));
+  await waitFor(hm, (m) => m.t === "roundStart");
+  await waitFor(gm, (m) => m.t === "roundStart");
+
+  // Host solves; the guest is still guessing
+  host.send(JSON.stringify({ t: "guess", shipId: shipIds[0] }));
+  await waitFor(hm, (m) => m.t === "feedback" && m.won === true);
+
+  // The guest "refreshes": socket drops, then rejoins well inside the hold window
+  guest.close();
+  await new Promise((r) => setTimeout(r, 100)); // < MP_ROUND_HOLD_MS (400)
+  const guest2 = await connect();
+  const gm2 = messages(guest2);
+  guest2.send(JSON.stringify({ t: "rejoin", code: hj.code, playerId: gj.playerId, token: gj.token }));
+  const jr = await waitFor(gm2, (m) => m.t === "joined" && m.reconnected === true);
+  assert.equal(jr.resume.phase, "guessing", "the round is still open after the rejoin");
+
+  // The rejoined player gets their answer chance: a wrong guess must be answered
+  // with feedback, NOT with a "round over" phase error (the old bug)
+  guest2.send(JSON.stringify({ t: "guess", shipId: shipIds[1] }));
+  const fb = await waitFor(gm2, (m) => m.t === "feedback" || (m.t === "error" && m.code === "badPhase"));
+  assert.equal(fb.t, "feedback", "the refreshed player can still guess the open round");
+  assert.equal(fb.won, false);
+
+  // A drop the player NEVER returns from still releases the round after the hold
+  guest2.close();
+  const end = await waitFor(hm, (m) => m.t === "roundEnd", 3000);
+  assert.ok(end, "the round ends shortly after an unrecovered disconnect");
+  host.close();
 });
 
 

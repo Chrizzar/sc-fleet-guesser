@@ -58,10 +58,17 @@ gate PASSED WITH FIXES. Push held until the user checks locally.
 - **Guesses-carry-over bug root-caused** (repro agent, 7 documented tests): zombie rooms
   (no heartbeat) + ghost scoreboard rows. Fixed: ws ping/pong heartbeat, 2-minute
   reconnect grace, abandoned-room TTL (10 min), rejoin replaces the player slot.
-- **Reconnect**: sessionStorage token + `rejoin` + server resume snapshot (board rows
+- **Reconnect**: session token + `rejoin` + server resume snapshot (board rows
   with full feedback cols, headers, guess count, finished/total, hint state); "Welcome
   back" toast; cookie/storage disclosure updated (EN+DA). User-reported resume gaps
   (missing cols/headers/counters) fixed and protocol-verified.
+  **2026-12-30 (PROJ-071/072/073)**: token moved sessionStorage → localStorage with a
+  ~30-minute TTL (server grace + room TTL raised to match) so a tab close / browser
+  restart keeps room membership; an interrupted single-player game is snapshotted and
+  restored the same way; boot shows a "Restoring session…" overlay that blocks the
+  landing page until the restore succeeds or fails; SP gains a penalty-free Give Up
+  button (confirm dialog → target revealed on the results screen). Implemented without
+  cookies — the disclosure banner is unchanged per user instruction (DEC-036).
 - **Leave confirmation** dialog for in-game/round-over/final-window Leave (lobby instant).
 - **Waiting room** for mid-game joiners (server `waiting` flag; they join next round):
   room code, player list, briefing (how-to + settings + How-to-play), generated
@@ -167,8 +174,9 @@ gate PASSED WITH FIXES. Push held until the user checks locally.
 
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass
-- PROJ-006m/006n data residuals · PROJ-007a–e extras (give-up reveal, seed share URL,
-  difficulty signal, DA native review, accessibility pass)
+- PROJ-070 Guess the Silhouette game mode (backlog only per user)
+- PROJ-007a–e extras (seed share URL, difficulty signal, DA native review,
+  accessibility pass; 007a partly covered by the SP Give Up, PROJ-073)
 
 ## Key decisions
 DEC-027 (MP defaults: scoring/ties, no timer, derangement, nickname memory, disconnects),

@@ -15,7 +15,7 @@ Since 2026-12-29 every round is preceded by a 3-second `countdown` phase (client
 |---|---|---|
 | `create` | `nickname`, `settings{ships, vehicles, includeUnreleased, mfrSearch, hints, special, rounds, style, guessTimerSec}` | Creates room; sender becomes host. `guessTimerSec` 0 = off, else max seconds between guesses (timeout = +1 guess, timer resets, round continues) |
 | `join` | `code`, `nickname` | Nickname required (WR-045 req 8); 2–8 players. Joining DURING a round is allowed since 2026-12-29: the joiner is flagged `waiting` and takes part from the NEXT round (waiting-room screen with music) |
-| `rejoin` | `code`, `playerId`, `token` | Accidental-disconnect recovery (2026-12-29): the client kept the token in sessionStorage; the server swaps in the new socket and replies `joined` with `reconnected: true` + a `resume` snapshot (`phase, round, guesses, solved, gaveUp, pick, hintIdx, history[{shipId, cols}], finished, total`) so the board, counters and headers rebuild exactly |
+| `rejoin` | `code`, `playerId`, `token` | Accidental-disconnect recovery (2026-12-29): the client kept the token in localStorage (~30 min TTL since PROJ-071, 2026-12-30 — covers tab close / browser restart; server grace `RECONNECT_GRACE_MS` matches); the server swaps in the new socket and replies `joined` with `reconnected: true` + a `resume` snapshot (`phase, round, guesses, solved, gaveUp, pick, hintIdx, history[{shipId, cols}], finished, total`, plus — since 2026-12-30 — `lastRoundEnd` (the cached roundEnd payload when the room sits in the round-over/game-over phase, so a reload re-opens that window verbatim) and `solvers` (the solvers-so-far snapshot when the player already solved, restoring the personal round-over window)) so the board, counters and headers rebuild exactly |
 | `ready` | – | "Understood" on the lobby briefing (2026-12-29); `start` is rejected (`notReady`) until every active player is ready |
 | `start` | – | Host only; begins round 1 from the lobby (needs ≥2 players AND everyone ready) |
 | `pick` | `shipId` | Style 2 only; server assigns derangement after all picked |
@@ -32,7 +32,7 @@ Since 2026-12-29 every round is preceded by a 3-second `countdown` phase (client
 | t | Fields | Notes |
 |---|---|---|
 | `room` | `room{code, hostId, phase, round, rounds, style, options{mfrSearch,hints,…}, poolSize, guessTimerSec, players[{id, nickname, connected, wins, guesses, timeMs, solved, left, ready, waiting, extraHintUsed}]}` | Broadcast on every roster/settings/phase/guess change |
-| `joined` | `playerId`, `code`, `token`, `pool[{id,name,manufacturer,manufacturerCode}]`, `poolSize`; on rejoin additionally `reconnected: true` + `resume{…}` | To the joining/rejoining client only; `token` is the reconnect secret (sessionStorage) |
+| `joined` | `playerId`, `code`, `token`, `pool[{id,name,manufacturer,manufacturerCode}]`, `poolSize`; on rejoin additionally `reconnected: true` + `resume{…}` | To the joining/rejoining client only; `token` is the reconnect secret (client localStorage, ~30 min TTL) |
 | `error` | `code`, `message` | e.g. room full, bad code, kicked, alreadySolved, hintsOff, notReady, badToken, gone |
 | `countdown` | `round`, `seconds` | Broadcast before EVERY round (2026-12-29); clients show the 3-2-1-Begin overlay |
 | `roundStart` | `round`, `assignments{playerId→shipId}` (style 2) or `null` (style 1), `givers{playerId→playerId}` (style 2, 2026-12-29: who picked your ship), `pool[...]`, `poolSize`, `options{…}` | Target itself is NEVER sent |

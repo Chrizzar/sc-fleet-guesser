@@ -33,7 +33,7 @@ type Settings = {
 type Player = {
   id: string;
   ws: WebSocket;
-  token: string; // reconnect secret handed out on join, kept in the client's sessionStorage
+  token: string; // reconnect secret handed out on join, kept in the client's localStorage (~30 min TTL, PROJ-071)
   nickname: string;
   host: boolean;
   connected: boolean;
@@ -78,6 +78,12 @@ type Room = {
   target?: unknown;
   assignments?: Record<string, string>;
   hintList?: { key: string; arg: string }[]; // style 1: shared hints, computed ONCE per round
+  // Last roundEnd broadcast payload (user report 2026-12-30): a player who reloads
+  // WHILE the round-over / game-over window is up gets it back verbatim through the
+  // rejoin resume snapshot, so the window stays until host/player acts.
+  lastRoundEnd?: unknown;
+  // Pending delayed round-end evaluation after a socket drop (ROUND_HOLD_ON_DISCONNECT_MS)
+  roundEndCheck?: ReturnType<typeof setTimeout>;
 };
 
 const rooms = new Map<string, Room>();
@@ -90,10 +96,25 @@ const MAX_HINTS = 3; // same cap as single-player (logic.js computeHints)
 const HINT_LIST_MAX = MAX_HINTS + 2;
 // Reconnect grace (user request 2026-12-29): a dropped socket keeps the player's slot,
 // score and round state for this long — refresh / browser-back lands back in the game.
+// PROJ-071 (2026-12-30): raised 2 min -> 30 min so an accidental TAB CLOSE / browser
+// restart also preserves room membership (the client's saved session token carries the
+// matching ~30 min TTL). A disconnected player cannot stall the game forever: the
+// round-end evaluation after a drop waits out ROUND_HOLD_ON_DISCONNECT_MS and then
+// re-reads the live connection state (see scheduleRoundEndCheck).
 // Tests shorten it via MP_RECONNECT_GRACE_MS (never set in production).
-const RECONNECT_GRACE_MS = Number(process.env.MP_RECONNECT_GRACE_MS) > 0 ? Number(process.env.MP_RECONNECT_GRACE_MS) : 120_000;
+const RECONNECT_GRACE_MS = Number(process.env.MP_RECONNECT_GRACE_MS) > 0 ? Number(process.env.MP_RECONNECT_GRACE_MS) : 30 * 60_000;
 // Abandoned-room TTL: a room with zero connected players for this long ends itself.
-const ROOM_IDLE_MS = 10 * 60_000;
+// Must be >= RECONNECT_GRACE_MS (PROJ-071): otherwise a fully disconnected room would
+// end itself before the last player's 30-minute reconnect window expired.
+const ROOM_IDLE_MS = 30 * 60_000;
+// Round hold on disconnect (user report 2026-12-30): a refreshing player drops the
+// socket for a few seconds; the OLD behaviour ended the round IMMEDIATELY when the
+// dropped player was the last unsolved one — so the round "auto-finished" during the
+// refresh and the player got no chance to answer after the auto-rejoin. The round-end
+// evaluation is now DELAYED by this hold: rejoin in time and the round simply
+// continues; stay gone and the round ends after the hold (the 30-min sweeper remains
+// the backstop). Tests shorten it via MP_ROUND_HOLD_MS (never set in production).
+const ROUND_HOLD_ON_DISCONNECT_MS = Number(process.env.MP_ROUND_HOLD_MS) > 0 ? Number(process.env.MP_ROUND_HOLD_MS) : 30_000;
 // Pre-round countdown (user request 2026-12-29): 3-2-1-Begin before EVERY round.
 // Tests shorten it via MP_COUNTDOWN_MS (never set in production).
 const COUNTDOWN_MS = Number(process.env.MP_COUNTDOWN_MS) > 0 ? Number(process.env.MP_COUNTDOWN_MS) : 3000;
@@ -327,7 +348,9 @@ function endRound(r: Room): void {
       return (a.timeMs ?? 0) - (b.timeMs ?? 0);
     });
   const final = r.round >= r.settings.rounds;
-  broadcast(r, { t: "roundEnd", round: r.round, final, finished: active(r).length, total: active(r).length, rows, scoreboard: scoreboard(r) });
+  const payload = { t: "roundEnd", round: r.round, final, finished: active(r).length, total: active(r).length, rows, scoreboard: scoreboard(r) };
+  r.lastRoundEnd = payload; // reload-during-window restore (user report 2026-12-30)
+  broadcast(r, payload);
   broadcastRoom(r);
 }
 
@@ -376,6 +399,7 @@ async function beginRound(r: Room): Promise<void> {
   }
   r.assignments = undefined;
   r.hintList = undefined;
+  r.lastRoundEnd = undefined; // the previous round's window must not resurrect on reload
   if (r.settings.style === 1) {
     // Test/QA hook: MP_TEST_TARGET_ID forces a deterministic target so automated
     // clients (and manual browser QA) know the answer without any production leak —
@@ -407,6 +431,18 @@ async function beginRound(r: Room): Promise<void> {
 
 function maybeEndRound(r: Room): void {
   if (r.phase === "guessing" && pendingSolvers(r).length === 0) endRound(r);
+}
+
+// Delayed round-end evaluation after a socket drop (user report 2026-12-30): one
+// pending timer per room; when it fires it re-reads the LIVE connection state, so a
+// player who rejoined within the hold cancels the end implicitly (they are pending
+// solvers again) while a truly gone player still releases the round after the hold.
+function scheduleRoundEndCheck(r: Room): void {
+  if (r.roundEndCheck) return;
+  r.roundEndCheck = setTimeout(() => {
+    r.roundEndCheck = undefined;
+    if (rooms.has(r.code)) maybeEndRound(r);
+  }, ROUND_HOLD_ON_DISCONNECT_MS);
 }
 
 // Any action (guess, hint, pick, give-up, mouse move) resets the idle clock and
@@ -839,8 +875,9 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
     }
     case "rejoin": {
       // Accidental-disconnect recovery (user request 2026-12-29): the client kept
-      // {code, playerId, token} in sessionStorage and reconnects with it after a
-      // refresh / browser-back / dropped socket. The player's slot, score and current
+      // {code, playerId, token} in localStorage (~30 min TTL, PROJ-071) and reconnects
+      // with it after a refresh / browser-back / dropped socket — or a whole tab close /
+      // browser restart inside the grace window. The player's slot, score and current
       // round state survived the disconnect (see the ws close handler); this swaps in
       // the new socket and hands back a resume snapshot so the board rebuilds.
       const room = rooms.get(String(msg.code ?? "").toUpperCase());
@@ -876,6 +913,30 @@ async function handleMessage(ws: WebSocket, msg: any, conn: { player?: Player; r
           // (user report 2026-12-29: it showed 0/0 after a refresh)
           finished: active(room).length - pendingSolvers(room).length,
           total: active(room).length,
+          // Reload WHILE the round-over / game-over window is up (user report
+          // 2026-12-30): the cached roundEnd payload re-opens the window verbatim so
+          // it stays until the host/player acts (Next round / Leave / Restart / Stop).
+          lastRoundEnd: room.phase === "roundEnd" ? (room.lastRoundEnd ?? null) : null,
+          // Solved mid-round reload: the per-player round-over window (personal mode)
+          // needs the solvers-so-far snapshot the server normally pushes on solve —
+          // same shape as the live solversState message (solved players only).
+          solvers: p.solved
+            ? {
+                round: room.round,
+                finished: active(room).filter((x) => x.solved).length,
+                total: active(room).length,
+                rows: active(room)
+                  .filter((x) => x.solved)
+                  .map((x) => ({
+                    playerId: x.id,
+                    shipId: x.guess ?? null,
+                    guesses: x.roundGuesses,
+                    hints: x.roundHints,
+                    timeMs: Math.max(0, (x.solvedAt ?? 0) - (x.roundStart ?? 0)) + (x.hintTimeMs ?? 0),
+                  }))
+                  .sort((a, b) => a.guesses - b.guesses || a.timeMs - b.timeMs),
+              }
+            : null,
         },
       });
       broadcastRoom(room);
@@ -991,7 +1052,12 @@ export function attachMultiplayer(server: Server): void {
         p.connected = false;
         p.disconnectedAt = Date.now();
         broadcastRoom(r);
-        maybeEndRound(r); // a disconnected player can't hold the round open
+        // NOT maybeEndRound here (user report 2026-12-30): ending the round the
+        // moment a socket drops stole the answer chance of a player who merely
+        // refreshes. The evaluation waits out the disconnect hold and re-reads the
+        // live state, so a rejoin resumes the same round and a real leave still
+        // releases it after the hold.
+        scheduleRoundEndCheck(r);
       }
     });
   });

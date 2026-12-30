@@ -351,12 +351,16 @@
       log("Panes reset.");
     });
 
-    // Stale auto-rejoin sessions (feature 2026-12-29) would make a reloaded frame
-    // silently rejoin the PREVIOUS room — the harness must clear them first, or the
-    // room code it reads belongs to the old room and the guest joins the wrong room.
+    // Stale auto-rejoin sessions (feature 2026-12-29; localStorage + ~30 min TTL since
+    // PROJ-071, 2026-12-30) would make a reloaded frame silently rejoin the PREVIOUS
+    // room — and a stale SP snapshot (fg-sp-session) would restore an old single-player
+    // game instead of the mode screen. The harness must clear them first.
     function clearSessions() {
       for (const f of [$("hostFrame"), $("guestFrame"), $("thirdFrame")]) {
-        try { f?.contentWindow?.sessionStorage?.removeItem("fg-mp-session"); } catch { /* gone */ }
+        try {
+          f?.contentWindow?.localStorage?.removeItem("fg-mp-session");
+          f?.contentWindow?.localStorage?.removeItem("fg-sp-session");
+        } catch { /* gone */ }
       }
     }
 
@@ -858,7 +862,7 @@
       const lines = [];
       for (const [label, frame] of [["HOST", $("hostFrame")], ["GUEST", $("guestFrame")]]) {
         const d = frame.contentDocument, w = frame.contentWindow;
-        const sess = (() => { try { return w.sessionStorage.getItem("fg-mp-session"); } catch { return "?"; } })();
+        const sess = (() => { try { return w.localStorage.getItem("fg-mp-session"); } catch { return "?"; } })();
         lines.push(`${label}: url=${w.location.href} screen=${d.querySelector(".screen:not(.hidden)")?.id} ` +
           `roomCode="${(d.getElementById("mpRoomCode")?.textContent ?? "").trim()}" ` +
           `players="${(d.getElementById("mpPlayerList")?.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 80)}" ` +

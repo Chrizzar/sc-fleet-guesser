@@ -48,6 +48,8 @@
  *   FGMusic.setMuted(b) ramp master to 0 / restore, without teardown
  *   FGMusic.isMuted()   current mute flag
  *   FGMusic.isStarted() whether the scheduler is running
+ *   FGMusic.isSuspended() whether the AudioContext is blocked by the autoplay
+ *                         policy (suspended; needs a user gesture to resume)
  * ==========================================================================*/
 (function () {
   'use strict';
@@ -503,12 +505,20 @@
     return started;
   }
 
+  /* True while the AudioContext exists but is NOT running — after a page
+   * refresh the browser autoplay policy keeps it suspended until the first
+   * user gesture (user report 2026-12-30: music stopped after refresh). */
+  function isSuspended() {
+    return !!ctx && ctx.state !== 'running';
+  }
+
   window.FGMusic = {
     init: init,
     start: start,
     stop: stop,
     setMuted: setMuted,
     isMuted: isMuted,
-    isStarted: isStarted
+    isStarted: isStarted,
+    isSuspended: isSuspended
   };
 })();

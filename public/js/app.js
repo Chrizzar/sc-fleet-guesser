@@ -38,6 +38,91 @@ function saveStats(s) {
   try { localStorage.setItem(STATS_KEY, JSON.stringify(s)); } catch { /* private mode etc. */ }
 }
 
+// ---------- single-player session persistence (PROJ-071, user request 2026-12-30) ----------
+// An interrupted SP game (accidental tab close / browser restart / back-navigation)
+// is preserved and restored exactly like the MP room session: localStorage token with
+// the same ~30-minute TTL, cleared when the game ends (results / give-up / new game).
+// NOT a cookie — browser-local storage only; the disclosure banner stays unchanged
+// (user instruction 2026-12-30). Saved at game start, after every guess and every
+// hint; the target itself is stored by ID and re-resolved against the fresh dataset.
+const SP_SESSION_KEY = "fg-sp-session";
+function spSaveSession() {
+  if (!state.target) return;
+  try {
+    localStorage.setItem(SP_SESSION_KEY, JSON.stringify({
+      v: 1,
+      ts: Date.now(),
+      filter: state.filter,
+      targetId: state.target.id,
+      guesses: state.guesses.map((g) => ({ id: g.entry.id, fb: g.fb })),
+      hints: state.hints,
+      hintIdx: state.hintIdx,
+      hintDoneShown: !!state.hintDoneShown,
+    }));
+  } catch { /* private mode */ }
+}
+function spClearSession() { try { localStorage.removeItem(SP_SESSION_KEY); } catch { /* ignore */ } }
+function spLoadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(SP_SESSION_KEY) ?? "null");
+    if (!s || s.v !== 1 || !Array.isArray(s.guesses)) return null;
+    if (typeof s.ts !== "number" || Date.now() - s.ts > SESSION_TTL_MS) {
+      localStorage.removeItem(SP_SESSION_KEY); // expired
+      return null;
+    }
+    return s;
+  } catch { return null; }
+}
+// Rebuild the interrupted game from the saved snapshot. Returns true when the game
+// screen (or the results screen, when the last saved guess was the winning one) is up.
+function spRestoreSession() {
+  const s = spLoadSession();
+  if (!s || !state.dataset.length || !s.targetId) return false;
+  const byId = (id) => state.dataset.find((e) => e.id === id);
+  const target = byId(s.targetId);
+  if (!target) { spClearSession(); return false; }
+  const guesses = [];
+  for (const g of s.guesses) {
+    const entry = byId(g?.id);
+    if (!entry || !g.fb) { spClearSession(); return false; } // dataset drifted: don't guess
+    guesses.push({ entry, fb: g.fb });
+  }
+  const f = s.filter ?? {};
+  state.filter = {
+    ships: !!f.ships, vehicles: !!f.vehicles, includeUnreleased: !!f.includeUnreleased,
+    mfrSearch: !!f.mfrSearch, hints: !!f.hints, special: !!f.special,
+  };
+  state.pool = buildPool(state.dataset, state.filter);
+  if (!state.pool.some((e) => e.id === target.id)) { spClearSession(); return false; } // target no longer in pool
+  state.target = target;
+  state.guesses = guesses;
+  state.hints = Array.isArray(s.hints) ? s.hints : [];
+  state.hintIdx = Math.min(s.hintIdx ?? 0, state.hints.length);
+  state.hintDoneShown = !!s.hintDoneShown;
+  // Last revealed hint stays in the side text (same look as clicking through them)
+  const last = state.hintIdx > 0 ? state.hints[state.hintIdx - 1] : null;
+  $("hintText").textContent = last ? t(last.key)(last.arg) : "";
+  hideHintsPopup();
+  $("btnHint").classList.toggle("hidden", !state.filter.hints);
+  $("btnHint").classList.remove("lit");
+  $("gamePoolCount").textContent = String(state.pool.length);
+  $("gameGuessCount").textContent = String(state.guesses.length);
+  $("guessSearch").value = "";
+  $("guessSearch").disabled = false;
+  $("btnGuess").disabled = false;
+  $("guessMsg").classList.add("hidden");
+  pendingGuess = null;
+  closeSuggestions();
+  renderHead();
+  renderBoard(); // restored rows appear instantly — no replay animation (same rule as MP resume)
+  // Solved right before the interruption: go straight to the results (records stats once)
+  const lastGuess = state.guesses[state.guesses.length - 1];
+  if (lastGuess?.fb?.won) { spClearSession(); showResults(); return true; }
+  show("screen-game");
+  $("guessSearch").focus();
+  return true;
+}
+
 // ---------- i18n ----------
 function applyLang() {
   document.documentElement.lang = getLang();
@@ -64,6 +149,10 @@ function applyLang() {
   if (waitEl && !waitEl.classList.contains("hidden") && waitEl.dataset.msgKey) {
     mpRenderWait(waitEl.dataset.round, waitEl.dataset.total, waitEl.dataset.msgKey);
   }
+  // The game-over window's player-facing waiting line is JS-set too (user request
+  // 2026-12-30): re-render it in the new language while the window is open.
+  const finalWait = $("mpFinalWait");
+  if (finalWait && !finalWait.classList.contains("hidden")) finalWait.textContent = t("mpFinalWaitMsg");
   updatePlaceholder();
 }
 
@@ -184,6 +273,7 @@ function startGame(f, exclude = null) {
   renderBoard();
   show("screen-game");
   $("guessSearch").focus();
+  spSaveSession(); // PROJ-071: the fresh game is immediately restorable
 }
 
 // ---------- board ----------
@@ -426,6 +516,7 @@ $("btnHint").addEventListener("click", () => {
   hintPopEl?.classList.remove("hidden");
   // Bulb stays lit only while the popup is open (user feedback 2026-12-27)
   $("btnHint").classList.add("lit");
+  spSaveSession(); // PROJ-071: revealed-hint progress survives an interruption
 });
 
 let hintPopEl = null;
@@ -494,6 +585,7 @@ function submitGuess() {
   $("guessSearch").value = "";
   pendingGuess = null;
   appendGuessRow({ entry, fb });
+  spSaveSession(); // PROJ-071: every guess makes the interrupted game restorable
 
   if (fb.won) {
     // Lock input so no extra guesses inflate stats/grid (peer-review fix).
@@ -513,8 +605,10 @@ function submitGuess() {
 // ---------- results (stardle-style stats + share card) ----------
 let lastShareText = "";
 
-function showResults() {
+function showResults(opts = {}) {
   const n = state.guesses.length;
+  const gaveUp = !!opts.gaveUp; // PROJ-073: given-up game — target revealed, no penalty
+  spClearSession(); // the game is over: nothing left to restore (PROJ-071)
 
   // Update persistent stats (+ run history for the statistics modal)
   const stats = loadStats();
@@ -535,7 +629,7 @@ function showResults() {
   // Header: manufacturer on top, model below, both centred (user feedback 2026-12-26)
   $("resultsMfr").textContent = state.target.manufacturer;
   $("resultsModel").textContent = state.target.name;
-  $("resultsSubtitle").textContent = t("solvedIn")(n);
+  $("resultsSubtitle").textContent = gaveUp ? t("spGaveUpNote") : t("solvedIn")(n);
 
   // Stat boxes (Unique Guesses box replaced by the Statistics button; the round's own
   // guess count is shown in the Guesses box — user feedback 2026-12-27)
@@ -543,8 +637,9 @@ function showResults() {
   $("statAvg").textContent = String(Math.round(stats.totalGuesses / stats.played));
   $("statGuesses").textContent = String(n);
 
-  // Share card: headline, coloured grid (visual), link
-  const headline = t("shareHeadline")(state.target.name, n);
+  // Share card: headline, coloured grid (visual), link. A given-up game gets its own
+  // headline — "solved in N guesses" would be a lie (PROJ-073).
+  const headline = gaveUp ? t("shareGaveUp")(state.target.name) : t("shareHeadline")(state.target.name, n);
   $("shareHeadline").textContent = headline;
   const grid = $("shareGrid");
   grid.innerHTML = "";
@@ -781,13 +876,19 @@ document.addEventListener("keydown", (e) => {
       closeMpGiveUp();
       return;
     }
+    // SP give-up popup (PROJ-073): same cancel rule
+    if (!$("spGiveUpModal").classList.contains("hidden")) {
+      closeSpGiveUp();
+      return;
+    }
     if (!$("mpNickModal").classList.contains("hidden")) {
       closeMpNickModal();
       return;
     }
     $("statsModal").classList.add("hidden");
     closeHelp();
-    closeSettings();
+    // The game-settings window deliberately ignores Escape (user request 2026-12-30):
+    // it only closes via its ✕, Cancel or the confirm button.
   }
 });
 // Tab trap: keep focus cycling between Cancel and the confirm button while the
@@ -812,17 +913,17 @@ document.addEventListener("click", (e) => {
   // How-to-play closes on backdrop/outside click (and via its ✕); no dedicated bottom button.
   // Only clicks inside the panel count as "inside"; game-start buttons are exempt because
   // their click bubbles here after startGame() opened the modal.
+  // The game-settings window is NOT in this list (user request 2026-12-30): it only
+  // closes via its ✕, Cancel or the confirm button — an outside click must not lose
+  // half-entered host settings.
   if (
     !e.target.closest(".modal-panel") &&
     !e.target.closest("#btnHelp") &&
-    !e.target.closest("#btnSettings") &&
     !e.target.closest("#btnMpHelp") &&
-    !e.target.closest("#btnMpSettings") &&
     !e.target.closest("#btnFilterNext") &&
     !e.target.closest("#btnPlayAgain")
   ) {
     closeHelp();
-    closeSettings();
   }
   // Cookie notice closes on outside click as well (user request 2026-12-27)
   if (
@@ -877,6 +978,32 @@ $("btnPlayAgain").addEventListener("click", () => {
 
 $("btnChangeSettings").addEventListener("click", () => show("screen-filter"));
 
+// ---------- SP give up (PROJ-073, user request 2026-12-30) ----------
+// Mirrors the multiplayer give-up popup (PROJ-059) minus the penalty: confirming
+// reveals the target and opens the results screen right away. Cancel / Escape /
+// backdrop click = keep playing. Stats and share work exactly as after a solved game
+// (the game counts as played — no penalty is applied anywhere).
+function openSpGiveUp() {
+  $("spGiveUpModal").classList.remove("hidden");
+  $("btnSpGiveUpCancel").focus(); // Cancel is the safe default (same UX rule as reset dialog)
+}
+function closeSpGiveUp() {
+  $("spGiveUpModal").classList.add("hidden");
+  $("btnSpGiveUp").focus();
+}
+$("btnSpGiveUp").addEventListener("click", openSpGiveUp);
+$("btnSpGiveUpCancel").addEventListener("click", closeSpGiveUp);
+$("btnSpGiveUpConfirm").addEventListener("click", () => {
+  closeSpGiveUp();
+  spClearSession(); // PROJ-071: a given-up game is never restored
+  $("guessSearch").disabled = true;
+  $("btnGuess").disabled = true;
+  showResults({ gaveUp: true });
+});
+$("spGiveUpModal").addEventListener("click", (e) => {
+  if (e.target === $("spGiveUpModal")) closeSpGiveUp();
+});
+
 $("btnSinglePlayer").addEventListener("click", () => {
   updatePoolCount();
   show("screen-filter");
@@ -913,7 +1040,8 @@ const mp = {
   gaveUp: false, // this client gave up the current round (penalty; round proceeds)
   extraHintUsed: false, // the give-up popup's "+1 hint" was used THIS round (button grays out)
   // Reconnect state (user request 2026-12-29): the server holds a dropped player's
-  // slot for a grace period; the client reconnects with a sessionStorage token.
+  // slot for a grace period; the client reconnects with its saved session token
+  // (localStorage, ~30 min TTL since PROJ-071).
   pendingResume: null, // resume snapshot waiting for the room broadcast to land
   reconnecting: false, // an auto-rejoin attempt is in flight
   reconnectTries: 0,
@@ -922,15 +1050,30 @@ const mp = {
   idleState: null, // host-only inactivity feed {kickAfterMs, players:[{playerId, idleMs, exempt}]} (sprint item 10)
 };
 
-// Reconnect session token (user request 2026-12-29): {code, playerId, token} in
-// sessionStorage — survives refresh / browser-back in the SAME tab, dies with the
-// tab, never persisted across visits (consistent with the never-remember rule and
-// the storage disclosure). sessionStorage beats a cookie here: no cross-tab bleed,
-// no server-set cookie, nothing to consent-store beyond the existing disclosure.
+// Reconnect session token (user request 2026-12-29): {code, playerId, token} plus a
+// save timestamp. PROJ-071 (2026-12-30): moved from sessionStorage to localStorage
+// with a ~30-minute TTL — an accidental tab close / browser restart inside the window
+// keeps the room membership (the server holds the slot for the matching grace period,
+// src/mp.ts RECONNECT_GRACE_MS). Still NOT a cookie: browser-local storage only, no
+// server-set state, nothing extra to consent-store (user instruction 2026-12-30: the
+// cookie banner stays as it is). Expired tokens are purged on read.
+const SESSION_TTL_MS = 30 * 60_000;
 const MP_SESSION_KEY = "fg-mp-session";
-function mpSaveSession(s) { try { sessionStorage.setItem(MP_SESSION_KEY, JSON.stringify(s)); } catch { /* private mode */ } }
-function mpLoadSession() { try { return JSON.parse(sessionStorage.getItem(MP_SESSION_KEY) ?? "null"); } catch { return null; } }
-function mpClearSession() { try { sessionStorage.removeItem(MP_SESSION_KEY); } catch { /* ignore */ } }
+function mpSaveSession(s) {
+  try { localStorage.setItem(MP_SESSION_KEY, JSON.stringify({ ...s, ts: Date.now() })); } catch { /* private mode */ }
+}
+function mpLoadSession() {
+  try {
+    const s = JSON.parse(localStorage.getItem(MP_SESSION_KEY) ?? "null");
+    if (!s || typeof s.code !== "string" || typeof s.token !== "string") return null;
+    if (typeof s.ts !== "number" || Date.now() - s.ts > SESSION_TTL_MS) {
+      localStorage.removeItem(MP_SESSION_KEY); // expired: the server slot is gone too
+      return null;
+    }
+    return s;
+  } catch { return null; }
+}
+function mpClearSession() { try { localStorage.removeItem(MP_SESSION_KEY); } catch { /* ignore */ } }
 
 function mpSend(obj) {
   if (mp.ws && mp.ws.readyState === WebSocket.OPEN) mp.ws.send(JSON.stringify(obj));
@@ -1094,25 +1237,98 @@ function mpTryReconnect() {
   }, 600 * mp.reconnectTries);
 }
 function mpReconnectFailed() {
+  // Boot-time restore (PROJ-072): the overlay owns the failure path — hide it and
+  // fall back to an SP restore / the menu instead of the join screen.
+  if (restoreActive) {
+    finishRestoreFailed();
+    return;
+  }
   mp.reconnecting = false;
   mpClearSession();
   mpReset();
   mpJoinError(t("mpConnLost"));
   show("screen-mp-join");
 }
-// Page load with a saved session (refresh / browser-back): silently rejoin. The
-// default screen stays visible meanwhile; a successful resume takes over.
+// ---------- boot session restore (PROJ-071 + PROJ-072, user request 2026-12-30) ----------
+// Page load with a saved session (tab close / browser restart / refresh / browser-back):
+// the landing page is BLOCKED by the "Restoring session…" overlay while the restore is
+// in flight (no premature menu clicks); it clears on success (game resumed) or failure
+// (menu reachable). Multiplayer room session first — on failure an interrupted
+// single-player game is restored instead (user addendum 2026-12-30).
+let restoreActive = false; // the boot overlay is up
+let restoreTimer = 0; // safety net: never leave the overlay up forever
+function showRestoreOverlay() {
+  restoreActive = true;
+  $("restoreOverlay").classList.remove("hidden");
+}
+function hideRestoreOverlay() {
+  restoreActive = false;
+  clearTimeout(restoreTimer);
+  restoreTimer = 0;
+  $("restoreOverlay").classList.add("hidden");
+}
+// Restore failed (server unreachable / slot gone / token stale): drop the MP session,
+// fall back to an interrupted SP game if one exists, otherwise the menu is reachable.
+function finishRestoreFailed() {
+  hideRestoreOverlay();
+  mpClearSession();
+  mp.reconnecting = false;
+  mp.reconnectTries = 0;
+  let restored = false;
+  try { restored = spRestoreSession(); } catch { restored = false; }
+  if (!restored) {
+    mpReset();
+    show("screen-mode");
+  }
+}
 function mpMaybeAutoRejoin() {
   const saved = mpLoadSession();
-  if (!saved) return;
+  const spSaved = spLoadSession();
+  if (!saved && !spSaved) return;
+  showRestoreOverlay();
+  if (!saved) {
+    // SP-only restore is synchronous — no waiting room for it
+    try { spRestoreSession(); } catch { /* purge happens inside on corrupt data */ }
+    hideRestoreOverlay();
+    return;
+  }
   mp.reconnecting = true;
   mp.reconnectTries = 1;
+  // Safety net: if neither joined/resume nor an error lands within 10 s (dead server,
+  // hung socket), treat it as a failure instead of blocking the landing page forever.
+  restoreTimer = setTimeout(() => mpReconnectFailed(), 10000);
   const ws = mpOpenSocket();
   ws.onopen = () => {
     mp.active = true;
     mpSend({ t: "rejoin", code: saved.code, playerId: saved.playerId, token: saved.token });
   };
 }
+// Rebuild the guess board + head counters from the resume snapshot. Shared by the
+// guessing AND roundEnd branches: after a refresh the finished guesses must be
+// visible behind the round-over window as well (user report 2026-12-30).
+function mpRebuildResumeBoard(z) {
+  const r = mp.room;
+  renderMpHead(); // column headers (user report 2026-12-29: they were gone after a refresh)
+  $("mpRoundLabel").textContent = `${z.round}/${r?.rounds ?? z.round}`;
+  const body = $("mpBoardBody");
+  body.innerHTML = "";
+  for (const h of z.history ?? []) {
+    // Full dataset entry, NOT the minimal MP pool: the pool only carries
+    // id/name/manufacturer, so rows rebuilt from it would lose roles, length,
+    // cost, cargo, crew, image and logo (cost even reads "Pledge Not Available").
+    // state.dataset is the same source the server built its pool from, so the
+    // restored rows render exactly like the live feedback rows (UX fix 2026-12-29).
+    const entry = state.dataset.find((e) => e.id === h.shipId) ?? mp.pool.find((e) => e.id === h.shipId);
+    // Restored rows appear INSTANTLY — no replay animation (user request
+    // 2026-12-29, PROJ-062: "simply be present").
+    if (entry) body.prepend(guessRow({ entry, fb: h.cols }, false));
+  }
+  $("mpGuessCount").textContent = String(z.guesses ?? 0);
+  // Finished counter comes from the server's resume snapshot (the client-side
+  // estimate showed 0/0 after a refresh — user report 2026-12-29)
+  $("mpProgressLabel").textContent = `${z.finished ?? 0}/${z.total ?? mpActiveCount()}`;
+}
+
 // Rebuild the game UI from the server's resume snapshot after a rejoin.
 function mpApplyResume(z) {
   const r = mp.room;
@@ -1138,25 +1354,7 @@ function mpApplyResume(z) {
     $("mpPickArea").classList.add("hidden");
     $("mpGuessBar").classList.remove("hidden");
     mpPlaceTools($("mpGuessBar"));
-    renderMpHead(); // column headers (user report 2026-12-29: they were gone after a refresh)
-    $("mpRoundLabel").textContent = `${z.round}/${r?.rounds ?? z.round}`;
-    const body = $("mpBoardBody");
-    body.innerHTML = "";
-    for (const h of z.history ?? []) {
-      // Full dataset entry, NOT the minimal MP pool: the pool only carries
-      // id/name/manufacturer, so rows rebuilt from it would lose roles, length,
-      // cost, cargo, crew, image and logo (cost even reads "Pledge Not Available").
-      // state.dataset is the same source the server built its pool from, so the
-      // restored rows render exactly like the live feedback rows (UX fix 2026-12-29).
-      const entry = state.dataset.find((e) => e.id === h.shipId) ?? mp.pool.find((e) => e.id === h.shipId);
-      // Restored rows appear INSTANTLY — no replay animation (user request
-      // 2026-12-29, PROJ-062: "simply be present").
-      if (entry) body.prepend(guessRow({ entry, fb: h.cols }, false));
-    }
-    $("mpGuessCount").textContent = String(z.guesses ?? 0);
-    // Finished counter comes from the server's resume snapshot (the client-side
-    // estimate showed 0/0 after a refresh — user report 2026-12-29)
-    $("mpProgressLabel").textContent = `${z.finished ?? 0}/${z.total ?? mpActiveCount()}`;
+    mpRebuildResumeBoard(z);
     $("btnMpGiveUp").classList.toggle("hidden", z.solved || z.gaveUp);
     $("mpGuessSearch").disabled = z.solved || z.gaveUp;
     $("btnMpGuess").disabled = z.solved || z.gaveUp;
@@ -1166,6 +1364,13 @@ function mpApplyResume(z) {
     if ((r?.guessTimerSec ?? 0) > 0 && !z.solved && !z.gaveUp) {
       mp.guessDeadline = Date.now() + r.guessTimerSec * 1000; // approximate; the server is authoritative
       mpStartGuessTimer();
+    }
+    // Reload while SOLVED but the round is still running (user report 2026-12-30):
+    // the personal round-over window must stay up. The server re-sends the solvers
+    // snapshot in the resume; mpScheduleRoundWindow opens it immediately (wonAt = 0).
+    if (z.solved && z.solvers) {
+      mp.solvers = z.solvers;
+      mpScheduleRoundWindow();
     }
     mpShowToast(t("mpReconnected"));
   } else if (z.phase === "picking") {
@@ -1180,8 +1385,24 @@ function mpApplyResume(z) {
     $("mpPickArea").classList.add("hidden");
     $("mpGuessBar").classList.remove("hidden");
     mpPlaceTools($("mpGuessBar"));
-    $("mpRoundLabel").textContent = `${z.round}/${r?.rounds ?? z.round}`;
+    // The board behind the window must survive the refresh too (user report
+    // 2026-12-30): same rows + counters as before, input locked (round is over).
+    mpRebuildResumeBoard(z);
+    $("btnMpGiveUp").classList.add("hidden");
+    $("mpGuessSearch").disabled = true;
+    $("btnMpGuess").disabled = true;
+    $("btnMpHint").classList.toggle("lit", (z.hintIdx ?? 0) > 0);
     $("mpPhaseMsg").textContent = t("mpWaitingRound");
+    // Reload WHILE the round-over / game-over window is up (user report 2026-12-30):
+    // the server cached the roundEnd payload — re-open the window verbatim (no
+    // animation wait: it already played) so it stays until the host/player acts.
+    if (z.lastRoundEnd) {
+      mp.lastScoreboard = z.lastRoundEnd.scoreboard ?? [];
+      mp.roundEndFor = z.lastRoundEnd.round;
+      mp.roundEndData = z.lastRoundEnd;
+      if (z.lastRoundEnd.final) mpShowFinal(z.lastRoundEnd);
+      else mpShowEnd(z.lastRoundEnd, false);
+    }
   } else {
     renderLobby();
     show("screen-mp-lobby");
@@ -1205,8 +1426,52 @@ function mpUpdateMusicBtn() {
 }
 function mpToggleMusic() {
   mpMusicMuted = !mpMusicMuted;
-  try { window.FGMusic?.setMuted(mpMusicMuted); } catch { /* music must never break the game */ }
+  try {
+    // Un-muting is a user gesture: also resume a suspended AudioContext — after a
+    // page refresh the browser blocks audio until the first interaction, and
+    // setMuted alone never resumes it (user report 2026-12-30: music dead after
+    // refresh, and the Music toggle alone couldn't bring it back).
+    if (!mpMusicMuted) window.FGMusic?.start();
+    window.FGMusic?.setMuted(mpMusicMuted);
+  } catch { /* music must never break the game */ }
   mpUpdateMusicBtn();
+}
+// Music belongs to the Round-Over window and the waiting room ONLY (user request
+// 2026-12-30): no music while a round runs.
+function mpMusicWindowOpen() {
+  return !$("mpRoundModal").classList.contains("hidden") ||
+    !$("screen-mp-waiting").classList.contains("hidden");
+}
+// Autoplay-policy retry (user report 2026-12-30): mpStartWaitingMusic runs without
+// a user gesture after a refresh, so the AudioContext stays suspended and start()
+// is silent. Arm a one-shot listener so the FIRST click/keypress resumes it — but
+// ONLY while a music window is actually open: a stale retry must never resurrect
+// the music on a click made after the window closed (user report: music blared
+// into the next round after a refresh + Next round).
+// PERSISTENT hook (not one-shot): while a music window is open, ANY pointer/keys
+// interaction resumes a suspended AudioContext. A one-shot listener left the music
+// dead until the user found the toggle when that single event was missed or gated
+// out (user report 2026-12-30: "have to turn music off and on after a refresh").
+// Disarmed when the music stops / the window closes (mpStopWaitingMusic).
+let mpMusicRetry = false;
+function mpMusicGestureResume() {
+  try {
+    if (!mpMusicWindowOpen()) return;
+    if (window.FGMusic?.isMuted?.()) return;
+    if (window.FGMusic?.isSuspended?.()) window.FGMusic.start();
+  } catch { /* music must never break the game */ }
+}
+function mpArmMusicGestureRetry() {
+  if (mpMusicRetry) return;
+  mpMusicRetry = true;
+  document.addEventListener("pointerdown", mpMusicGestureResume, true);
+  document.addEventListener("keydown", mpMusicGestureResume, true);
+}
+function mpDisarmMusicGestureRetry() {
+  if (!mpMusicRetry) return;
+  mpMusicRetry = false;
+  document.removeEventListener("pointerdown", mpMusicGestureResume, true);
+  document.removeEventListener("keydown", mpMusicGestureResume, true);
 }
 function mpStartWaitingMusic() {
   try {
@@ -1214,12 +1479,15 @@ function mpStartWaitingMusic() {
       window.FGMusic.init();
       window.FGMusic.start();
       window.FGMusic.setMuted(mpMusicMuted);
+      if (!mpMusicMuted && window.FGMusic.isSuspended?.()) mpArmMusicGestureRetry();
+      else mpDisarmMusicGestureRetry();
     }
   } catch { /* music must never break the game */ }
   mpUpdateMusicBtn();
 }
 function mpStopWaitingMusic() {
   try { window.FGMusic?.stop(); } catch { /* ignore */ }
+  mpDisarmMusicGestureRetry();
 }
 function mpShowWaitingRoom() {
   $("mpWaitingCode").textContent = mp.room?.code ?? "------";
@@ -1336,12 +1604,15 @@ function mpHandle(m) {
       mp.active = true;
       // Nicknames are NEVER remembered (user request 2026-12-27, supersedes DEC-027 rule 4):
       // no localStorage write here, the field is always empty on the next join.
-      // The reconnect token DOES live in sessionStorage until the session ends.
+      // The reconnect token DOES live on (localStorage, ~30 min TTL — PROJ-071) until
+      // the session ends.
       if (m.token) mpSaveSession({ code: m.code, playerId: m.playerId, token: m.token });
       if (m.reconnected) {
         mp.pendingResume = m.resume ?? null;
         mp.reconnecting = false;
         mp.reconnectTries = 0;
+        // PROJ-072: the server accepted the resume — the game takes over now
+        if (restoreActive) hideRestoreOverlay();
       }
       closeMpNickModal();
       if (!mp.pendingResume) {
@@ -1653,6 +1924,11 @@ function mpHandle(m) {
       // SC-themed 3-2-1-Begin before EVERY round (user request 2026-12-29). The
       // server starts the round's own timers only after the countdown ends, so this
       // overlay is purely cosmetic.
+      // The Round-Over music ends with the countdown, NOT with roundStart (user
+      // report 2026-12-30): after a refresh the roundStart stop arrived ~3 s late
+      // and the music played into the new round. Stopping here (and disarming any
+      // autoplay retry) keeps music to the round-over window only.
+      mpStopWaitingMusic();
       const el = $("mpCountdown");
       const numEl = $("mpCountdownNum");
       clearInterval(mpCountdownTick);
@@ -2509,6 +2785,13 @@ function mpShowFinal(m) {
   $("btnMpStopFinal").classList.toggle("hidden", !mpIsHost());
   // Host-only settings editor before a NEW game (user request 2026-12-29)
   $("btnMpEditSettings").classList.toggle("hidden", !mpIsHost());
+  // Player-facing footer note (user request 2026-12-30): players see a bright-green
+  // "Waiting for the host to start a new game…" in the footer-left slot (the host's
+  // Restart / Edit settings occupy it instead) — same pattern as the round-over
+  // window's waiting message.
+  const finalWait = $("mpFinalWait");
+  finalWait.classList.toggle("hidden", mpIsHost());
+  finalWait.textContent = t("mpFinalWaitMsg");
   $("mpFinalModal").classList.remove("hidden");
   // Confetti shower for the finale (sound included via playCelebration)
   try { playCelebration(); } catch { /* celebration must never break the window */ }
@@ -2687,6 +2970,22 @@ for (const id of ["mpNick", "mpCode"]) {
   $(id).addEventListener("input", () => $("mpJoinError").classList.add("hidden"));
 }
 
+// Custom number spinners (user request 2026-12-30): the up/down chevrons on the
+// Rounds / Max-seconds-per-guess inputs step the value within its min/max bounds.
+// Works for the join screen AND the settings-edit form (same .num-spin markup).
+for (const b of document.querySelectorAll(".num-spin button")) {
+  b.addEventListener("click", () => {
+    const inp = $(b.dataset.for);
+    if (!inp) return;
+    const min = Number(inp.min) || 0;
+    const max = Number(inp.max) || 9999;
+    const step = Number(inp.step) || 1;
+    const cur = Number(inp.value);
+    const base = Number.isFinite(cur) ? cur : min;
+    inp.value = String(Math.min(max, Math.max(min, base + (b.classList.contains("num-up") ? step : -step))));
+  });
+}
+
 $("btnMpCreate").addEventListener("click", () => {
   const nick = $("mpNick").value.trim();
   if (!nick) {
@@ -2784,6 +3083,18 @@ function closeMpLeaveConfirm() {
   $("mpLeaveModal").classList.add("hidden");
 }
 $("btnMpGameLeave").addEventListener("click", openMpLeaveConfirm);
+// Brand click → home page (user request 2026-12-30): outside an MP session (or on the
+// mode screen itself) it goes straight to the mode screen. An active MP room routes
+// through the existing leave confirmation — lobby leave stays instant, matching the
+// lobby's own behaviour.
+$("btnBrand").addEventListener("click", () => {
+  if (mp.active && !mp.intentionalLeave) {
+    if (mp.room?.phase === "lobby") mpLeaveRoom();
+    else openMpLeaveConfirm();
+    return;
+  }
+  show("screen-mode");
+});
 $("btnMpLeaveCancel").addEventListener("click", closeMpLeaveConfirm);
 $("btnMpLeaveConfirm").addEventListener("click", () => {
   closeMpLeaveConfirm();

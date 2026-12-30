@@ -35,7 +35,20 @@ body {
   background: rgba(5, 7, 13, 0.8);
 }
 
-.brand { display: flex; align-items: center; gap: 10px; }
+/* Brand is a button (home shortcut, user request 2026-12-30): strip the global
+   button chrome so it keeps reading as the logo/title. */
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--text);
+  cursor: pointer;
+  border-radius: 6px;
+}
+.brand:hover .brand-mark, .brand:focus-visible .brand-mark { filter: brightness(1.15); }
 .brand-mark {
   background: var(--accent);
   color: #04121f;
@@ -262,6 +275,9 @@ button.secondary:hover:not(:disabled) { border-color: var(--accent); background:
   color: var(--muted);
 }
 .game-head strong { color: var(--text); }
+/* Give Up button sits left of the "Guesses" counter in the game head (PROJ-073,
+   user request 2026-12-30): inline pair, vertically centred with the text. */
+.game-head .head-guesses { display: inline-flex; align-items: center; gap: 10px; }
 .guess-bar { position: relative; display: flex; gap: 10px; align-items: flex-start; }
 .guess-bar .search { flex: 1; }
 /* Width matches the search input (max-width 480 px caps it) instead of shrinking
@@ -763,6 +779,43 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .mp-style input[type="radio"] { width: 18px; height: 18px; accent-color: var(--accent); }
 .mp-filters { margin: 10px 0; }
 .mp-rounds { width: 80px; }
+/* Custom up/down spinners for the number inputs (user request 2026-12-30): the
+   native spin buttons are off-theme, so they are hidden and replaced by stacked
+   chevron buttons in the blue scrollbar theme — dark panel track, accent chevron,
+   and the scrollbar's blue gradient (accent -> #2a6ea8) on hover. */
+.num-field { position: relative; display: inline-block; }
+.num-field input[type="number"] { padding-right: 34px; -moz-appearance: textfield; appearance: textfield; }
+.num-field input[type="number"]::-webkit-inner-spin-button,
+.num-field input[type="number"]::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+.num-spin {
+  position: absolute;
+  top: 5px;
+  right: 5px;
+  bottom: 5px;
+  width: 24px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.num-spin button {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  background: var(--panel2);
+  border: 1px solid var(--cell-border);
+  border-radius: 6px;
+  color: var(--accent);
+  cursor: pointer;
+}
+.num-spin button:hover:not(:disabled) {
+  background: linear-gradient(180deg, var(--accent), #2a6ea8);
+  border-color: var(--accent);
+  color: #04121f;
+  filter: none;
+}
+.num-spin button:active:not(:disabled) { filter: brightness(1.25); }
 .mp-code { width: 130px; text-transform: uppercase; letter-spacing: 0.25em; }
 .mp-lobby-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; }
 /* Briefing card (user request 2026-12-29): settings list under the how-to text.
@@ -797,8 +850,15 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 #settingsModal { z-index: 950; }
 /* Game-over footer (user request 2026-12-29): Restart + Edit settings LEFT,
    Stop Game / Leave RIGHT */
-.mp-final-foot { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
+/* align-items: flex-start (user request 2026-12-30): the right group is two lines
+   tall, so center alignment pushed Leave ABOVE the left buttons — top alignment puts
+   Leave exactly on the Restart / Edit game settings line. */
+.mp-final-foot { display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; margin-top: 14px; }
 .mp-final-left { display: flex; gap: 12px; }
+/* Right group (user request 2026-12-30): Leave on the foot's main line (aligned with
+   Restart / Edit game settings); Inactivity + Stop Game stacked right beneath it. */
+.mp-final-right { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; }
+.mp-final-right .mp-final-subrow { margin-top: 0; }
 /* Settings edit form inside the gear modal (host, from the Game-over window) */
 .mp-settings-edit { margin-top: 12px; }
 .mp-settings-edit .mp-style { margin-bottom: 10px; }
@@ -884,9 +944,21 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
    global button size); the Next round / Leave buttons stay on the RIGHT — margin-left
    auto pins them right even when they are the only visible child (session-end window,
    UX gate note 2026-12-28). */
-.mp-round-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 18px; flex-wrap: wrap; }
-.mp-round-btns { display: flex; gap: 12px; margin-left: auto; }
-.mp-wait-host { color: var(--text); font-size: 0.95rem; font-weight: 600; }
+/* Round-over window a LITTLE wider (user request 2026-12-30; 820 then 760 both read
+   as too wide): 680 px is just enough for the personal-mode footer — round counter +
+   waiting message + Music/Inactivity/Leave — on ONE line in English. The footer no
+   longer wraps the BUTTON GROUP: the buttons keep their line and a too-long waiting
+   message (e.g. Danish) wraps inside its own span instead (nowrap + min-width 0). */
+#mpRoundModal .modal-panel { width: min(94vw, 680px); }
+.mp-round-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 18px; flex-wrap: nowrap; }
+.mp-round-btns { display: flex; gap: 10px; margin-left: auto; }
+/* Compact footer buttons: the waiting message keeps the footer on one line at 680 px */
+.mp-round-btns button { padding: 8px 12px; }
+/* One shared 0.9rem scale for the whole footer (waiting message, round counter AND
+   buttons — user request 2026-12-30: Leave text as big as the "Round r/R" text).
+   0.9rem instead of 0.95rem buys the English footer row real slack at 680 px. */
+.mp-round-btns button { font-size: 0.9rem; }
+.mp-wait-host { color: var(--text); font-size: 0.9rem; font-weight: 600; min-width: 0; }
 /* Bright-green quoted part of the waiting status messages (user request 2026-12-29) */
 .mp-wait-msg { color: #4ade80; }
 /* "Ready" confirm button in the mission briefing (sprint 2026-12-30 item 2):
@@ -935,7 +1007,9 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 /* Round counter (user request 2026-12-28): bottom-LEFT of the round-over window, on
    the same footer row as Next round / Leave (replaces the old bottom-right placement;
    players never see it — their waiting message already carries "Round r/R") */
-.mp-round-count { color: var(--muted); font-size: 0.85rem; white-space: nowrap; }
+/* 0.9rem like the waiting message and the footer buttons (user request 2026-12-30:
+   the Leave button text should be as big as the "Round r/R" text — one scale) */
+.mp-round-count { color: var(--muted); font-size: 0.9rem; white-space: nowrap; }
 /* Top toast for "<name> left the game" (user request 2026-12-28). Stacks above the
    countdown overlay (1200) and the idle warning (1250) so notices like
    "Game settings changed…" stay visible over the 3-2-1 (user request 2026-12-29). */
@@ -1097,3 +1171,36 @@ button.danger:hover:not(:disabled) { filter: brightness(1.15); }
 .play-again-btn strong { font-size: 1.05rem; }
 .play-again-btn span { color: var(--muted); font-weight: 400; font-size: 0.8rem; }
 .play-again-btn:hover { background: var(--panel2); }
+/* Session restore overlay (PROJ-072, 2026-12-30): full-screen blocker while a saved
+   session (MP room token or interrupted SP game) is being restored. Top of the stack:
+   above modals (900-960), the countdown (1200), idle warning (1250) and toast (1300). */
+.restore-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1400;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(4, 7, 16, 0.88);
+}
+.restore-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  background: var(--panel);
+  border: 1px solid var(--cell-border);
+  border-radius: 12px;
+  padding: 26px 34px;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+.restore-text { margin: 0; font-weight: 600; }
+.restore-spinner {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 3px solid var(--cell-border);
+  border-top-color: var(--accent, #4da3ff);
+  animation: restore-spin 0.9s linear infinite;
+}
+@keyframes restore-spin { to { transform: rotate(360deg); } }

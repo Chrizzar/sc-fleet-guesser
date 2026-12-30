@@ -9,10 +9,12 @@
 </head>
 <body>
   <header class="topbar">
-    <div class="brand">
+    <!-- Brand doubles as the HOME button (user request 2026-12-30): SP goes straight
+         to the mode screen; an active MP room routes through the leave confirmation. -->
+    <button id="btnBrand" class="brand" type="button" data-i18n-title="home" title="Home" aria-label="Home">
       <span class="brand-mark">SC</span>
       <h1 data-i18n="title">Star Citizen Ship Guesser</h1>
-    </div>
+    </button>
     <span class="lang-widget">
       <button id="langBtn" class="lang-btn" aria-haspopup="true" aria-expanded="false">
         <span id="langBtnLabel">English</span><span class="lang-caret" aria-hidden="true"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9 L12 15 L18 9" /></svg></span>
@@ -66,8 +68,12 @@
         <div>
           <span data-i18n="pool">Pool</span>: <strong id="gamePoolCount">0</strong>
         </div>
-        <div>
-          <span data-i18n="guesses">Guesses</span>: <strong id="gameGuessCount">0</strong>
+        <!-- Give Up (PROJ-073, user request 2026-12-30): ends the game with the target
+             revealed — NO penalty. Confirm dialog mirrors the MP give-up popup.
+             Sits LEFT of the "Guesses" counter in the game head (user request 2026-12-30). -->
+        <div class="head-guesses">
+          <button id="btnSpGiveUp" class="ghost-btn" data-i18n="spGiveUp">Give Up</button>
+          <span><span data-i18n="guesses">Guesses</span>: <strong id="gameGuessCount">0</strong></span>
         </div>
       </div>
       <div class="guess-bar">
@@ -134,11 +140,25 @@
             <p id="mpHostPoolCount" class="pool-count"></p>
           </div>
           <label for="mpRounds" data-i18n="mpRounds">Rounds</label>
-          <input id="mpRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+          <!-- Custom up/down spinners (user request 2026-12-30): the native number
+               spin buttons are off-theme; these use the blue scrollbar colours. -->
+          <div class="num-field">
+            <input id="mpRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+            <span class="num-spin">
+              <button type="button" class="num-up" data-for="mpRounds" aria-label="Increase"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15" /></svg></button>
+              <button type="button" class="num-down" data-for="mpRounds" aria-label="Decrease"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9" /></svg></button>
+            </span>
+          </div>
           <!-- Per-guess timer (user request 2026-12-29): host option, default off.
                Timeout = +1 guess on the player's totals, timer resets, round continues. -->
           <label for="mpGuessTimerSec" data-i18n="mpGuessTimerLabel">Max seconds per guess (0 = off)</label>
-          <input id="mpGuessTimerSec" class="search mp-rounds" type="number" min="0" max="600" value="0" />
+          <div class="num-field">
+            <input id="mpGuessTimerSec" class="search mp-rounds" type="number" min="0" max="600" value="0" />
+            <span class="num-spin">
+              <button type="button" class="num-up" data-for="mpGuessTimerSec" aria-label="Increase"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15" /></svg></button>
+              <button type="button" class="num-down" data-for="mpGuessTimerSec" aria-label="Decrease"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9" /></svg></button>
+            </span>
+          </div>
           <div class="btn-row"><button id="btnMpCreate" data-i18n="mpCreate">Create room</button></div>
         </div>
         <div class="mp-card">
@@ -392,12 +412,24 @@
           <label><input type="checkbox" id="seSpecial" /> <span data-i18n="specialLabel">Special editions (harder)</span></label>
         </div>
         <label for="seRounds" data-i18n="mpRounds">Rounds</label>
-        <input id="seRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+        <div class="num-field">
+          <input id="seRounds" class="search mp-rounds" type="number" min="1" max="20" value="3" />
+          <span class="num-spin">
+            <button type="button" class="num-up" data-for="seRounds" aria-label="Increase"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15" /></svg></button>
+            <button type="button" class="num-down" data-for="seRounds" aria-label="Decrease"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9" /></svg></button>
+          </span>
+        </div>
         <label for="seTimer" data-i18n="mpGuessTimerLabel">Max seconds per guess (0 = off)</label>
-        <input id="seTimer" class="search mp-rounds" type="number" min="0" max="600" value="0" />
+        <div class="num-field">
+          <input id="seTimer" class="search mp-rounds" type="number" min="0" max="600" value="0" />
+          <span class="num-spin">
+            <button type="button" class="num-up" data-for="seTimer" aria-label="Increase"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 15 L12 9 L18 15" /></svg></button>
+            <button type="button" class="num-down" data-for="seTimer" aria-label="Decrease"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9 L12 15 L18 9" /></svg></button>
+          </span>
+        </div>
         <div class="btn-row end">
           <button id="btnSettingsCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
-          <button id="btnSettingsConfirmRestart" data-i18n="mpConfirmRestart">Confirm and Restart game</button>
+          <button id="btnSettingsConfirmRestart" data-i18n="mpConfirmRestart">Confirm and Start New Game</button>
         </div>
       </div>
     </div>
@@ -574,20 +606,28 @@
       </div>
       <!-- Footnote for the "g+h" notation (sprint 2026-12-30 item 5) -->
       <p id="mpFinalScoreNote" class="mp-left-legend hidden"></p>
-      <!-- Footer (user request 2026-12-29): Restart LEFT with "Edit game settings"
-           right beside it (host only); Stop Game / Leave stay in the right group -->
+      <!-- Footer (user request 2026-12-30): Restart + "Edit game settings" LEFT;
+           Leave sits ON THE SAME LINE to their right; Inactivity + Stop Game stack
+           directly UNDER Leave (host-only buttons, top of the stack) -->
       <div class="mp-final-foot">
         <div class="mp-final-left">
+          <!-- Player-facing footer note (user request 2026-12-30): the host's
+               Restart / Edit settings sit in this slot; a player instead sees the
+               bright-green "waiting for the host" line, same pattern as the
+               round-over window's waiting message. -->
+          <span id="mpFinalWait" class="mp-wait-host mp-wait-msg hidden"></span>
           <button id="btnMpRestart" class="hidden" data-i18n="mpRestart">Restart game</button>
           <button id="btnMpEditSettings" class="secondary hidden" data-i18n="mpEditSettings">Edit game settings</button>
         </div>
-        <div class="btn-row end">
-          <!-- Host-only inactivity list (sprint 2026-12-30 item 10) -->
-          <button id="btnMpFinalIdle" class="ghost-btn hidden" data-i18n-title="mpIdleTitle" title="Inactivity">⏱ Inactivity</button>
-          <!-- Host-only Stop (user request 2026-12-29): ends the session for everyone;
-               the existing stop confirmation applies -->
-          <button id="btnMpStopFinal" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
+        <div class="mp-final-right">
           <button id="btnMpFinalLeave" class="secondary" data-i18n="mpLeave">Leave</button>
+          <div class="btn-row end mp-final-subrow">
+            <!-- Host-only inactivity list (sprint 2026-12-30 item 10) -->
+            <button id="btnMpFinalIdle" class="ghost-btn hidden" data-i18n-title="mpIdleTitle" title="Inactivity">⏱ Inactivity</button>
+            <!-- Host-only Stop (user request 2026-12-29): ends the session for everyone;
+                 the existing stop confirmation applies -->
+            <button id="btnMpStopFinal" class="ghost-btn hidden" data-i18n="mpStop">Stop Game</button>
+          </div>
         </div>
       </div>
     </div>
@@ -683,13 +723,36 @@
     </div>
   </div>
 
+  <!-- SP Give-Up confirm popup (PROJ-073, user request 2026-12-30): reveals the target
+       and ends the game — no penalty. Escape/backdrop/Cancel = keep playing. -->
+  <div id="spGiveUpModal" class="modal hidden" role="alertdialog" aria-modal="true" aria-labelledby="spGiveUpTitle" aria-describedby="spGiveUpBody">
+    <div class="modal-panel mp-giveup-panel" tabindex="-1">
+      <h3 id="spGiveUpTitle" data-i18n="spGiveUpTitle">Give up this game?</h3>
+      <p class="subtitle" id="spGiveUpBody" data-i18n="spGiveUpBody">The target is revealed and the game ends right away — no penalty.</p>
+      <div class="btn-row end">
+        <button id="btnSpGiveUpCancel" class="secondary" data-i18n="resetCancel">Cancel</button>
+        <button id="btnSpGiveUpConfirm" data-i18n="spGiveUpConfirm">Give Up</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Session restore overlay (PROJ-072, user request 2026-12-30): blocks the landing
+       page while a saved MP room session (PROJ-071) or an interrupted SP game is being
+       restored; clears on success (game resumed) or failure (menu reachable). -->
+  <div id="restoreOverlay" class="restore-overlay hidden" role="alert" aria-live="assertive">
+    <div class="restore-panel">
+      <div class="restore-spinner" aria-hidden="true"></div>
+      <p class="restore-text" data-i18n="restoring">Restoring session…</p>
+    </div>
+  </div>
+
   <!-- Storage disclosure: corner button + card, bottom-left above the footer (user request 2026-12-27) -->
   <button id="btnCookie" class="roundbtn cookie-btn" data-i18n-title="cookieTitle" title="Cookies & storage" aria-label="Cookies & storage">🍪</button>
   <div id="cookieNotice" class="cookie-notice hidden" role="dialog" aria-labelledby="cookieTitleText">
     <span class="cookie-icon" aria-hidden="true">🍪</span>
     <div class="cookie-body">
       <strong id="cookieTitleText" data-i18n="cookieTitle">Cookies &amp; storage</strong>
-      <p data-i18n="cookieNotice">This game keeps your stats, settings and progress only in your browser's local storage — no cookies, no tracking, no third-party data. Everything stays on your device and you can clear it anytime in your browser settings.</p>
+      <p data-i18n="cookieNotice">This game sets no cookies and contains no third-party code, trackers or analytics. Everything it remembers stays on your device in your browser's own storage: local storage keeps your stats and preferences (e.g. "don't show this again"), and — only while you play multiplayer — this tab's session storage keeps a short-lived reconnect token so an accidental refresh or back-navigation can drop you back into your current game. The token disappears when you close the tab or leave the game; the rest stays until you clear it. You can clear everything at any time in your browser settings.</p>
       <button id="btnCookieOk" class="secondary" data-i18n="cookieOk">OK, got it</button>
     </div>
     <!-- ✕ is a direct child of the fixed card so it pins to the card's true top-right corner
