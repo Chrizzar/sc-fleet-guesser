@@ -1,4 +1,4 @@
-// fetch-data.mjs — builds data/ships.json from the Star Citizen Wiki API.
+﻿// fetch-data.mjs — builds data/vehicles.json from the Star Citizen Wiki API.
 // Source: https://api.star-citizen.wiki (credit required for public use; non-commercial fan use).
 // Also downloads ship thumbnails and manufacturer logos into public/.
 // Image fallback chain (WR-006): wiki API images -> FleetYards dataset (rsi-ship-matrix)
@@ -11,7 +11,7 @@ import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
 const DATA_DIR = path.join(ROOT, "data");
-const IMG_DIR = path.join(ROOT, "public", "images", "ships");
+const IMG_DIR = path.join(ROOT, "public", "images", "vehicles");
 const LOGO_DIR = path.join(ROOT, "public", "logos");
 const API = "https://api.star-citizen.wiki/api/vehicles";
 const WITH_IMAGES = !process.argv.includes("--no-images");
@@ -103,6 +103,18 @@ const RELEASE_YEAR_PATCH = {
   "X1": 2023,
   "X1 Force": 2023,
   "X1 Velocity": 2023,
+  // User-provided release years 2026-12-30 (PROJ-006n closure; same path as
+  // the WR-037/PROJ-042 user-researched corrections): PYAM Exec event
+  // editions shipped in 2024, Alliance event editions in 2026.
+  "Corsair PYAM Exec": 2024,
+  "Cutlass Black PYAM Exec": 2024,
+  "F8C Lightning PYAM Exec": 2024,
+  "Hornet F7A Mk II PYAM Exec": 2024,
+  "Meteor PYAM Exec": 2024,
+  "Syulen PYAM Exec": 2024,
+  "Golem Alliance": 2026,
+  "MISC Prospector Alliance": 2026,
+  "MOLE Alliance": 2026,
 };
 
 // Wikelo special ships are in-game contract rewards ("only available in-game as
@@ -521,7 +533,7 @@ async function downloadThumbs(entries) {
             .map((x) => path.join(IMG_DIR, `${e.id}${x}`))
             .find((p) => existsSync(p));
           if (already) {
-            saved = `images/ships/${path.basename(already)}`;
+            saved = `images/vehicles/${path.basename(already)}`;
             break;
           }
           const res = await fetch(url, { headers: { "User-Agent": UA } });
@@ -529,7 +541,7 @@ async function downloadThumbs(entries) {
           const ext = extFor(url, res.headers.get("content-type"));
           const dest = path.join(IMG_DIR, `${e.id}${ext}`);
           await writeFile(dest, Buffer.from(await res.arrayBuffer()));
-          saved = `images/ships/${e.id}${ext}`;
+          saved = `images/vehicles/${e.id}${ext}`;
           break;
         } catch {
           // this candidate URL failed; try the next one
@@ -601,7 +613,7 @@ async function fetchOgImageFallback(entries) {
             if (!existsSync(dest)) {
               await writeFile(dest, Buffer.from(await imgRes.arrayBuffer()));
             }
-            e.image = `images/ships/${e.id}${ext}`;
+            e.image = `images/vehicles/${e.id}${ext}`;
             e._imgOrigin = alias ? "starcitizen.tools og:image (base-ship alias)" : "starcitizen.tools og:image";
             ok++;
             break;
@@ -794,7 +806,7 @@ async function main() {
   for (const e of entries) { delete e._imgUrls; delete e._key; delete e._imgOrigin; }
 
   await mkdir(DATA_DIR, { recursive: true });
-  await writeFile(path.join(DATA_DIR, "ships.json"), JSON.stringify({ generated: new Date().toISOString(), source: "api.star-citizen.wiki", count: entries.length, entries }, null, 1));
+  await writeFile(path.join(DATA_DIR, "vehicles.json"), JSON.stringify({ generated: new Date().toISOString(), source: "api.star-citizen.wiki", count: entries.length, entries }, null, 1));
 
   const report = {
     total: entries.length,
@@ -825,7 +837,7 @@ async function main() {
     notes: "costUSD is USD-only (msrp / pledge price / matching SKU; for addendum entries the starcitizen.tools pledgecost); uexPrice is the minimum in-game aUEC purchase price (UI shows aUEC for special ships without msrp); special = not buyable with real money / not standard store stock; release years for in-game-only ships come from the researched RELEASE_YEAR_PATCH table in fetch-data.mjs; addendumConcept = unreleased concept/upcoming ships researched from starcitizen.tools Upcoming_vehicles infoboxes (2026-12-26) because the wiki API has no records for them",
   };
   await writeFile(path.join(DATA_DIR, "fetch-report.json"), JSON.stringify(report, null, 2));
-  process.stdout.write(`Wrote data/ships.json (${entries.length} entries) and data/fetch-report.json\n`);
+  process.stdout.write(`Wrote data/vehicles.json (${entries.length} entries) and data/fetch-report.json\n`);
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

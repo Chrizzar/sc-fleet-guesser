@@ -1208,7 +1208,7 @@
     // harness defaults ("100i") do not apply. This driver guesses the ship currently
     // named in the Target input through the GUEST frame, reads the board feedback of the
     // newest row, and keeps every pool ship consistent with ALL observations (it fetches
-    // /data/ships.json and imports /js/logic.js — same code the game itself uses). The
+    // /data/vehicles.json and imports /js/logic.js — same code the game itself uses). The
     // next most-splitting candidate is written back into the Target input: click 42
     // again to probe it; repeat until the log says TARGET FOUND.
     const p42 = { ready: false, pool: null, logic: null, obs: [], guessed: new Set(["orig-100i"]) };
@@ -1216,7 +1216,7 @@
       const gf = $("hostFrame"); // host frame drives the probes; guest stays for the finale
       const gd = gf.contentDocument;
       if (!p42.ready) {
-        const j = await (await fetch("/data/ships.json")).json();
+        const j = await (await fetch("/data/vehicles.json")).json();
         p42.pool = j.entries.filter((e) => (e.type === "ship" || e.type === "vehicle") && !e.unreleased && !e.special);
         p42.logic = await import("/js/logic.js");
         p42.ready = true;

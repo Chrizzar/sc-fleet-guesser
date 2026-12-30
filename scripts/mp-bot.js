@@ -17,7 +17,7 @@ let shipEntries = [];
 let myId = null;
 let botPicked = false;
 ws.on("open", async () => {
-  const data = await (await fetch(`http://localhost:${PORT}/data/ships.json`)).json();
+  const data = await (await fetch(`http://localhost:${PORT}/data/vehicles.json`)).json();
   shipEntries = data.entries.filter((e) => e.type === "ship").slice(0, 2);
   ws.send(JSON.stringify({
     t: "create",

@@ -1,9 +1,9 @@
-// validate-data.mjs — schema + sanity checks for data/ships.json
+// validate-data.mjs — schema + sanity checks for data/vehicles.json
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 
 const ROOT = path.resolve(import.meta.dirname, "..");
-const raw = JSON.parse(await readFile(path.join(ROOT, "data", "ships.json"), "utf8"));
+const raw = JSON.parse(await readFile(path.join(ROOT, "data", "vehicles.json"), "utf8"));
 const entries = raw.entries ?? [];
 
 const errors = [];
