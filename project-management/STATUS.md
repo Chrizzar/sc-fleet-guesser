@@ -175,8 +175,11 @@ gate PASSED WITH FIXES. Push held until the user checks locally.
 ## Proposed backlog (awaiting user approval)
 - PROJ-051 footer/global contrast pass
 - PROJ-070 Guess the Silhouette game mode (backlog only per user)
-- PROJ-007a–e extras (seed share URL, difficulty signal, DA native review,
-  accessibility pass; 007a partly covered by the SP Give Up, PROJ-073)
+- PROJ-007 extras: 007b seed share URL (share link/grid already exist — only the
+  seed-in-URL part is missing), 007c difficulty signal, 007d DA native review,
+  007e narrowed to the board/results screen-reader pass (suggestion ARIA shipped
+  in PROJ-033). 007a (give-up/reveal) CLOSED 2026-12-31 as superseded by the SP
+  Give Up (PROJ-073) and the MP give-up popup (PROJ-059).
 
 ## Key decisions
 DEC-027 (MP defaults: scoring/ties, no timer, derangement, nickname memory, disconnects),
